@@ -47,6 +47,15 @@
   h1 { font-size: 20px; margin: 0 0 4px; }
   .subtitle { color: var(--text-secondary); font-size: 13px; margin: 0 0 24px; }
 
+  .lang-toggle {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    z-index: 10;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
   /* Login */
   #login-view {
     max-width: 360px;
@@ -89,6 +98,7 @@
   /* Dashboard */
   #dashboard-view { display: none; }
   .topbar { display: flex; justify-content: space-between; align-items: flex-start; }
+  .topbar .actions { display: flex; gap: 8px; }
 
   .stat-row {
     display: grid;
@@ -163,38 +173,42 @@
 </style>
 </head>
 <body>
+<button class="secondary lang-toggle" id="lang-toggle" type="button">UZ</button>
 <div class="wrap">
 
   <div id="login-view">
     <h1>Aligo Admin</h1>
-    <p class="subtitle">Sign in with the admin password.</p>
-    <input type="password" id="password-input" placeholder="Password" autofocus />
+    <p class="subtitle" data-i18n="loginSubtitle">Sign in with the admin password.</p>
+    <input type="password" id="password-input" data-i18n-placeholder="passwordPlaceholder" placeholder="Password" autofocus />
     <div id="login-error"></div>
-    <button id="login-btn">Sign in</button>
+    <button id="login-btn" data-i18n="signIn">Sign in</button>
   </div>
 
   <div id="dashboard-view">
     <div class="topbar">
       <div>
         <h1>Aligo Admin</h1>
-        <p class="subtitle">Users, shipments, and moderation.</p>
+        <p class="subtitle" data-i18n="dashboardSubtitle">Users, shipments, and moderation.</p>
       </div>
-      <button class="secondary" id="logout-btn">Sign out</button>
+      <div class="actions">
+        <button class="secondary" id="download-pdf-btn" data-i18n="downloadPdf">Download PDF</button>
+        <button class="secondary" id="logout-btn" data-i18n="signOut">Sign out</button>
+      </div>
     </div>
 
     <div class="stat-row" id="stat-row"></div>
 
     <section>
       <div class="section-head">
-        <h2>Growth (last 30 days)</h2>
+        <h2 data-i18n="growthTitle">Growth (last 30 days)</h2>
       </div>
       <div class="chart-grid">
         <div class="chart-card">
-          <div class="chart-title">New signups</div>
+          <div class="chart-title" data-i18n="newSignups">New signups</div>
           <canvas id="signups-chart"></canvas>
         </div>
         <div class="chart-card">
-          <div class="chart-title">New listings</div>
+          <div class="chart-title" data-i18n="newListings">New listings</div>
           <canvas id="listings-chart"></canvas>
         </div>
       </div>
@@ -202,15 +216,15 @@
 
     <section>
       <div class="section-head">
-        <h2>Cargo &amp; fleet</h2>
+        <h2 data-i18n="cargoFleetTitle">Cargo &amp; fleet</h2>
       </div>
       <div class="chart-grid">
         <div class="chart-card">
-          <div class="chart-title">Listings by cargo type</div>
+          <div class="chart-title" data-i18n="listingsByCargoType">Listings by cargo type</div>
           <canvas id="cargo-type-chart"></canvas>
         </div>
         <div class="chart-card">
-          <div class="chart-title">Driver vehicle amenities</div>
+          <div class="chart-title" data-i18n="vehicleAmenitiesTitle">Driver vehicle amenities</div>
           <canvas id="vehicle-amenities-chart"></canvas>
         </div>
       </div>
@@ -218,29 +232,29 @@
 
     <section>
       <div class="section-head">
-        <h2>Top rated drivers</h2>
+        <h2 data-i18n="topRatedDriversTitle">Top rated drivers</h2>
       </div>
       <div id="top-drivers-table"></div>
     </section>
 
     <section>
       <div class="section-head">
-        <h2>Users</h2>
-        <input type="search" id="user-search" placeholder="Search name or email" />
+        <h2 data-i18n="usersTitle">Users</h2>
+        <input type="search" id="user-search" data-i18n-placeholder="searchPlaceholder" placeholder="Search name or email" />
       </div>
       <div id="users-table"></div>
     </section>
 
     <section>
       <div class="section-head">
-        <h2>Shipments</h2>
+        <h2 data-i18n="shipmentsTitle">Shipments</h2>
         <select id="status-filter">
-          <option value="">All statuses</option>
-          <option value="open">Open</option>
-          <option value="accepted">Accepted</option>
-          <option value="in_transit">In transit</option>
-          <option value="completed">Completed</option>
-          <option value="cancelled">Cancelled</option>
+          <option value="" data-i18n="statusAll">All statuses</option>
+          <option value="open" data-i18n="statusOpen">Open</option>
+          <option value="accepted" data-i18n="statusAccepted">Accepted</option>
+          <option value="in_transit" data-i18n="statusInTransit">In transit</option>
+          <option value="completed" data-i18n="statusCompleted">Completed</option>
+          <option value="cancelled" data-i18n="statusCancelled">Cancelled</option>
         </select>
       </div>
       <div id="listings-table"></div>
@@ -249,7 +263,181 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script>
+const LANG_STORAGE_KEY = 'aligo_admin_lang';
+const LANG_CYCLE = ['uz', 'ru', 'en'];
+let LANG = localStorage.getItem(LANG_STORAGE_KEY) || 'uz';
+
+const STR = {
+  loginSubtitle: {
+    uz: 'Admin parol bilan kiring.',
+    ru: 'Войдите с паролем администратора.',
+    en: 'Sign in with the admin password.',
+  },
+  passwordPlaceholder: { uz: 'Parol', ru: 'Пароль', en: 'Password' },
+  signIn: { uz: 'Kirish', ru: 'Войти', en: 'Sign in' },
+  dashboardSubtitle: {
+    uz: 'Foydalanuvchilar, yuklar va moderatsiya.',
+    ru: 'Пользователи, доставки и модерация.',
+    en: 'Users, shipments, and moderation.',
+  },
+  signOut: { uz: 'Chiqish', ru: 'Выйти', en: 'Sign out' },
+
+  growthTitle: {
+    uz: "O'sish (so'nggi 30 kun)",
+    ru: 'Рост (последние 30 дней)',
+    en: 'Growth (last 30 days)',
+  },
+  newSignups: { uz: "Yangi ro'yxatdan o'tganlar", ru: 'Новые регистрации', en: 'New signups' },
+  newListings: { uz: "Yangi e'lonlar", ru: 'Новые объявления', en: 'New listings' },
+  cargoFleetTitle: { uz: 'Yuk va transport', ru: 'Груз и транспорт', en: 'Cargo & fleet' },
+  listingsByCargoType: {
+    uz: "Yuk turi bo'yicha e'lonlar",
+    ru: 'Объявления по типу груза',
+    en: 'Listings by cargo type',
+  },
+  vehicleAmenitiesTitle: {
+    uz: 'Haydovchi transport uskunalari',
+    ru: 'Оснащение транспорта водителей',
+    en: 'Driver vehicle amenities',
+  },
+  topRatedDriversTitle: {
+    uz: 'Eng yuqori baholangan haydovchilar',
+    ru: 'Лучшие водители по рейтингу',
+    en: 'Top rated drivers',
+  },
+
+  usersTitle: { uz: 'Foydalanuvchilar', ru: 'Пользователи', en: 'Users' },
+  searchPlaceholder: {
+    uz: 'Ism yoki email qidirish',
+    ru: 'Поиск по имени или email',
+    en: 'Search name or email',
+  },
+  shipmentsTitle: { uz: 'Yuklar', ru: 'Доставки', en: 'Shipments' },
+
+  statusAll: { uz: 'Barcha holatlar', ru: 'Все статусы', en: 'All statuses' },
+  statusOpen: { uz: 'Ochiq', ru: 'Открыт', en: 'Open' },
+  statusAccepted: { uz: 'Qabul qilingan', ru: 'Принят', en: 'Accepted' },
+  statusInTransit: { uz: "Yo'lda", ru: 'В пути', en: 'In transit' },
+  statusCompleted: { uz: 'Bajarilgan', ru: 'Завершён', en: 'Completed' },
+  statusCancelled: { uz: 'Bekor qilingan', ru: 'Отменён', en: 'Cancelled' },
+
+  colId: { uz: 'ID', ru: 'ID', en: 'ID' },
+  colName: { uz: 'Ism', ru: 'Имя', en: 'Name' },
+  colEmail: { uz: 'Email', ru: 'Email', en: 'Email' },
+  colRole: { uz: 'Rol', ru: 'Роль', en: 'Role' },
+  colPhone: { uz: 'Telefon', ru: 'Телефон', en: 'Phone' },
+  colVerified: { uz: 'Tasdiqlangan', ru: 'Подтверждён', en: 'Verified' },
+  colCargo: { uz: 'Yuk', ru: 'Груз', en: 'Cargo' },
+  colStatus: { uz: 'Holat', ru: 'Статус', en: 'Status' },
+  colPrice: { uz: 'Narx', ru: 'Цена', en: 'Price' },
+  colShipper: { uz: "Jo'natuvchi", ru: 'Отправитель', en: 'Shipper' },
+  colDriver: { uz: 'Haydovchi', ru: 'Водитель', en: 'Driver' },
+  colAvgRating: { uz: "O'rtacha baho", ru: 'Средняя оценка', en: 'Avg rating' },
+  colRatings: { uz: 'Baholar', ru: 'Оценки', en: 'Ratings' },
+
+  yesLabel: { uz: 'Ha', ru: 'Да', en: 'Yes' },
+  noLabel: { uz: "Yo'q", ru: 'Нет', en: 'No' },
+
+  noUsersFound: { uz: 'Foydalanuvchi topilmadi.', ru: 'Пользователи не найдены.', en: 'No users found.' },
+  noShipmentsFound: { uz: 'Yuk topilmadi.', ru: 'Доставки не найдены.', en: 'No shipments found.' },
+  noRatedDrivers: {
+    uz: "Hali baholangan haydovchi yo'q.",
+    ru: 'Пока нет оценённых водителей.',
+    en: 'No rated drivers yet.',
+  },
+  forceCancel: { uz: 'Majburiy bekor qilish', ru: 'Принудительно отменить', en: 'Force cancel' },
+  forceCancelConfirm: {
+    uz: "#{id} e'lonni majburiy bekor qilaymi?",
+    ru: 'Принудительно отменить объявление #{id}?',
+    en: 'Force-cancel listing #{id}?',
+  },
+  chartLoadFailed: {
+    uz: 'Grafik kutubxonasi yuklanmadi.',
+    ru: 'Не удалось загрузить библиотеку графиков.',
+    en: 'Chart library failed to load.',
+  },
+  sessionExpired: { uz: 'Sessiya muddati tugadi.', ru: 'Сессия истекла.', en: 'Session expired' },
+  requestFailed: { uz: "So'rovda xatolik.", ru: 'Ошибка запроса.', en: 'Request failed' },
+  loginFailed: { uz: 'Kirishda xatolik.', ru: 'Ошибка входа.', en: 'Login failed' },
+
+  shippersLabel: { uz: "Jo'natuvchilar", ru: 'Отправители', en: 'Shippers' },
+  driversLabel: { uz: 'Haydovchilar', ru: 'Водители', en: 'Drivers' },
+  noRoleYet: { uz: 'Rol tanlanmagan', ru: 'Роль не выбрана', en: 'No role yet' },
+  verifiedUsersLabel: {
+    uz: 'Tasdiqlangan foydalanuvchilar',
+    ru: 'Подтверждённые пользователи',
+    en: 'Verified users',
+  },
+  pendingVerificationLabel: {
+    uz: 'Tasdiqlash kutilmoqda',
+    ru: 'Ожидает подтверждения',
+    en: 'Pending verification',
+  },
+  completionRateLabel: { uz: 'Bajarish darajasi', ru: 'Процент выполнения', en: 'Completion rate' },
+  cancellationRateLabel: { uz: 'Bekor qilish darajasi', ru: 'Процент отмены', en: 'Cancellation rate' },
+  avgRatingLabel: { uz: "O'rtacha baho", ru: 'Средняя оценка', en: 'Avg rating' },
+  totalRatingsLabel: { uz: 'Jami baholar', ru: 'Всего оценок', en: 'Total ratings' },
+  avgListingPriceLabel: {
+    uz: "O'rtacha e'lon narxi",
+    ru: 'Средняя цена объявления',
+    en: 'Avg listing price',
+  },
+
+  refrigerationLabel: { uz: 'Muzlatgich', ru: 'Холодильник', en: 'Refrigeration' },
+  sideRearTentLabel: { uz: 'Yon/orqa tent', ru: 'Боковой/задний тент', en: 'Side/rear tent' },
+  liftLabel: { uz: 'Lift', ru: 'Лифт', en: 'Lift' },
+  tieDownStrapsLabel: { uz: "Bog'lash tasmalari", ru: 'Стяжные ремни', en: 'Tie-down straps' },
+  listingsDatasetLabel: { uz: "E'lonlar", ru: 'Объявления', en: 'Listings' },
+  vehiclesDatasetLabel: { uz: 'Transport vositalari', ru: 'Транспортные средства', en: 'Vehicles' },
+
+  downloadPdf: { uz: 'PDF yuklab olish', ru: 'Скачать PDF', en: 'Download PDF' },
+  generatingPdf: { uz: 'Tayyorlanmoqda...', ru: 'Формируется...', en: 'Generating...' },
+  generatedAtLabel: { uz: 'Yaratilgan sana', ru: 'Дата создания', en: 'Generated' },
+  pdfMetric: { uz: "Ko'rsatkich", ru: 'Показатель', en: 'Metric' },
+  pdfValue: { uz: 'Qiymat', ru: 'Значение', en: 'Value' },
+  pdfLoadFailed: {
+    uz: "PDF yaratib bo'lmadi.",
+    ru: 'Не удалось создать PDF.',
+    en: 'Could not generate the PDF.',
+  },
+};
+
+function t(key) {
+  return (STR[key] && (STR[key][LANG] || STR[key].en)) || key;
+}
+
+function applyTranslations() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  document.getElementById('lang-toggle').textContent = LANG.toUpperCase();
+}
+
+document.getElementById('lang-toggle').addEventListener('click', () => {
+  LANG = LANG_CYCLE[(LANG_CYCLE.indexOf(LANG) + 1) % LANG_CYCLE.length];
+  localStorage.setItem(LANG_STORAGE_KEY, LANG);
+  applyTranslations();
+  // Dynamic sections embed translated labels in their rendered HTML —
+  // simplest to just re-fetch and re-render them on a language switch
+  // rather than keeping a separate cache of the raw API responses.
+  if (!dashboardView || dashboardView.style.display === 'none') return;
+  loadStats().catch((err) => console.error('Failed to load stats:', err));
+  loadAnalytics().catch((err) => console.error('Failed to load analytics:', err));
+  loadUsers(document.getElementById('user-search').value).catch((err) =>
+    console.error('Failed to load users:', err)
+  );
+  loadListings(document.getElementById('status-filter').value).catch((err) =>
+    console.error('Failed to load listings:', err)
+  );
+});
+
 const API = '';
 let token = sessionStorage.getItem('aligo_admin_token');
 
@@ -272,6 +460,7 @@ async function api(path, options = {}) {
     ...options,
     headers: {
       'Content-Type': 'application/json',
+      'X-App-Locale': LANG,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers || {}),
     },
@@ -281,10 +470,10 @@ async function api(path, options = {}) {
     token = null;
     loginView.style.display = 'block';
     dashboardView.style.display = 'none';
-    throw new Error('Session expired');
+    throw new Error(t('sessionExpired'));
   }
   const body = await res.json();
-  if (!res.ok) throw new Error(body.error || 'Request failed');
+  if (!res.ok) throw new Error(body.error || t('requestFailed'));
   return body;
 }
 
@@ -295,11 +484,11 @@ document.getElementById('login-btn').addEventListener('click', async () => {
   try {
     const res = await fetch(`${API}/api/admin/login`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-App-Locale': LANG },
       body: JSON.stringify({ password }),
     });
     const body = await res.json();
-    if (!res.ok) throw new Error(body.error || 'Login failed');
+    if (!res.ok) throw new Error(body.error || t('loginFailed'));
     token = body.token;
     sessionStorage.setItem('aligo_admin_token', token);
     showDashboard();
@@ -332,15 +521,22 @@ function escapeHtml(value) {
 
 async function loadStats() {
   const stats = await api('/stats');
-  const roleLabels = { shipper: 'Shippers', driver: 'Drivers', unassigned: 'No role yet' };
-  const statusLabels = { open: 'Open', accepted: 'Accepted', in_transit: 'In transit', completed: 'Completed', cancelled: 'Cancelled' };
+  lastStats = stats;
+  const roleLabels = { shipper: t('shippersLabel'), driver: t('driversLabel'), unassigned: t('noRoleYet') };
+  const statusLabels = {
+    open: t('statusOpen'),
+    accepted: t('statusAccepted'),
+    in_transit: t('statusInTransit'),
+    completed: t('statusCompleted'),
+    cancelled: t('statusCancelled'),
+  };
 
   const tiles = [];
   for (const [role, count] of Object.entries(stats.usersByRole)) {
     tiles.push({ label: roleLabels[role] || role, value: count });
   }
-  tiles.push({ label: 'Verified users', value: stats.verifiedUsers });
-  tiles.push({ label: 'Pending verification', value: stats.pendingVerification });
+  tiles.push({ label: t('verifiedUsersLabel'), value: stats.verifiedUsers });
+  tiles.push({ label: t('pendingVerificationLabel'), value: stats.pendingVerification });
 
   for (const [status, count] of Object.entries(stats.listingsByStatus)) {
     tiles.push({ label: statusLabels[status] || status, value: count });
@@ -349,26 +545,30 @@ async function loadStats() {
   if (totalListings > 0) {
     const completed = stats.listingsByStatus.completed || 0;
     const cancelled = stats.listingsByStatus.cancelled || 0;
-    tiles.push({ label: 'Completion rate', value: `${Math.round((completed / totalListings) * 100)}%` });
-    tiles.push({ label: 'Cancellation rate', value: `${Math.round((cancelled / totalListings) * 100)}%` });
+    tiles.push({ label: t('completionRateLabel'), value: `${Math.round((completed / totalListings) * 100)}%` });
+    tiles.push({ label: t('cancellationRateLabel'), value: `${Math.round((cancelled / totalListings) * 100)}%` });
   }
 
   tiles.push({
-    label: 'Avg rating',
+    label: t('avgRatingLabel'),
     value: stats.avgRating != null ? `${Number(stats.avgRating).toFixed(1)}★` : '—',
   });
-  tiles.push({ label: 'Total ratings', value: stats.totalRatings });
+  tiles.push({ label: t('totalRatingsLabel'), value: stats.totalRatings });
   tiles.push({
-    label: 'Avg listing price',
+    label: t('avgListingPriceLabel'),
     value: stats.avgListingPrice != null ? compactNumber(Math.round(stats.avgListingPrice)) : '—',
   });
 
   document.getElementById('stat-row').innerHTML = tiles
-    .map((t) => `<div class="stat-tile"><div class="label">${t.label}</div><div class="value">${typeof t.value === 'string' ? t.value : compactNumber(t.value)}</div></div>`)
+    .map((tile) => `<div class="stat-tile"><div class="label">${tile.label}</div><div class="value">${typeof tile.value === 'string' ? tile.value : compactNumber(tile.value)}</div></div>`)
     .join('');
 }
 
 let signupsChart, listingsChart, cargoTypeChart, vehicleChart;
+let lastStats = null;
+let lastAnalytics = null;
+let lastUsers = [];
+let lastListings = [];
 
 function chartColors() {
   const styles = getComputedStyle(document.documentElement);
@@ -427,12 +627,12 @@ function renderBarChart(canvasId, existingChart, labels, data, label) {
 function renderTopDrivers(drivers) {
   const container = document.getElementById('top-drivers-table');
   if (drivers.length === 0) {
-    container.innerHTML = '<div class="empty">No rated drivers yet.</div>';
+    container.innerHTML = `<div class="empty">${t('noRatedDrivers')}</div>`;
     return;
   }
   container.innerHTML = `
     <table>
-      <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Avg rating</th><th>Ratings</th></tr></thead>
+      <thead><tr><th>#</th><th>${t('colName')}</th><th>${t('colEmail')}</th><th>${t('colAvgRating')}</th><th>${t('colRatings')}</th></tr></thead>
       <tbody>
         ${drivers
           .map(
@@ -451,6 +651,7 @@ function renderTopDrivers(drivers) {
 
 async function loadAnalytics() {
   const analytics = await api('/analytics?days=30');
+  lastAnalytics = analytics;
 
   if (typeof Chart === 'undefined') {
     // The Chart.js CDN script didn't load (offline, blocked, etc.) —
@@ -459,7 +660,7 @@ async function loadAnalytics() {
     document.querySelectorAll('.chart-card canvas').forEach((canvas) => {
       canvas.replaceWith(Object.assign(document.createElement('div'), {
         className: 'empty',
-        textContent: 'Chart library failed to load.',
+        textContent: t('chartLoadFailed'),
       }));
     });
     renderTopDrivers(analytics.topRatedDrivers);
@@ -471,14 +672,14 @@ async function loadAnalytics() {
     signupsChart,
     analytics.signupsByDay.map((d) => d.date.slice(5)),
     analytics.signupsByDay.map((d) => d.count),
-    'New signups'
+    t('newSignups')
   );
   listingsChart = renderLineChart(
     'listings-chart',
     listingsChart,
     analytics.listingsByDay.map((d) => d.date.slice(5)),
     analytics.listingsByDay.map((d) => d.count),
-    'New listings'
+    t('newListings')
   );
 
   const cargoLabels = Object.keys(analytics.cargoTypeDistribution);
@@ -487,37 +688,44 @@ async function loadAnalytics() {
     cargoTypeChart,
     cargoLabels,
     cargoLabels.map((k) => analytics.cargoTypeDistribution[k]),
-    'Listings'
+    t('listingsDatasetLabel')
   );
 
   const amenities = analytics.vehicleAmenities;
   vehicleChart = renderBarChart(
     'vehicle-amenities-chart',
     vehicleChart,
-    ['Refrigeration', 'Side/rear tent', 'Lift', 'Tie-down straps'],
+    [t('refrigerationLabel'), t('sideRearTentLabel'), t('liftLabel'), t('tieDownStrapsLabel')],
     [amenities.refrigeration, amenities.sideRearTent, amenities.lift, amenities.tieDownStraps],
-    'Vehicles'
+    t('vehiclesDatasetLabel')
   );
 
   renderTopDrivers(analytics.topRatedDrivers);
 }
 
 function statusBadge(status) {
-  const labels = { open: 'Open', accepted: 'Accepted', in_transit: 'In transit', completed: 'Completed', cancelled: 'Cancelled' };
+  const labels = {
+    open: t('statusOpen'),
+    accepted: t('statusAccepted'),
+    in_transit: t('statusInTransit'),
+    completed: t('statusCompleted'),
+    cancelled: t('statusCancelled'),
+  };
   return `<span class="badge badge-${status}">${labels[status] || status}</span>`;
 }
 
 async function loadUsers(search) {
   const query = search ? `?search=${encodeURIComponent(search)}` : '';
   const { users } = await api(`/users${query}`);
+  lastUsers = users;
   const container = document.getElementById('users-table');
   if (users.length === 0) {
-    container.innerHTML = '<div class="empty">No users found.</div>';
+    container.innerHTML = `<div class="empty">${t('noUsersFound')}</div>`;
     return;
   }
   container.innerHTML = `
     <table>
-      <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Verified</th></tr></thead>
+      <thead><tr><th>${t('colId')}</th><th>${t('colName')}</th><th>${t('colEmail')}</th><th>${t('colRole')}</th><th>${t('colPhone')}</th><th>${t('colVerified')}</th></tr></thead>
       <tbody>
         ${users
           .map(
@@ -527,7 +735,7 @@ async function loadUsers(search) {
               <td>${escapeHtml(u.email)}</td>
               <td>${escapeHtml(u.role) || '—'}</td>
               <td>${escapeHtml(u.phone) || '—'}</td>
-              <td>${u.is_verified ? 'Yes' : 'No'}</td>
+              <td>${u.is_verified ? t('yesLabel') : t('noLabel')}</td>
             </tr>`
           )
           .join('')}
@@ -538,14 +746,15 @@ async function loadUsers(search) {
 async function loadListings(status) {
   const query = status ? `?status=${encodeURIComponent(status)}` : '';
   const { listings } = await api(`/listings${query}`);
+  lastListings = listings;
   const container = document.getElementById('listings-table');
   if (listings.length === 0) {
-    container.innerHTML = '<div class="empty">No shipments found.</div>';
+    container.innerHTML = `<div class="empty">${t('noShipmentsFound')}</div>`;
     return;
   }
   container.innerHTML = `
     <table>
-      <thead><tr><th>ID</th><th>Cargo</th><th>Status</th><th>Price</th><th>Shipper</th><th>Driver</th><th></th></tr></thead>
+      <thead><tr><th>${t('colId')}</th><th>${t('colCargo')}</th><th>${t('colStatus')}</th><th>${t('colPrice')}</th><th>${t('colShipper')}</th><th>${t('colDriver')}</th><th></th></tr></thead>
       <tbody>
         ${listings
           .map(
@@ -558,7 +767,7 @@ async function loadListings(status) {
               <td class="num">${l.driver_id ?? '—'}</td>
               <td>${
                 l.status !== 'completed' && l.status !== 'cancelled'
-                  ? `<button class="secondary" data-cancel="${l.id}">Force cancel</button>`
+                  ? `<button class="secondary" data-cancel="${l.id}">${t('forceCancel')}</button>`
                   : ''
               }</td>
             </tr>`
@@ -569,7 +778,7 @@ async function loadListings(status) {
 
   container.querySelectorAll('[data-cancel]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      if (!confirm(`Force-cancel listing #${btn.dataset.cancel}?`)) return;
+      if (!confirm(t('forceCancelConfirm').replace('{id}', btn.dataset.cancel))) return;
       await api(`/listings/${btn.dataset.cancel}/cancel`, { method: 'POST' });
       loadListings(document.getElementById('status-filter').value);
       loadStats();
@@ -589,6 +798,139 @@ document.getElementById('status-filter').addEventListener('change', (e) => {
   loadListings(e.target.value).catch((err) => console.error('Filter failed:', err));
 });
 
+// Everything currently on screen — stats, charts, top drivers, users,
+// listings — exported as one PDF, in whichever language is selected.
+// Reads from the last-fetched data (lastStats/lastAnalytics/lastUsers/
+// lastListings) rather than re-fetching, so the report always matches
+// what the admin is actually looking at.
+async function downloadPdfReport() {
+  const btn = document.getElementById('download-pdf-btn');
+  const originalLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = t('generatingPdf');
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    const marginX = 40;
+    const pageWidth = doc.internal.pageSize.getWidth() - marginX * 2;
+
+    doc.setFontSize(18);
+    doc.text('Aligo Admin', marginX, 50);
+    doc.setFontSize(11);
+    doc.setTextColor(120);
+    doc.text(`${t('generatedAtLabel')}: ${new Date().toLocaleString()}`, marginX, 68);
+    doc.setTextColor(0);
+
+    // jsPDF's built-in fonts don't have a glyph for "★" (renders as a
+    // stray "&"), so drop it here — the "Avg rating" label already
+    // makes the number's meaning clear without it.
+    const statTiles = Array.from(document.querySelectorAll('#stat-row .stat-tile')).map((el) => [
+      el.querySelector('.label').textContent,
+      el.querySelector('.value').textContent.replace(/★/g, ''),
+    ]);
+    doc.autoTable({
+      startY: 84,
+      head: [[t('pdfMetric'), t('pdfValue')]],
+      body: statTiles,
+      margin: { left: marginX, right: marginX },
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [42, 120, 214] },
+    });
+
+    const chartSections = [
+      ['signups-chart', t('newSignups')],
+      ['listings-chart', t('newListings')],
+      ['cargo-type-chart', t('listingsByCargoType')],
+      ['vehicle-amenities-chart', t('vehicleAmenitiesTitle')],
+    ];
+    for (const [canvasId, title] of chartSections) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || typeof Chart === 'undefined') continue;
+      doc.addPage();
+      doc.setFontSize(14);
+      doc.text(title, marginX, 50);
+      const imgHeight = (canvas.height / canvas.width) * pageWidth;
+      doc.addImage(canvas.toDataURL('image/png', 1.0), 'PNG', marginX, 70, pageWidth, imgHeight);
+    }
+
+    if (lastAnalytics && lastAnalytics.topRatedDrivers.length > 0) {
+      doc.addPage();
+      doc.setFontSize(14);
+      doc.text(t('topRatedDriversTitle'), marginX, 50);
+      doc.autoTable({
+        startY: 65,
+        head: [['#', t('colName'), t('colEmail'), t('colAvgRating'), t('colRatings')]],
+        body: lastAnalytics.topRatedDrivers.map((d, i) => [
+          i + 1,
+          d.fullName || '—',
+          d.email,
+          Number(d.avgRating).toFixed(1),
+          d.ratingCount,
+        ]),
+        margin: { left: marginX, right: marginX },
+        styles: { fontSize: 9 },
+        headStyles: { fillColor: [42, 120, 214] },
+      });
+    }
+
+    doc.addPage();
+    doc.setFontSize(14);
+    doc.text(t('usersTitle'), marginX, 50);
+    doc.autoTable({
+      startY: 65,
+      head: [[t('colId'), t('colName'), t('colEmail'), t('colRole'), t('colPhone'), t('colVerified')]],
+      body: lastUsers.map((u) => [
+        u.id,
+        u.full_name || '—',
+        u.email,
+        u.role || '—',
+        u.phone || '—',
+        u.is_verified ? t('yesLabel') : t('noLabel'),
+      ]),
+      margin: { left: marginX, right: marginX },
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [42, 120, 214] },
+    });
+
+    const statusLabels = {
+      open: t('statusOpen'),
+      accepted: t('statusAccepted'),
+      in_transit: t('statusInTransit'),
+      completed: t('statusCompleted'),
+      cancelled: t('statusCancelled'),
+    };
+    doc.addPage();
+    doc.setFontSize(14);
+    doc.text(t('shipmentsTitle'), marginX, 50);
+    doc.autoTable({
+      startY: 65,
+      head: [[t('colId'), t('colCargo'), t('colStatus'), t('colPrice'), t('colShipper'), t('colDriver')]],
+      body: lastListings.map((l) => [
+        l.id,
+        l.cargo_type,
+        statusLabels[l.status] || l.status,
+        compactNumber(l.price),
+        l.shipper_id,
+        l.driver_id ?? '—',
+      ]),
+      margin: { left: marginX, right: marginX },
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [42, 120, 214] },
+    });
+
+    doc.save(`aligo-admin-report-${new Date().toISOString().slice(0, 10)}.pdf`);
+  } catch (err) {
+    console.error('Failed to generate PDF:', err);
+    alert(t('pdfLoadFailed'));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalLabel;
+  }
+}
+
+document.getElementById('download-pdf-btn').addEventListener('click', downloadPdfReport);
+
+applyTranslations();
 if (token) showDashboard();
 </script>
 </body>
