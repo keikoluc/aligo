@@ -12,13 +12,21 @@ const router = express.Router();
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Email addresses are case-insensitive in practice — without this,
+// "a@b.com" and "A@b.com" pass the UNIQUE constraint on users.email as
+// two different rows, silently creating a duplicate account for the
+// same person depending on which case they happened to type.
+function normalizeEmail(email) {
+  return typeof email === 'string' ? email.trim().toLowerCase() : email;
+}
+
 const otpSendLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
   message: (req) => ({
     error: t('Too many code requests. Please try again later.', localeFromRequest(req)),
   }),
-  keyGenerator: (req) => req.body?.email || ipKeyGenerator(req.ip),
+  keyGenerator: (req) => normalizeEmail(req.body?.email) || ipKeyGenerator(req.ip),
 });
 
 const otpVerifyLimiter = rateLimit({
@@ -27,11 +35,11 @@ const otpVerifyLimiter = rateLimit({
   message: (req) => ({
     error: t('Too many attempts. Please try again later.', localeFromRequest(req)),
   }),
-  keyGenerator: (req) => req.body?.email || ipKeyGenerator(req.ip),
+  keyGenerator: (req) => normalizeEmail(req.body?.email) || ipKeyGenerator(req.ip),
 });
 
 router.post('/otp/send', otpSendLimiter, async (req, res) => {
-  const { email } = req.body || {};
+  const email = normalizeEmail(req.body?.email);
 
   if (typeof email !== 'string' || !EMAIL_REGEX.test(email)) {
     return res
@@ -52,7 +60,8 @@ router.post('/otp/send', otpSendLimiter, async (req, res) => {
 });
 
 router.post('/otp/verify', otpVerifyLimiter, async (req, res) => {
-  const { email, code, fullName } = req.body || {};
+  const email = normalizeEmail(req.body?.email);
+  const { code, fullName } = req.body || {};
 
   if (typeof email !== 'string' || !EMAIL_REGEX.test(email)) {
     return res
@@ -63,6 +72,16 @@ router.post('/otp/verify', otpVerifyLimiter, async (req, res) => {
     return res
       .status(400)
       .json({ error: t('A valid 6-digit code is required.', req.locale) });
+  }
+
+  // Only a brand-new account needs a name — check before consuming the
+  // OTP code so a missing name doesn't burn a valid one-time code.
+  const existingUser = await userService.findByEmail(email);
+  const trimmedFullName = typeof fullName === 'string' ? fullName.trim() : '';
+  if (!existingUser && trimmedFullName.length === 0) {
+    return res
+      .status(400)
+      .json({ error: t('Full name is required.', req.locale) });
   }
 
   const result = await verifyOtp(email, code);
@@ -78,11 +97,11 @@ router.post('/otp/verify', otpVerifyLimiter, async (req, res) => {
     });
   }
 
-  let user = await userService.findByEmail(email);
+  let user = existingUser;
   if (!user) {
     user = await userService.createUser({
       email,
-      fullName: typeof fullName === 'string' ? fullName : null,
+      fullName: trimmedFullName,
       authProvider: 'email',
       isVerified: true,
     });
@@ -111,10 +130,11 @@ router.post('/google', async (req, res) => {
         .json({ error: t('Google email is not verified.', req.locale) });
     }
 
-    let user = await userService.findByEmail(profile.email);
+    const email = normalizeEmail(profile.email);
+    let user = await userService.findByEmail(email);
     if (!user) {
       user = await userService.createUser({
-        email: profile.email,
+        email,
         fullName: profile.fullName,
         avatarUrl: profile.avatarUrl,
         authProvider: 'google',

@@ -169,7 +169,7 @@
       en: "We'll email you a one-time code to sign in.",
     },
     emailLabel: { uz: 'Email manzil', ru: 'Email адрес', en: 'Email address' },
-    fullNameLabel: { uz: "To'liq ism (ixtiyoriy)", ru: 'Полное имя (необязательно)', en: 'Full name (optional)' },
+    fullNameLabel: { uz: "To'liq ism", ru: 'Полное имя', en: 'Full name' },
     fullNamePlaceholder: { uz: 'Jasur Karimov', ru: 'Жасур Каримов', en: 'Jasur Karimov' },
     continueWithEmail: { uz: 'Email orqali davom etish', ru: 'Продолжить через email', en: 'Continue with email' },
     otpTitle: { uz: 'Emailingizni tasdiqlang', ru: 'Подтвердите email', en: 'Verify your email' },
@@ -194,6 +194,11 @@
       uz: "To'g'ri email manzil kiriting.",
       ru: 'Введите корректный email.',
       en: 'Enter a valid email address.',
+    },
+    loginNameRequired: {
+      uz: "To'liq ismingizni kiriting.",
+      ru: 'Введите ваше полное имя.',
+      en: 'Enter your full name.',
     },
   };
 
@@ -456,10 +461,16 @@
 
   async function submitEmailStep() {
     const email = document.getElementById('login-email').value.trim();
+    const fullName = document.getElementById('login-fullname').value.trim();
     const errorEl = document.getElementById('login-email-error');
     errorEl.hidden = true;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       errorEl.textContent = t('loginEmailRequired');
+      errorEl.hidden = false;
+      return;
+    }
+    if (!fullName) {
+      errorEl.textContent = t('loginNameRequired');
       errorEl.hidden = false;
       return;
     }

@@ -39,6 +39,37 @@ test('POST /api/auth/otp/verify creates a new user on first verification', async
   assert.ok(res.body.token);
 });
 
+test('POST /api/auth/otp/verify treats email as case-insensitive, not a duplicate account', async () => {
+  const email = 'case-test-route@test.com';
+  const firstCode = await otpService.createOtp(email);
+
+  const first = await request(app)
+    .post('/api/auth/otp/verify')
+    .send({ email: 'CASE-TEST-ROUTE@test.com', code: firstCode, fullName: 'Case Test' });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.user.email, email);
+
+  const secondCode = await otpService.createOtp(email);
+  const second = await request(app)
+    .post('/api/auth/otp/verify')
+    .send({ email: 'Case-Test-Route@Test.com', code: secondCode });
+  assert.equal(second.status, 200);
+  assert.equal(second.body.user.id, first.body.user.id);
+});
+
+test('POST /api/auth/otp/verify requires a full name for a brand-new account', async () => {
+  const email = 'noname-route@test.com';
+  const code = await otpService.createOtp(email);
+
+  const res = await request(app)
+    .post('/api/auth/otp/verify')
+    .send({ email, code });
+
+  assert.equal(res.status, 400);
+  const stillNoUser = await userService.findByEmail(email);
+  assert.equal(stillNoUser, undefined);
+});
+
 test('POST /api/auth/otp/verify rejects an incorrect code', async () => {
   const email = 'baduser-route@test.com';
   await otpService.createOtp(email);

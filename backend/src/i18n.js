@@ -179,6 +179,10 @@ const TRANSLATIONS = {
     uz: "To'g'ri 6 xonali kod kerak.",
     ru: 'Требуется корректный 6-значный код.',
   },
+  'Full name is required.': {
+    uz: "To'liq ism kiritilishi shart.",
+    ru: 'Укажите полное имя.',
+  },
   'No active code for this email. Request a new one.': {
     uz: 'Bu email uchun faol kod yo\'q. Yangisini so\'rang.',
     ru: 'Нет активного кода для этой почты. Запросите новый.',

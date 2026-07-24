@@ -54,6 +54,13 @@ class _LoginScreenState extends State<LoginScreen> {
     return null;
   }
 
+  String? _validateName(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return AppLocalizations.of(context)!.enterFullName;
+    }
+    return null;
+  }
+
   Future<void> _handleContinue() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) {
@@ -68,10 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => OtpScreen(
-            email: email,
-            fullName: fullName.isEmpty ? null : fullName,
-          ),
+          builder: (_) => OtpScreen(email: email, fullName: fullName),
         ),
       );
     } on ApiException catch (e) {
@@ -165,6 +169,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           hint: l10n.fullNameHint,
                           prefixIcon: Icons.person_outline,
                           textCapitalization: TextCapitalization.words,
+                          validator: _validateName,
                         ),
                         const SizedBox(height: AppSpacing.md),
                         AppTextField(
