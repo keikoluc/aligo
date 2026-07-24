@@ -35,6 +35,28 @@
       --accent: #3987e5;
     }
   }
+  /* Explicit overrides win over the OS preference above once the user
+     picks a theme manually via #theme-toggle. */
+  :root[data-theme="light"] {
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --muted: #898781;
+    --gridline: #e1e0d9;
+    --border: rgba(11, 11, 11, 0.10);
+    --accent: #2a78d6;
+  }
+  :root[data-theme="dark"] {
+    --surface-1: #1a1a19;
+    --page: #0d0d0d;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --muted: #898781;
+    --gridline: #2c2c2a;
+    --border: rgba(255, 255, 255, 0.10);
+    --accent: #3987e5;
+  }
 
   * { box-sizing: border-box; }
   body {
@@ -47,14 +69,19 @@
   h1 { font-size: 20px; margin: 0 0 4px; }
   .subtitle { color: var(--text-secondary); font-size: 13px; margin: 0 0 24px; }
 
-  .lang-toggle {
+  .top-toggles {
     position: fixed;
     top: 16px;
     right: 20px;
     z-index: 10;
+    display: flex;
+    gap: 8px;
+  }
+  .top-toggles button {
     padding: 6px 12px;
     font-size: 12px;
   }
+  #theme-toggle { padding: 6px 10px; }
 
   /* Login */
   #login-view {
@@ -173,7 +200,12 @@
 </style>
 </head>
 <body>
-<button class="secondary lang-toggle" id="lang-toggle" type="button">UZ</button>
+<div class="top-toggles">
+  <button class="secondary" id="theme-toggle" type="button" aria-label="Toggle theme">
+    <span id="theme-icon">🌙</span>
+  </button>
+  <button class="secondary" id="lang-toggle" type="button">UZ</button>
+</div>
 <div class="wrap">
 
   <div id="login-view">
@@ -437,6 +469,35 @@ document.getElementById('lang-toggle').addEventListener('click', () => {
     console.error('Failed to load listings:', err)
   );
 });
+
+const THEME_STORAGE_KEY = 'aligo_admin_theme';
+
+function applyThemeIcon() {
+  const stored = localStorage.getItem(THEME_STORAGE_KEY);
+  const isDark = stored
+    ? stored === 'dark'
+    : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+}
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const current = document.documentElement.dataset.theme
+    || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem(THEME_STORAGE_KEY, next);
+  applyThemeIcon();
+  // Chart.js bakes axis/grid colors into each chart at creation time —
+  // re-render so they pick up the new theme's CSS variables instead of
+  // clashing with the freshly-recolored page around them.
+  if (dashboardView && dashboardView.style.display !== 'none') {
+    loadAnalytics().catch((err) => console.error('Failed to load analytics:', err));
+  }
+});
+(function initTheme() {
+  const stored = localStorage.getItem(THEME_STORAGE_KEY);
+  if (stored) document.documentElement.dataset.theme = stored;
+  applyThemeIcon();
+})();
 
 const API = '';
 let token = sessionStorage.getItem('aligo_admin_token');
