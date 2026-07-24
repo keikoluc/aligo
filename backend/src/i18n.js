@@ -67,6 +67,10 @@ const TRANSLATIONS = {
     uz: "Noto'g'ri e'lon ID.",
     ru: 'Неверный ID объявления.',
   },
+  'Invalid user id.': {
+    uz: "Noto'g'ri foydalanuvchi ID.",
+    ru: 'Неверный ID пользователя.',
+  },
   'Listing not found or already completed.': {
     uz: "E'lon topilmadi yoki allaqachon yakunlangan.",
     ru: 'Объявление не найдено или уже завершено.',
@@ -182,6 +186,10 @@ const TRANSLATIONS = {
   'Full name is required.': {
     uz: "To'liq ism kiritilishi shart.",
     ru: 'Укажите полное имя.',
+  },
+  'Your account has been blocked.': {
+    uz: 'Hisobingiz bloklangan.',
+    ru: 'Ваш аккаунт заблокирован.',
   },
   'No active code for this email. Request a new one.': {
     uz: 'Bu email uchun faol kod yo\'q. Yangisini so\'rang.',

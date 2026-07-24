@@ -112,7 +112,7 @@ async function getAnalytics(days = 30) {
 
 async function listUsers(search) {
   const SELECT =
-    'SELECT id, email, full_name, role, phone, is_verified, created_at FROM users';
+    'SELECT id, email, full_name, role, phone, is_verified, is_blocked, created_at FROM users';
   if (search) {
     return db.all(
       `${SELECT} WHERE email LIKE ? OR full_name LIKE ? ORDER BY id DESC LIMIT 200`,
@@ -144,10 +144,19 @@ async function forceCancelListing(listingId) {
   return { ok: result.changes > 0 };
 }
 
+async function setUserBlocked(userId, isBlocked) {
+  const result = await db.run('UPDATE users SET is_blocked = ? WHERE id = ?', [
+    isBlocked ? 1 : 0,
+    userId,
+  ]);
+  return { ok: result.changes > 0 };
+}
+
 module.exports = {
   getStats,
   getAnalytics,
   listUsers,
   listListings,
   forceCancelListing,
+  setUserBlocked,
 };

@@ -127,3 +127,26 @@ test('forceCancelListing refuses to touch a completed listing', async () => {
   const result = await adminService.forceCancelListing(created.listing.id);
   assert.equal(result.ok, false);
 });
+
+test('setUserBlocked blocks and unblocks a user', async () => {
+  const user = await userService.createUser({
+    email: 'block-me@test.com',
+    authProvider: 'email',
+    isVerified: true,
+  });
+
+  const blockResult = await adminService.setUserBlocked(user.id, true);
+  assert.equal(blockResult.ok, true);
+  let row = await db.get('SELECT is_blocked FROM users WHERE id = ?', [user.id]);
+  assert.equal(row.is_blocked, 1);
+
+  const unblockResult = await adminService.setUserBlocked(user.id, false);
+  assert.equal(unblockResult.ok, true);
+  row = await db.get('SELECT is_blocked FROM users WHERE id = ?', [user.id]);
+  assert.equal(row.is_blocked, 0);
+});
+
+test('setUserBlocked reports not-found for a nonexistent user', async () => {
+  const result = await adminService.setUserBlocked(999999, true);
+  assert.equal(result.ok, false);
+});

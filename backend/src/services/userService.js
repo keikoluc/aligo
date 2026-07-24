@@ -22,6 +22,14 @@ async function markVerified(email) {
   await db.run('UPDATE users SET is_verified = 1 WHERE email = ?', [email]);
 }
 
+async function setBlocked(userId, isBlocked) {
+  const result = await db.run('UPDATE users SET is_blocked = ? WHERE id = ?', [
+    isBlocked ? 1 : 0,
+    userId,
+  ]);
+  return { ok: result.changes > 0 };
+}
+
 function toPublicUser(user) {
   return {
     id: user.id,
@@ -30,6 +38,7 @@ function toPublicUser(user) {
     avatarUrl: user.avatar_url,
     authProvider: user.auth_provider,
     isVerified: !!user.is_verified,
+    isBlocked: !!user.is_blocked,
     role: user.role,
     phoneNumber: user.phone,
     address: user.address,
@@ -40,4 +49,11 @@ function toPublicUser(user) {
   };
 }
 
-module.exports = { findByEmail, createUser, findById, markVerified, toPublicUser };
+module.exports = {
+  findByEmail,
+  createUser,
+  findById,
+  markVerified,
+  setBlocked,
+  toPublicUser,
+};

@@ -362,6 +362,21 @@ const STR = {
   colRole: { uz: 'Rol', ru: 'Роль', en: 'Role' },
   colPhone: { uz: 'Telefon', ru: 'Телефон', en: 'Phone' },
   colVerified: { uz: 'Tasdiqlangan', ru: 'Подтверждён', en: 'Verified' },
+  colAccountStatus: { uz: 'Hisob holati', ru: 'Статус аккаунта', en: 'Account status' },
+  accountActive: { uz: 'Faol', ru: 'Активен', en: 'Active' },
+  accountBlocked: { uz: 'Bloklangan', ru: 'Заблокирован', en: 'Blocked' },
+  blockUser: { uz: 'Bloklash', ru: 'Заблокировать', en: 'Block' },
+  unblockUser: { uz: 'Blokdan chiqarish', ru: 'Разблокировать', en: 'Unblock' },
+  blockConfirm: {
+    uz: "#{id} foydalanuvchini bloklaymi? U ilovadan foydalana olmay qoladi.",
+    ru: 'Заблокировать пользователя #{id}? Он не сможет пользоваться приложением.',
+    en: 'Block user #{id}? They will no longer be able to use the app.',
+  },
+  unblockConfirm: {
+    uz: "#{id} foydalanuvchini blokdan chiqaraymi?",
+    ru: 'Разблокировать пользователя #{id}?',
+    en: 'Unblock user #{id}?',
+  },
   colCargo: { uz: 'Yuk', ru: 'Груз', en: 'Cargo' },
   colStatus: { uz: 'Holat', ru: 'Статус', en: 'Status' },
   colPrice: { uz: 'Narx', ru: 'Цена', en: 'Price' },
@@ -775,6 +790,12 @@ function statusBadge(status) {
   return `<span class="badge badge-${status}">${labels[status] || status}</span>`;
 }
 
+function userStatusBadge(isBlocked) {
+  return isBlocked
+    ? `<span class="badge badge-cancelled">${t('accountBlocked')}</span>`
+    : `<span class="badge badge-completed">${t('accountActive')}</span>`;
+}
+
 async function loadUsers(search) {
   const query = search ? `?search=${encodeURIComponent(search)}` : '';
   const { users } = await api(`/users${query}`);
@@ -786,7 +807,7 @@ async function loadUsers(search) {
   }
   container.innerHTML = `
     <table>
-      <thead><tr><th>${t('colId')}</th><th>${t('colName')}</th><th>${t('colEmail')}</th><th>${t('colRole')}</th><th>${t('colPhone')}</th><th>${t('colVerified')}</th></tr></thead>
+      <thead><tr><th>${t('colId')}</th><th>${t('colName')}</th><th>${t('colEmail')}</th><th>${t('colRole')}</th><th>${t('colPhone')}</th><th>${t('colVerified')}</th><th>${t('colAccountStatus')}</th><th></th></tr></thead>
       <tbody>
         ${users
           .map(
@@ -797,11 +818,32 @@ async function loadUsers(search) {
               <td>${escapeHtml(u.role) || '—'}</td>
               <td>${escapeHtml(u.phone) || '—'}</td>
               <td>${u.is_verified ? t('yesLabel') : t('noLabel')}</td>
+              <td>${userStatusBadge(u.is_blocked)}</td>
+              <td>${
+                u.is_blocked
+                  ? `<button class="secondary" data-unblock="${u.id}">${t('unblockUser')}</button>`
+                  : `<button class="secondary" data-block="${u.id}">${t('blockUser')}</button>`
+              }</td>
             </tr>`
           )
           .join('')}
       </tbody>
     </table>`;
+
+  container.querySelectorAll('[data-block]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm(t('blockConfirm').replace('{id}', btn.dataset.block))) return;
+      await api(`/users/${btn.dataset.block}/block`, { method: 'POST' });
+      loadUsers(document.getElementById('user-search').value);
+    });
+  });
+  container.querySelectorAll('[data-unblock]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm(t('unblockConfirm').replace('{id}', btn.dataset.unblock))) return;
+      await api(`/users/${btn.dataset.unblock}/unblock`, { method: 'POST' });
+      loadUsers(document.getElementById('user-search').value);
+    });
+  });
 }
 
 async function loadListings(status) {
@@ -939,7 +981,7 @@ async function downloadPdfReport() {
     doc.text(t('usersTitle'), marginX, 50);
     doc.autoTable({
       startY: 65,
-      head: [[t('colId'), t('colName'), t('colEmail'), t('colRole'), t('colPhone'), t('colVerified')]],
+      head: [[t('colId'), t('colName'), t('colEmail'), t('colRole'), t('colPhone'), t('colVerified'), t('colAccountStatus')]],
       body: lastUsers.map((u) => [
         u.id,
         u.full_name || '—',
@@ -947,6 +989,7 @@ async function downloadPdfReport() {
         u.role || '—',
         u.phone || '—',
         u.is_verified ? t('yesLabel') : t('noLabel'),
+        u.is_blocked ? t('accountBlocked') : t('accountActive'),
       ]),
       margin: { left: marginX, right: marginX },
       styles: { fontSize: 8 },

@@ -106,6 +106,7 @@ for (const [name, type] of Object.entries({
   telegram_link_code: 'TEXT',
   telegram_link_code_expires_at: 'TEXT',
   telegram_language: 'TEXT',
+  is_blocked: 'INTEGER NOT NULL DEFAULT 0',
 })) {
   if (!existingUserColumns.has(name)) {
     db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);

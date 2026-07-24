@@ -39,6 +39,32 @@ router.get('/users', requireAdmin, async (req, res) => {
   return res.json({ users });
 });
 
+router.post('/users/:id/block', requireAdmin, async (req, res) => {
+  const userId = Number(req.params.id);
+  if (!Number.isInteger(userId)) {
+    return res.status(400).json({ error: t('Invalid user id.', req.locale) });
+  }
+
+  const result = await adminService.setUserBlocked(userId, true);
+  if (!result.ok) {
+    return res.status(404).json({ error: t('User not found.', req.locale) });
+  }
+  return res.json({ ok: true });
+});
+
+router.post('/users/:id/unblock', requireAdmin, async (req, res) => {
+  const userId = Number(req.params.id);
+  if (!Number.isInteger(userId)) {
+    return res.status(400).json({ error: t('Invalid user id.', req.locale) });
+  }
+
+  const result = await adminService.setUserBlocked(userId, false);
+  if (!result.ok) {
+    return res.status(404).json({ error: t('User not found.', req.locale) });
+  }
+  return res.json({ ok: true });
+});
+
 router.get('/listings', requireAdmin, async (req, res) => {
   const listings = await adminService.listListings(req.query.status);
   return res.json({ listings });

@@ -86,6 +86,16 @@ test('cargo routes require authentication', async () => {
   assert.equal(res.status, 401);
 });
 
+test('requireAuth rejects a blocked user even with an otherwise-valid token', async () => {
+  const { user, token } = await makeAuthedUser('shipper');
+  await db.run('UPDATE users SET is_blocked = 1 WHERE id = ?', [user.id]);
+
+  const res = await request(app)
+    .get('/api/profile')
+    .set('Authorization', `Bearer ${token}`);
+  assert.equal(res.status, 403);
+});
+
 test('GET /api/cargo/public-estimate does not require authentication', async () => {
   // helpers/testEnv.js deletes MAPBOX_ACCESS_TOKEN, so a route with valid
   // params still can't produce a real price here — assert it gets past
