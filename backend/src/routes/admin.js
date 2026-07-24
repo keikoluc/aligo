@@ -29,6 +29,11 @@ router.get('/stats', requireAdmin, async (req, res) => {
   return res.json(await adminService.getStats());
 });
 
+router.get('/analytics', requireAdmin, async (req, res) => {
+  const days = Number(req.query.days) || 30;
+  return res.json(await adminService.getAnalytics(days));
+});
+
 router.get('/users', requireAdmin, async (req, res) => {
   const users = await adminService.listUsers(req.query.search);
   return res.json({ users });

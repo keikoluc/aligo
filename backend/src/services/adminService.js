@@ -9,11 +9,19 @@ function toNumberOrNull(value) {
 }
 
 async function getStats() {
-  const [userRows, listingRows, ratingRow] = await Promise.all([
-    db.all("SELECT role, COUNT(*) AS count FROM users GROUP BY role"),
-    db.all('SELECT status, COUNT(*) AS count FROM cargo_listings GROUP BY status'),
-    db.get('SELECT COUNT(*) AS count, AVG(stars) AS avg_stars FROM ratings'),
-  ]);
+  const [userRows, listingRows, ratingRow, verificationRow, priceRow] =
+    await Promise.all([
+      db.all("SELECT role, COUNT(*) AS count FROM users GROUP BY role"),
+      db.all('SELECT status, COUNT(*) AS count FROM cargo_listings GROUP BY status'),
+      db.get('SELECT COUNT(*) AS count, AVG(stars) AS avg_stars FROM ratings'),
+      db.get(
+        'SELECT SUM(is_verified) AS verified, COUNT(*) AS total FROM users'
+      ),
+      db.get('SELECT AVG(price) AS avg_price FROM cargo_listings'),
+    ]);
+
+  const verified = toNumberOrNull(verificationRow.verified) ?? 0;
+  const totalUsers = toNumberOrNull(verificationRow.total) ?? 0;
 
   return {
     usersByRole: Object.fromEntries(
@@ -24,6 +32,81 @@ async function getStats() {
     ),
     totalRatings: toNumberOrNull(ratingRow.count) ?? 0,
     avgRating: toNumberOrNull(ratingRow.avg_stars),
+    verifiedUsers: verified,
+    pendingVerification: totalUsers - verified,
+    avgListingPrice: toNumberOrNull(priceRow.avg_price),
+  };
+}
+
+// Buckets a list of DB timestamps into per-day counts for the trailing
+// `days` days — done in JS rather than SQL so the same code works
+// whether created_at is Postgres TIMESTAMPTZ or SQLite's TEXT datetime
+// string, with no dialect-specific date-truncation functions.
+function bucketByDay(timestamps, days) {
+  const buckets = new Map();
+  const today = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today);
+    d.setUTCDate(d.getUTCDate() - i);
+    buckets.set(d.toISOString().slice(0, 10), 0);
+  }
+  for (const ts of timestamps) {
+    const day = new Date(ts).toISOString().slice(0, 10);
+    if (buckets.has(day)) buckets.set(day, buckets.get(day) + 1);
+  }
+  return Array.from(buckets.entries()).map(([date, count]) => ({ date, count }));
+}
+
+async function getAnalytics(days = 30) {
+  const [userRows, listingRows, cargoTypeRows, vehicleRow, topDriverRows] =
+    await Promise.all([
+      db.all('SELECT created_at FROM users ORDER BY created_at DESC LIMIT 5000'),
+      db.all(
+        'SELECT created_at FROM cargo_listings ORDER BY created_at DESC LIMIT 5000'
+      ),
+      db.all(
+        'SELECT cargo_type, COUNT(*) AS count FROM cargo_listings GROUP BY cargo_type'
+      ),
+      db.get(`
+        SELECT
+          SUM(has_refrigeration) AS refrigeration,
+          SUM(has_side_rear_tent) AS side_rear_tent,
+          SUM(has_lift) AS lift,
+          SUM(has_tie_down_straps) AS tie_down_straps,
+          COUNT(*) AS total
+        FROM driver_vehicles
+      `),
+      db.all(`
+        SELECT u.id, u.full_name, u.email, COUNT(r.id) AS rating_count, AVG(r.stars) AS avg_stars
+        FROM users u
+        JOIN ratings r ON r.ratee_id = u.id
+        WHERE u.role = 'driver'
+        GROUP BY u.id, u.full_name, u.email
+        ORDER BY avg_stars DESC, rating_count DESC
+        LIMIT 10
+      `),
+    ]);
+
+  return {
+    signupsByDay: bucketByDay(userRows.map((r) => r.created_at), days),
+    listingsByDay: bucketByDay(listingRows.map((r) => r.created_at), days),
+    cargoTypeDistribution: Object.fromEntries(
+      cargoTypeRows.map((r) => [r.cargo_type, toNumberOrNull(r.count)])
+    ),
+    vehicleAmenities: {
+      refrigeration: toNumberOrNull(vehicleRow.refrigeration) ?? 0,
+      sideRearTent: toNumberOrNull(vehicleRow.side_rear_tent) ?? 0,
+      lift: toNumberOrNull(vehicleRow.lift) ?? 0,
+      tieDownStraps: toNumberOrNull(vehicleRow.tie_down_straps) ?? 0,
+      totalVehicles: toNumberOrNull(vehicleRow.total) ?? 0,
+    },
+    topRatedDrivers: topDriverRows.map((r) => ({
+      id: r.id,
+      fullName: r.full_name,
+      email: r.email,
+      ratingCount: toNumberOrNull(r.rating_count),
+      avgRating: toNumberOrNull(r.avg_stars),
+    })),
   };
 }
 
@@ -61,4 +144,10 @@ async function forceCancelListing(listingId) {
   return { ok: result.changes > 0 };
 }
 
-module.exports = { getStats, listUsers, listListings, forceCancelListing };
+module.exports = {
+  getStats,
+  getAnalytics,
+  listUsers,
+  listListings,
+  forceCancelListing,
+};

@@ -146,6 +146,20 @@
   .badge-cancelled { color: var(--critical); background: color-mix(in srgb, var(--critical) 16%, transparent); }
 
   .empty { color: var(--muted); font-size: 13px; padding: 16px; text-align: center; }
+
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 12px;
+  }
+  .chart-card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .chart-card .chart-title { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
+  .chart-card canvas { max-height: 220px; }
 </style>
 </head>
 <body>
@@ -172,6 +186,45 @@
 
     <section>
       <div class="section-head">
+        <h2>Growth (last 30 days)</h2>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-title">New signups</div>
+          <canvas id="signups-chart"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">New listings</div>
+          <canvas id="listings-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Cargo &amp; fleet</h2>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-title">Listings by cargo type</div>
+          <canvas id="cargo-type-chart"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Driver vehicle amenities</div>
+          <canvas id="vehicle-amenities-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Top rated drivers</h2>
+      </div>
+      <div id="top-drivers-table"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
         <h2>Users</h2>
         <input type="search" id="user-search" placeholder="Search name or email" />
       </div>
@@ -195,6 +248,7 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
 <script>
 const API = '';
 let token = sessionStorage.getItem('aligo_admin_token');
@@ -205,9 +259,12 @@ const dashboardView = document.getElementById('dashboard-view');
 function showDashboard() {
   loginView.style.display = 'none';
   dashboardView.style.display = 'block';
-  loadStats();
-  loadUsers();
-  loadListings();
+  // Each section loads independently — a failure in one (e.g. Chart.js
+  // not loading from the CDN) must not stop the others from rendering.
+  loadStats().catch((err) => console.error('Failed to load stats:', err));
+  loadAnalytics().catch((err) => console.error('Failed to load analytics:', err));
+  loadUsers().catch((err) => console.error('Failed to load users:', err));
+  loadListings().catch((err) => console.error('Failed to load listings:', err));
 }
 
 async function api(path, options = {}) {
@@ -282,18 +339,167 @@ async function loadStats() {
   for (const [role, count] of Object.entries(stats.usersByRole)) {
     tiles.push({ label: roleLabels[role] || role, value: count });
   }
+  tiles.push({ label: 'Verified users', value: stats.verifiedUsers });
+  tiles.push({ label: 'Pending verification', value: stats.pendingVerification });
+
   for (const [status, count] of Object.entries(stats.listingsByStatus)) {
     tiles.push({ label: statusLabels[status] || status, value: count });
   }
+  const totalListings = Object.values(stats.listingsByStatus).reduce((a, b) => a + b, 0);
+  if (totalListings > 0) {
+    const completed = stats.listingsByStatus.completed || 0;
+    const cancelled = stats.listingsByStatus.cancelled || 0;
+    tiles.push({ label: 'Completion rate', value: `${Math.round((completed / totalListings) * 100)}%` });
+    tiles.push({ label: 'Cancellation rate', value: `${Math.round((cancelled / totalListings) * 100)}%` });
+  }
+
   tiles.push({
     label: 'Avg rating',
     value: stats.avgRating != null ? `${Number(stats.avgRating).toFixed(1)}★` : '—',
   });
   tiles.push({ label: 'Total ratings', value: stats.totalRatings });
+  tiles.push({
+    label: 'Avg listing price',
+    value: stats.avgListingPrice != null ? compactNumber(Math.round(stats.avgListingPrice)) : '—',
+  });
 
   document.getElementById('stat-row').innerHTML = tiles
-    .map((t) => `<div class="stat-tile"><div class="label">${t.label}</div><div class="value">${compactNumber(t.value)}</div></div>`)
+    .map((t) => `<div class="stat-tile"><div class="label">${t.label}</div><div class="value">${typeof t.value === 'string' ? t.value : compactNumber(t.value)}</div></div>`)
     .join('');
+}
+
+let signupsChart, listingsChart, cargoTypeChart, vehicleChart;
+
+function chartColors() {
+  const styles = getComputedStyle(document.documentElement);
+  return {
+    accent: styles.getPropertyValue('--accent').trim(),
+    text: styles.getPropertyValue('--text-secondary').trim(),
+    grid: styles.getPropertyValue('--gridline').trim(),
+  };
+}
+
+function renderLineChart(canvasId, existingChart, labels, data, label) {
+  const { accent, text, grid } = chartColors();
+  if (existingChart) existingChart.destroy();
+  return new Chart(document.getElementById(canvasId), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label,
+        data,
+        borderColor: accent,
+        backgroundColor: `color-mix(in srgb, ${accent} 20%, transparent)`,
+        fill: true,
+        tension: 0.3,
+        pointRadius: 0,
+      }],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: text, maxTicksLimit: 7 }, grid: { color: grid } },
+        y: { ticks: { color: text }, grid: { color: grid }, beginAtZero: true },
+      },
+    },
+  });
+}
+
+function renderBarChart(canvasId, existingChart, labels, data, label) {
+  const { accent, text, grid } = chartColors();
+  if (existingChart) existingChart.destroy();
+  return new Chart(document.getElementById(canvasId), {
+    type: 'bar',
+    data: { labels, datasets: [{ label, data, backgroundColor: accent }] },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: text }, grid: { display: false } },
+        y: { ticks: { color: text }, grid: { color: grid }, beginAtZero: true },
+      },
+    },
+  });
+}
+
+function renderTopDrivers(drivers) {
+  const container = document.getElementById('top-drivers-table');
+  if (drivers.length === 0) {
+    container.innerHTML = '<div class="empty">No rated drivers yet.</div>';
+    return;
+  }
+  container.innerHTML = `
+    <table>
+      <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Avg rating</th><th>Ratings</th></tr></thead>
+      <tbody>
+        ${drivers
+          .map(
+            (d, i) => `<tr>
+              <td class="num">${i + 1}</td>
+              <td>${escapeHtml(d.fullName) || '—'}</td>
+              <td>${escapeHtml(d.email)}</td>
+              <td class="num">${Number(d.avgRating).toFixed(1)}★</td>
+              <td class="num">${d.ratingCount}</td>
+            </tr>`
+          )
+          .join('')}
+      </tbody>
+    </table>`;
+}
+
+async function loadAnalytics() {
+  const analytics = await api('/analytics?days=30');
+
+  if (typeof Chart === 'undefined') {
+    // The Chart.js CDN script didn't load (offline, blocked, etc.) —
+    // fall back to the raw numbers instead of throwing and leaving the
+    // rest of the dashboard (stats, users, listings) unaffected.
+    document.querySelectorAll('.chart-card canvas').forEach((canvas) => {
+      canvas.replaceWith(Object.assign(document.createElement('div'), {
+        className: 'empty',
+        textContent: 'Chart library failed to load.',
+      }));
+    });
+    renderTopDrivers(analytics.topRatedDrivers);
+    return;
+  }
+
+  signupsChart = renderLineChart(
+    'signups-chart',
+    signupsChart,
+    analytics.signupsByDay.map((d) => d.date.slice(5)),
+    analytics.signupsByDay.map((d) => d.count),
+    'New signups'
+  );
+  listingsChart = renderLineChart(
+    'listings-chart',
+    listingsChart,
+    analytics.listingsByDay.map((d) => d.date.slice(5)),
+    analytics.listingsByDay.map((d) => d.count),
+    'New listings'
+  );
+
+  const cargoLabels = Object.keys(analytics.cargoTypeDistribution);
+  cargoTypeChart = renderBarChart(
+    'cargo-type-chart',
+    cargoTypeChart,
+    cargoLabels,
+    cargoLabels.map((k) => analytics.cargoTypeDistribution[k]),
+    'Listings'
+  );
+
+  const amenities = analytics.vehicleAmenities;
+  vehicleChart = renderBarChart(
+    'vehicle-amenities-chart',
+    vehicleChart,
+    ['Refrigeration', 'Side/rear tent', 'Lift', 'Tie-down straps'],
+    [amenities.refrigeration, amenities.sideRearTent, amenities.lift, amenities.tieDownStraps],
+    'Vehicles'
+  );
+
+  renderTopDrivers(analytics.topRatedDrivers);
 }
 
 function statusBadge(status) {
@@ -374,11 +580,13 @@ async function loadListings(status) {
 let searchTimer;
 document.getElementById('user-search').addEventListener('input', (e) => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => loadUsers(e.target.value), 250);
+  searchTimer = setTimeout(() => {
+    loadUsers(e.target.value).catch((err) => console.error('Search failed:', err));
+  }, 250);
 });
 
 document.getElementById('status-filter').addEventListener('change', (e) => {
-  loadListings(e.target.value);
+  loadListings(e.target.value).catch((err) => console.error('Filter failed:', err));
 });
 
 if (token) showDashboard();

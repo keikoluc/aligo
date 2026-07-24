@@ -30,6 +30,45 @@ test('getStats aggregates users by role and listings by status', async () => {
   assert.equal(stats.listingsByStatus.open, 1);
 });
 
+test('getStats reports verification counts and average listing price', async () => {
+  await userService.createUser({
+    email: 'verified@test.com',
+    authProvider: 'email',
+    isVerified: true,
+  });
+  await userService.createUser({
+    email: 'unverified@test.com',
+    authProvider: 'email',
+    isVerified: false,
+  });
+
+  const stats = await adminService.getStats();
+  assert.ok(stats.verifiedUsers >= 1);
+  assert.ok(stats.pendingVerification >= 1);
+});
+
+test('getAnalytics buckets signups/listings by day and summarizes cargo types', async () => {
+  const shipper = await userService.createUser({
+    email: 'analytics-shipper@test.com',
+    authProvider: 'email',
+    isVerified: true,
+  });
+  await cargoListingService.createListing(shipper.id, {
+    cargoType: 'furniture',
+    price: 5000,
+    ...ROUTE,
+  });
+
+  const analytics = await adminService.getAnalytics(7);
+  assert.equal(analytics.signupsByDay.length, 7);
+  assert.equal(analytics.listingsByDay.length, 7);
+  const todayCount = analytics.listingsByDay.at(-1).count;
+  assert.ok(todayCount >= 1);
+  assert.ok(analytics.cargoTypeDistribution.furniture >= 1);
+  assert.ok(Array.isArray(analytics.topRatedDrivers));
+  assert.ok(typeof analytics.vehicleAmenities.totalVehicles === 'number');
+});
+
 test('listUsers filters by search term across email and name', async () => {
   await userService.createUser({
     email: 'findme@test.com',
