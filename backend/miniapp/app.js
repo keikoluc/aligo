@@ -10,6 +10,95 @@
     tg.expand();
   }
 
+  // Adopt the host Telegram client's colors (bg/section/text/hint) so the
+  // Mini App blends into whichever theme the user has picked, instead of
+  // only reacting to the browser's prefers-color-scheme. Brand colors
+  // (amber accents) stay hardcoded in style.css — only chrome follows the
+  // host theme. Falls back to the CSS defaults when embedded outside
+  // Telegram (e.g. testing in a plain browser).
+  function applyTelegramTheme() {
+    if (!tg || !tg.themeParams) return;
+    const p = tg.themeParams;
+    const root = document.documentElement.style;
+    if (p.bg_color) root.setProperty('--bg', p.bg_color);
+    if (p.secondary_bg_color) root.setProperty('--surface', p.secondary_bg_color);
+    if (p.bg_color) root.setProperty('--surface-2', p.bg_color);
+    if (p.text_color) root.setProperty('--text', p.text_color);
+    if (p.hint_color) root.setProperty('--text-muted', p.hint_color);
+    try {
+      tg.setHeaderColor('bg_color');
+      tg.setBackgroundColor('bg_color');
+    } catch {
+      // Older Telegram clients don't support these calls — harmless no-op.
+    }
+  }
+  if (tg) {
+    applyTelegramTheme();
+    tg.onEvent('themeChanged', applyTelegramTheme);
+  }
+
+  // ---------- Native Telegram chrome (MainButton / BackButton / Haptics) ----------
+  // Using the host's own bottom action button and back arrow (instead of
+  // in-page buttons) makes the Mini App feel native. When running outside
+  // Telegram (no `tg`), every helper below is a no-op and screens fall back
+  // to their in-page `<button>`/back-link markup, which stays in the DOM.
+
+  const hasMainButton = !!(tg && tg.MainButton);
+  const hasBackButton = !!(tg && tg.BackButton);
+  const hasHaptic = !!(tg && tg.HapticFeedback);
+
+  function haptic(kind) {
+    if (!hasHaptic) return;
+    if (kind === 'success' || kind === 'error' || kind === 'warning') {
+      tg.HapticFeedback.notificationOccurred(kind);
+    } else {
+      tg.HapticFeedback.impactOccurred(kind || 'light');
+    }
+  }
+
+  let mainButtonOffClick = null;
+  function useMainButton(text, onClick) {
+    if (mainButtonOffClick) {
+      mainButtonOffClick();
+      mainButtonOffClick = null;
+    }
+    if (!hasMainButton) return false;
+    tg.MainButton.setParams({ text, color: '#f59e0b', text_color: '#1a1200' });
+    tg.MainButton.show();
+    tg.MainButton.enable();
+    tg.MainButton.hideProgress();
+    tg.MainButton.onClick(onClick);
+    mainButtonOffClick = () => tg.MainButton.offClick(onClick);
+    return true;
+  }
+  function clearMainButton() {
+    if (mainButtonOffClick) {
+      mainButtonOffClick();
+      mainButtonOffClick = null;
+    }
+    if (hasMainButton) tg.MainButton.hide();
+  }
+
+  let backButtonOffClick = null;
+  function useBackButton(onClick) {
+    if (backButtonOffClick) {
+      backButtonOffClick();
+      backButtonOffClick = null;
+    }
+    if (!hasBackButton) return false;
+    tg.BackButton.show();
+    tg.BackButton.onClick(onClick);
+    backButtonOffClick = () => tg.BackButton.offClick(onClick);
+    return true;
+  }
+  function clearBackButton() {
+    if (backButtonOffClick) {
+      backButtonOffClick();
+      backButtonOffClick = null;
+    }
+    if (hasBackButton) tg.BackButton.hide();
+  }
+
   // Same public token used by the Flutter app's GeocodingService — safe
   // for client-side use (Mapbox `pk.` tokens are meant to be public).
   const MAPBOX_TOKEN =
@@ -97,11 +186,11 @@
   }
 
   const CARGO_TYPES = [
-    ['general', 'cargoGeneral'],
-    ['furniture', 'cargoFurniture'],
-    ['construction', 'cargoConstruction'],
-    ['perishable', 'cargoPerishable'],
-    ['equipment', 'cargoEquipment'],
+    ['general', 'cargoGeneral', '📦'],
+    ['furniture', 'cargoFurniture', '🛋️'],
+    ['construction', 'cargoConstruction', '🧱'],
+    ['perishable', 'cargoPerishable', '🥦'],
+    ['equipment', 'cargoEquipment', '⚙️'],
   ];
   const FEATURES = [
     ['refrigerated', 'amenityRefrigerated', 15000],
@@ -113,10 +202,12 @@
   const root = document.getElementById('root');
   const state = { token: null, user: null, driverTab: 'nearby' };
 
-  function toast(message) {
+  function toast(message, type) {
+    haptic(type === 'success' ? 'success' : 'error');
+    const icon = type === 'success' ? '✅' : '⚠️';
     const el = document.createElement('div');
     el.className = 'toast';
-    el.textContent = message;
+    el.innerHTML = `<span class="toast-icon">${icon}</span><span>${escapeHtml(message)}</span>`;
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 2800);
   }
@@ -186,6 +277,7 @@
 
   function renderLinkScreen(errorMessage) {
     root.innerHTML = '';
+    clearBackButton();
     const screen = el(`
       <div class="screen">
         <div class="header">
@@ -198,18 +290,20 @@
           <label>${t('codeLabel')}</label>
           <input id="code-input" type="text" maxlength="6" autocapitalize="characters" placeholder="ABC123" />
         </div>
-        ${errorMessage ? `<p style="color: var(--error)">${errorMessage}</p>` : ''}
+        ${errorMessage ? `<p style="color: var(--error)">${escapeHtml(errorMessage)}</p>` : ''}
         <button class="btn btn-primary" id="link-btn">${t('linkButton')}</button>
       </div>
     `);
     root.appendChild(screen);
     screen.querySelector('#settings-btn').addEventListener('click', () => renderSettingsScreen(() => renderLinkScreen(errorMessage)));
 
-    screen.querySelector('#link-btn').addEventListener('click', async () => {
+    const fallbackBtn = screen.querySelector('#link-btn');
+
+    async function submitLink() {
       const code = screen.querySelector('#code-input').value.trim();
       if (!code) return;
-      const btn = screen.querySelector('#link-btn');
-      btn.disabled = true;
+      fallbackBtn.disabled = true;
+      if (hasMainButton) tg.MainButton.showProgress();
       try {
         const result = await api('/api/telegram-miniapp/link', {
           method: 'POST',
@@ -217,13 +311,21 @@
         });
         state.token = result.token;
         state.user = result.user;
+        haptic('success');
         renderHome();
       } catch (err) {
+        haptic('error');
         renderLinkScreen(err.message || t('invalidCode'));
       } finally {
-        btn.disabled = false;
+        fallbackBtn.disabled = false;
+        if (hasMainButton) tg.MainButton.hideProgress();
       }
-    });
+    }
+
+    fallbackBtn.addEventListener('click', submitLink);
+    if (useMainButton(t('linkButton'), submitLink)) {
+      fallbackBtn.hidden = true;
+    }
   }
 
   // ---------- Settings ----------
@@ -234,32 +336,38 @@
     ['en', 'langEnglish'],
   ];
 
+  const LANGUAGE_FLAGS = { uz: '🇺🇿', ru: '🇷🇺', en: '🇬🇧' };
+
   function renderSettingsScreen(onBack) {
     root.innerHTML = '';
+    clearMainButton();
     const screen = el(`
       <div class="screen">
         <div class="back-link" id="back-link">${t('back')}</div>
         <h2>${t('settingsTitle')}</h2>
-        <p>${t('languageSectionLabel')}</p>
+        <div class="settings-group-label">${t('languageSectionLabel')}</div>
         <div id="lang-list"></div>
         ${
           state.token
-            ? `<p style="margin-top:24px">${t('accountSectionLabel')}</p>
+            ? `<div class="settings-group-label">${t('accountSectionLabel')}</div>
                <button class="btn btn-danger" id="unlink-btn">${t('unlinkAccountButton')}</button>`
             : ''
         }
       </div>
     `);
     root.appendChild(screen);
-    screen.querySelector('#back-link').addEventListener('click', onBack);
+    const backLink = screen.querySelector('#back-link');
+    backLink.addEventListener('click', onBack);
+    if (useBackButton(onBack)) backLink.hidden = true;
 
     const langList = screen.querySelector('#lang-list');
     function renderLangList() {
       langList.innerHTML = LANGUAGES.map(
         ([code, labelKey]) => `
           <div class="settings-row ${code === LANG ? 'active' : ''}" data-lang="${code}">
-            <span>${t(labelKey)}</span>
-            ${code === LANG ? '<span>✓</span>' : ''}
+            <span class="row-icon">${LANGUAGE_FLAGS[code] || '🌐'}</span>
+            <span class="row-label">${t(labelKey)}</span>
+            ${code === LANG ? '<span class="row-check">✓</span>' : ''}
           </div>
         `
       ).join('');
@@ -267,6 +375,7 @@
         row.addEventListener('click', async () => {
           const lang = row.dataset.lang;
           if (lang === LANG) return;
+          haptic('light');
           LANG = lang;
           localStorage.setItem(LANG_STORAGE_KEY, lang);
           if (state.token) {
@@ -322,41 +431,61 @@
     return found ? t(found[1]) : escapeHtml(key);
   }
 
+  function cargoTypeIcon(key) {
+    const found = CARGO_TYPES.find((c) => c[0] === key);
+    return found ? found[2] : '📦';
+  }
+
   function listingCard(listing, actionsHtml) {
     return `
-      <div class="card" data-id="${listing.id}">
+      <div class="card status-${listing.status}" data-id="${listing.id}">
         <div class="card-row">
-          <div class="card-title">${cargoTypeLabel(listing.cargoType)}</div>
+          <div class="card-title">${cargoTypeIcon(listing.cargoType)} ${cargoTypeLabel(listing.cargoType)}</div>
           ${statusPill(listing.status)}
         </div>
-        <div class="card-route">${escapeHtml(listing.pickup.label)} → ${escapeHtml(listing.dropoff.label)}</div>
+        <div class="card-route">${escapeHtml(listing.pickup.label)} <span class="arrow">→</span> ${escapeHtml(listing.dropoff.label)}</div>
         <div class="card-price">${Math.round(listing.price)} so'm</div>
         ${actionsHtml || ''}
       </div>
     `;
   }
 
+  function skeletonCards(count) {
+    return Array.from({ length: count || 3 })
+      .map(() => '<div class="card skeleton-card"></div>')
+      .join('');
+  }
+
+  function emptyState(text, icon) {
+    return `<div class="empty-state"><div class="empty-icon">${icon || '📭'}</div><div class="empty-text">${escapeHtml(text)}</div></div>`;
+  }
+
   async function renderShipperHome() {
     root.innerHTML = '';
+    clearMainButton();
+    clearBackButton();
     const screen = el(`
       <div class="screen">
         <div class="header">
           <div class="logo-dot"></div><h1>${t('myShipments')}</h1>
           <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
         </div>
-        <div id="list-container"><div class="spinner"></div></div>
-        <button class="fab" id="new-load-fab">+</button>
+        <div id="list-container">${skeletonCards()}</div>
+        <button class="fab" id="new-load-fab" aria-label="${t('newLoad')}">+</button>
       </div>
     `);
     root.appendChild(screen);
-    screen.querySelector('#new-load-fab').addEventListener('click', renderPostLoadScreen);
+    screen.querySelector('#new-load-fab').addEventListener('click', () => {
+      haptic('light');
+      renderPostLoadScreen();
+    });
     screen.querySelector('#settings-btn').addEventListener('click', () => renderSettingsScreen(renderShipperHome));
 
     try {
       const { listings } = await api('/api/cargo/mine');
       const container = screen.querySelector('#list-container');
       if (listings.length === 0) {
-        container.innerHTML = `<div class="empty-state">${t('noShipments')}</div>`;
+        container.innerHTML = emptyState(t('noShipments'), '📦');
         return;
       }
       container.innerHTML = listings
@@ -372,6 +501,7 @@
       container.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-action="cancel"]');
         if (!btn) return;
+        haptic('light');
         btn.disabled = true;
         try {
           await api(`/api/cargo/${btn.dataset.id}/cancel`, { method: 'POST' });
@@ -382,12 +512,14 @@
         }
       });
     } catch (err) {
-      screen.querySelector('#list-container').innerHTML = `<div class="empty-state">${err.message}</div>`;
+      screen.querySelector('#list-container').innerHTML = emptyState(err.message, '⚠️');
     }
   }
 
   async function renderDriverHome() {
     root.innerHTML = '';
+    clearMainButton();
+    clearBackButton();
     const screen = el(`
       <div class="screen">
         <div class="header">
@@ -398,7 +530,7 @@
           <div class="tab ${state.driverTab === 'nearby' ? 'active' : ''}" data-tab="nearby">${t('nearbyLoads')}</div>
           <div class="tab ${state.driverTab === 'deliveries' ? 'active' : ''}" data-tab="deliveries">${t('myDeliveries')}</div>
         </div>
-        <div id="list-container"><div class="spinner"></div></div>
+        <div id="list-container">${skeletonCards()}</div>
       </div>
     `);
     root.appendChild(screen);
@@ -406,6 +538,8 @@
 
     screen.querySelectorAll('.tab').forEach((tabEl) => {
       tabEl.addEventListener('click', () => {
+        if (tabEl.dataset.tab === state.driverTab) return;
+        haptic('light');
         state.driverTab = tabEl.dataset.tab;
         renderDriverHome();
       });
@@ -416,7 +550,7 @@
       if (state.driverTab === 'nearby') {
         const { listings } = await api('/api/cargo/nearby');
         if (listings.length === 0) {
-          container.innerHTML = `<div class="empty-state">${t('noOpenLoads')}</div>`;
+          container.innerHTML = emptyState(t('noOpenLoads'), '🚚');
           return;
         }
         container.innerHTML = listings
@@ -431,7 +565,7 @@
         const { listings } = await api('/api/cargo/deliveries');
         const active = listings.filter((l) => l.status === 'accepted' || l.status === 'in_transit');
         if (active.length === 0) {
-          container.innerHTML = `<div class="empty-state">${t('noDeliveries')}</div>`;
+          container.innerHTML = emptyState(t('noDeliveries'), '🚛');
           return;
         }
         container.innerHTML = active
@@ -452,6 +586,7 @@
       container.addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
+        haptic('light');
         const action = btn.dataset.action;
         btn.disabled = true;
         try {
@@ -463,7 +598,7 @@
         }
       });
     } catch (err) {
-      container.innerHTML = `<div class="empty-state">${err.message}</div>`;
+      container.innerHTML = emptyState(err.message, '⚠️');
     }
   }
 
@@ -471,6 +606,7 @@
 
   function renderPostLoadScreen() {
     root.innerHTML = '';
+    clearMainButton();
     const points = { pickup: null, dropoff: null };
     const requiredFeatures = new Set();
 
@@ -481,7 +617,7 @@
         <div class="field">
           <label>${t('cargoType')}</label>
           <select id="cargo-type">
-            ${CARGO_TYPES.map(([key, labelKey]) => `<option value="${key}">${t(labelKey)}</option>`).join('')}
+            ${CARGO_TYPES.map(([key, labelKey, icon]) => `<option value="${key}">${icon} ${t(labelKey)}</option>`).join('')}
           </select>
         </div>
         <div class="field">
@@ -509,7 +645,9 @@
     `);
     root.appendChild(screen);
 
-    screen.querySelector('#back-link').addEventListener('click', renderShipperHome);
+    const backLink = screen.querySelector('#back-link');
+    backLink.addEventListener('click', renderShipperHome);
+    if (useBackButton(renderShipperHome)) backLink.hidden = true;
 
     const featuresContainer = screen.querySelector('#features');
     featuresContainer.innerHTML = FEATURES.map(
@@ -598,7 +736,9 @@
       }
     }
 
-    screen.querySelector('#submit-btn').addEventListener('click', async () => {
+    const fallbackSubmitBtn = screen.querySelector('#submit-btn');
+
+    async function submitPost() {
       if (!points.pickup || !points.dropoff) {
         toast(t('genericError'));
         return;
@@ -608,8 +748,8 @@
         toast(t('genericError'));
         return;
       }
-      const btn = screen.querySelector('#submit-btn');
-      btn.disabled = true;
+      fallbackSubmitBtn.disabled = true;
+      if (hasMainButton) tg.MainButton.showProgress();
       try {
         await api('/api/cargo', {
           method: 'POST',
@@ -622,13 +762,19 @@
             requiredFeatures: Object.fromEntries(FEATURES.map(([key]) => [key, requiredFeatures.has(key)])),
           }),
         });
-        toast(t('posted'));
+        toast(t('posted'), 'success');
         renderShipperHome();
       } catch (err) {
         toast(err.message);
-        btn.disabled = false;
+        fallbackSubmitBtn.disabled = false;
+        if (hasMainButton) tg.MainButton.hideProgress();
       }
-    });
+    }
+
+    fallbackSubmitBtn.addEventListener('click', submitPost);
+    if (useMainButton(t('post'), submitPost)) {
+      fallbackSubmitBtn.hidden = true;
+    }
   }
 
   boot();

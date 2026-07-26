@@ -67,10 +67,11 @@ const STRINGS = {
     ru: '🧩 Откройте полное приложение (размещение груза, карта и т.д.) отсюда:',
     en: "🧩 Open the full app (post loads, map, and more) from here:",
   },
-  btnOpenApp: { uz: 'Ilovani ochish', ru: 'Открыть приложение', en: 'Open app' },
+  btnOpenApp: { uz: '🧩 Ilovani ochish', ru: '🧩 Открыть приложение', en: '🧩 Open app' },
   btnMyShipments: { uz: '📦 Mening yuklarim', ru: '📦 Мои грузы', en: '📦 My shipments' },
   btnNearbyLoads: { uz: '🚚 Yaqin yuklar', ru: '🚚 Грузы рядом', en: '🚚 Nearby loads' },
   btnMyDeliveries: { uz: '🚛 Yetkazib berishlarim', ru: '🚛 Мои доставки', en: '🚛 My deliveries' },
+  btnLanguage: { uz: '🌐 Til', ru: '🌐 Язык', en: '🌐 Language' },
   noOpenLoads: {
     uz: "Hozircha yaqin atrofda ochiq yuk yo'q.",
     ru: 'Пока нет открытых грузов поблизости.',
@@ -171,16 +172,24 @@ function languageKeyboard() {
 }
 
 function menuFor(user, locale) {
+  let rows;
   if (user.role === 'shipper') {
-    return Markup.keyboard([[S('btnMyShipments', locale)]]).resize();
+    rows = [[S('btnMyShipments', locale)]];
+  } else if (user.role === 'driver') {
+    rows = [[S('btnNearbyLoads', locale)], [S('btnMyDeliveries', locale)]];
+  } else {
+    return Markup.removeKeyboard();
   }
-  if (user.role === 'driver') {
-    return Markup.keyboard([
-      [S('btnNearbyLoads', locale)],
-      [S('btnMyDeliveries', locale)],
-    ]).resize();
-  }
-  return Markup.removeKeyboard();
+  // Utility row, always last: opening the Mini App straight from the
+  // persistent reply keyboard (instead of only the one-off inline message
+  // sent after /start or /link) and a quick shortcut to /language, so
+  // neither requires the user to remember a slash command.
+  const url = telegramClient.getMiniAppUrl();
+  const utilityRow = [];
+  if (url) utilityRow.push(Markup.button.webApp(S('btnOpenApp', locale), url));
+  utilityRow.push(S('btnLanguage', locale));
+  rows.push(utilityRow);
+  return Markup.keyboard(rows).resize();
 }
 
 function matchesButton(text, key) {
@@ -384,6 +393,10 @@ function registerHandlers() {
     }
     if (matchesButton(text, 'btnMyDeliveries') && user.role === 'driver') {
       await sendMyDeliveries(ctx, user, locale);
+      return;
+    }
+    if (matchesButton(text, 'btnLanguage')) {
+      await ctx.reply(S('chooseLanguage', locale), languageKeyboard());
       return;
     }
     await ctx.reply(S('unknownCommand', locale), menuFor(user, locale));
