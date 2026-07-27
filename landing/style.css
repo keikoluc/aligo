@@ -14,6 +14,8 @@
   --error: #ef4444;
   --info: #3b82f6;
   --violet: #8b5cf6;
+  --grad-top: #fb923c;
+  --grad-bottom: #2dd4bf;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -24,6 +26,8 @@
     --text: #f8fafc;
     --text-muted: #94a3b8;
     --border: #334155;
+    --grad-top: #9a3412;
+    --grad-bottom: #115e59;
   }
 }
 
@@ -34,6 +38,8 @@
   --text: #0f172a;
   --text-muted: #64748b;
   --border: #e2e8f0;
+  --grad-top: #fb923c;
+  --grad-bottom: #2dd4bf;
 }
 
 :root[data-theme="dark"] {
@@ -43,13 +49,16 @@
   --text: #f8fafc;
   --text-muted: #94a3b8;
   --border: #334155;
+  --grad-top: #9a3412;
+  --grad-bottom: #115e59;
 }
 
 * { box-sizing: border-box; }
 
 html, body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100%;
+  background: linear-gradient(180deg, var(--grad-top) 0%, var(--grad-bottom) 100%) fixed;
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
   scroll-behavior: smooth;
@@ -128,11 +137,12 @@ a { color: inherit; }
   cursor: pointer;
 }
 
-/* Hero */
+/* Hero — sits directly on the page's orange-to-teal gradient (see
+   html/body), so it stays transparent here rather than painting its
+   own surface over it. */
 .hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
   padding: clamp(96px, 15vw, 176px) 24px clamp(140px, 18vw, 208px);
   text-align: center;
 }
@@ -144,17 +154,7 @@ a { color: inherit; }
   width: 980px;
   height: 640px;
   transform: translateX(-50%);
-  background: radial-gradient(circle, rgba(245, 158, 11, 0.26) 0%, rgba(245, 158, 11, 0) 70%);
-  pointer-events: none;
-}
-.hero::after {
-  content: "";
-  position: absolute;
-  bottom: -180px;
-  right: 8%;
-  width: 420px;
-  height: 420px;
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.14) 0%, rgba(139, 92, 246, 0) 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 70%);
   pointer-events: none;
 }
 .hero-inner { position: relative; max-width: 800px; margin: 0 auto; }
@@ -164,13 +164,15 @@ a { color: inherit; }
   gap: 9px;
   padding: 8px 20px;
   border-radius: 999px;
-  background: rgba(245, 158, 11, 0.14);
-  border: 1px solid rgba(245, 158, 11, 0.28);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
   color: var(--amber-dark);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
   margin-bottom: 32px;
+  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.25);
 }
 .hero h1 {
   font-size: clamp(40px, 6.4vw, 72px);
@@ -185,6 +187,8 @@ a { color: inherit; }
   line-height: 1.65;
   max-width: 600px;
   margin: 0 auto 44px;
+  color: var(--text);
+  opacity: 0.82;
 }
 .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
 .hero-actions .btn-primary {
@@ -194,7 +198,13 @@ a { color: inherit; }
 /* Sections */
 .section { max-width: 1160px; margin: 0 auto; padding: 72px 20px; }
 .section-alt { background: var(--surface); }
-.section-subtitle { font-size: 16px; margin-bottom: 36px; max-width: 620px; }
+.section-subtitle {
+  font-size: 16px;
+  margin-bottom: 36px;
+  max-width: 620px;
+  color: var(--text);
+  opacity: 0.75;
+}
 
 .feature-grid {
   display: grid;
