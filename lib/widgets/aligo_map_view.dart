@@ -101,7 +101,7 @@ class _AligoMapViewState extends State<AligoMapView> {
   @override
   Widget build(BuildContext context) {
     if (!AligoMapView.isSupported) {
-      return const MockMapBackground();
+      return MockMapBackground(pickup: widget.pickup, dropoff: widget.dropoff);
     }
 
     return MapWidget(

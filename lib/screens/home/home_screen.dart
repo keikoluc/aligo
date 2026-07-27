@@ -79,7 +79,6 @@ class _HomeScreenState extends State<HomeScreen> {
           return Stack(
             children: [
               const Positioned.fill(child: AligoMapView()),
-              if (!AligoMapView.isSupported) const _MapMarkers(),
               SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -213,64 +212,6 @@ class _UpdateBanner extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _MapMarkers extends StatelessWidget {
-  const _MapMarkers();
-
-  @override
-  Widget build(BuildContext context) {
-    final Size screen = MediaQuery.of(context).size;
-
-    return Stack(
-      children: [
-        Positioned(
-          left: screen.width * 0.28 - 18,
-          top: screen.height * 0.38 - 36,
-          child: const _MapPin(
-            color: AppColors.slate,
-            icon: Icons.circle,
-            iconSize: 12,
-          ),
-        ),
-        Positioned(
-          left: screen.width * 0.68 - 18,
-          top: screen.height * 0.7 - 42,
-          child: const _MapPin(
-            color: AppColors.amber,
-            icon: Icons.location_on,
-            iconSize: 30,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MapPin extends StatelessWidget {
-  final Color color;
-  final IconData icon;
-  final double iconSize;
-
-  const _MapPin({
-    required this.color,
-    required this.icon,
-    required this.iconSize,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 36,
-      height: 36,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, color: color, size: iconSize),
     );
   }
 }

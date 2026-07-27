@@ -157,7 +157,11 @@ class _TrackDeliveryScreenState extends State<TrackDeliveryScreen> {
                             )
                           : null,
                     )
-                  : MockMapBackground(driverPosition: _normalizedDriverOffset()),
+                  : MockMapBackground(
+                      pickup: _listing.pickup,
+                      dropoff: _listing.dropoff,
+                      driverPosition: _normalizedDriverOffset(),
+                    ),
             ),
           ],
         ),

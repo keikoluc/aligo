@@ -1,18 +1,58 @@
-import 'dart:ui' show PathMetric;
-
 import 'package:flutter/material.dart';
-import '../core/theme/app_colors.dart';
 
-/// Stylized, dependency-free map surface used to mock the live tracking
-/// canvas on the home screen without requiring a maps SDK or API key.
+import '../core/config/app_config.dart';
+import '../core/theme/app_colors.dart';
+import '../models/cargo_listing_model.dart';
+
+/// Real-map fallback for platforms the Mapbox Maps SDK doesn't ship
+/// native bindings for (web, desktop — see [AligoMapView.isSupported]).
 ///
-/// Optionally plots [driverPosition], a normalized (0..1) point within
-/// the widget's bounds, as a small live-tracking dot on top of the
-/// static illustration.
+/// Renders an actual Mapbox Static Images API snapshot — a plain HTTPS
+/// PNG, so it works anywhere `Image.network` does, no maps SDK required —
+/// framed around [pickup]/[dropoff] with matching pins, sized to the
+/// widget's actual on-screen bounds. [driverPosition], a normalized
+/// (0..1) point within those bounds, is drawn as a small dot on top so a
+/// moving driver doesn't require re-fetching the image.
 class MockMapBackground extends StatelessWidget {
+  static const GeoPoint _defaultPickup = GeoPoint(
+    label: '',
+    lat: 41.3486,
+    lng: 69.2925,
+  );
+  static const GeoPoint _defaultDropoff = GeoPoint(
+    label: '',
+    lat: 41.3264,
+    lng: 69.2360,
+  );
+
+  final GeoPoint? pickup;
+  final GeoPoint? dropoff;
   final Offset? driverPosition;
 
-  const MockMapBackground({super.key, this.driverPosition});
+  const MockMapBackground({
+    super.key,
+    this.pickup,
+    this.dropoff,
+    this.driverPosition,
+  });
+
+  String _staticMapUrl({
+    required bool isDark,
+    required int width,
+    required int height,
+    required bool retina,
+  }) {
+    final GeoPoint from = pickup ?? _defaultPickup;
+    final GeoPoint to = dropoff ?? _defaultDropoff;
+    final String style = isDark ? 'dark-v11' : 'streets-v12';
+    final String pins =
+        'pin-s+0f172a(${from.lng},${from.lat}),'
+        'pin-s+f59e0b(${to.lng},${to.lat})';
+    final String size = '${width}x$height${retina ? '@2x' : ''}';
+    return 'https://api.mapbox.com/styles/v1/mapbox/$style/static/'
+        '$pins/auto/$size'
+        '?padding=70&access_token=${AppConfig.mapboxAccessToken}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,149 +60,72 @@ class MockMapBackground extends StatelessWidget {
 
     return Container(
       color: isDark ? const Color(0xFF10192B) : const Color(0xFFE8EDF3),
-      child: CustomPaint(
-        size: Size.infinite,
-        painter: _MapPainter(isDark: isDark, driverPosition: driverPosition),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // The Static Images API caps each side at 1280 (pre-@2x) —
+          // clamp so a wide desktop/web window doesn't request past that.
+          final int width = constraints.maxWidth.isFinite
+              ? constraints.maxWidth.clamp(120, 1280).round()
+              : 400;
+          final int height = constraints.maxHeight.isFinite
+              ? constraints.maxHeight.clamp(120, 1280).round()
+              : 400;
+          final String url = _staticMapUrl(
+            isDark: isDark,
+            width: width,
+            height: height,
+            retina: MediaQuery.of(context).devicePixelRatio > 1,
+          );
+
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.network(
+                url,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, progress) =>
+                    progress == null ? child : const SizedBox.shrink(),
+                errorBuilder: (context, error, stack) =>
+                    const SizedBox.shrink(),
+              ),
+              if (driverPosition != null)
+                Align(
+                  alignment: Alignment(
+                    driverPosition!.dx * 2 - 1,
+                    driverPosition!.dy * 2 - 1,
+                  ),
+                  child: const _DriverDot(),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class _MapPainter extends CustomPainter {
-  final bool isDark;
-  final Offset? driverPosition;
-
-  _MapPainter({required this.isDark, this.driverPosition});
+class _DriverDot extends StatelessWidget {
+  const _DriverDot();
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final Color gridColor = (isDark ? Colors.white : AppColors.slate)
-        .withValues(alpha: isDark ? 0.05 : 0.06);
-    final Color roadColor = (isDark ? Colors.white : AppColors.slate)
-        .withValues(alpha: isDark ? 0.10 : 0.10);
-
-    final Paint gridPaint = Paint()
-      ..color = gridColor
-      ..strokeWidth = 1;
-
-    const double gridSpacing = 40;
-    for (double x = 0; x < size.width; x += gridSpacing) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
-    }
-    for (double y = 0; y < size.height; y += gridSpacing) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
-    }
-
-    final Paint roadPaint = Paint()
-      ..color = roadColor
-      ..strokeWidth = 22
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
-    final Path road1 = Path()
-      ..moveTo(-20, size.height * 0.25)
-      ..quadraticBezierTo(
-        size.width * 0.35,
-        size.height * 0.15,
-        size.width * 0.55,
-        size.height * 0.4,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.75,
-        size.height * 0.6,
-        size.width + 20,
-        size.height * 0.5,
-      );
-    canvas.drawPath(road1, roadPaint);
-
-    final Path road2 = Path()
-      ..moveTo(size.width * 0.15, -20)
-      ..quadraticBezierTo(
-        size.width * 0.2,
-        size.height * 0.4,
-        size.width * 0.4,
-        size.height * 0.65,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.55,
-        size.height * 0.85,
-        size.width * 0.5,
-        size.height + 20,
-      );
-    canvas.drawPath(road2, roadPaint);
-
-    final Paint routePaint = Paint()
-      ..color = AppColors.amber.withValues(alpha: 0.85)
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
-    final Path activeRoute = Path()
-      ..moveTo(size.width * 0.28, size.height * 0.38)
-      ..quadraticBezierTo(
-        size.width * 0.45,
-        size.height * 0.3,
-        size.width * 0.62,
-        size.height * 0.48,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.72,
-        size.height * 0.58,
-        size.width * 0.68,
-        size.height * 0.7,
-      );
-    canvas.drawPath(
-      _dashPath(activeRoute, dashLength: 10, gapLength: 8),
-      routePaint,
+  Widget build(BuildContext context) {
+    return Container(
+      width: 22,
+      height: 22,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppColors.info.withValues(alpha: 0.22),
+      ),
+      child: Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.info,
+          border: Border.all(color: Colors.white, width: 2),
+        ),
+      ),
     );
-
-    if (driverPosition != null) {
-      final Offset center = Offset(
-        driverPosition!.dx * size.width,
-        driverPosition!.dy * size.height,
-      );
-      canvas.drawCircle(
-        center,
-        10,
-        Paint()..color = AppColors.info.withValues(alpha: 0.25),
-      );
-      canvas.drawCircle(center, 6, Paint()..color = AppColors.info);
-      canvas.drawCircle(
-        center,
-        6,
-        Paint()
-          ..color = Colors.white
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
-    }
-  }
-
-  Path _dashPath(
-    Path source, {
-    required double dashLength,
-    required double gapLength,
-  }) {
-    final Path dashed = Path();
-    for (final PathMetric metric in source.computeMetrics()) {
-      double distance = 0;
-      bool draw = true;
-      while (distance < metric.length) {
-        final double length = draw ? dashLength : gapLength;
-        final double next = (distance + length).clamp(0, metric.length);
-        if (draw) {
-          dashed.addPath(metric.extractPath(distance, next), Offset.zero);
-        }
-        distance = next;
-        draw = !draw;
-      }
-    }
-    return dashed;
-  }
-
-  @override
-  bool shouldRepaint(covariant _MapPainter oldDelegate) {
-    return oldDelegate.isDark != isDark ||
-        oldDelegate.driverPosition != driverPosition;
   }
 }
