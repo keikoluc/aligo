@@ -41,6 +41,11 @@
     navContact: { uz: 'Aloqa', ru: 'Контакты', en: 'Contact' },
     downloadApk: { uz: 'APK yuklab olish', ru: 'Скачать APK', en: 'Download APK' },
     loginBtn: { uz: 'Kirish', ru: 'Войти', en: 'Sign in' },
+    heroEyebrow: {
+      uz: "🚚 O'zbekiston bo'ylab, jonli kuzatuv bilan",
+      ru: '🚚 По всему Узбекистану, с отслеживанием в реальном времени',
+      en: '🚚 Across Uzbekistan, with live tracking',
+    },
     heroTitle: {
       uz: "O'zbekiston bo'ylab yuk tashish endi bir necha bosishda",
       ru: 'Перевозка грузов по Узбекистану — в несколько нажатий',
