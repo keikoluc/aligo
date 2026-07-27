@@ -6,9 +6,39 @@
 <title>Aligo — O'zbekiston bo'ylab yuk tashish xizmati</title>
 <meta name="description" content="Aligo — yuk jo'natuvchilar va haydovchilarni bir platformada birlashtiruvchi, jonli kuzatuv va shaffof narxlashga ega yuk tashish xizmati." />
 <link rel="icon" type="image/png" href="assets/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Shared icon set — referenced by <use> throughout the page so every
+       icon in the same "family" (Features, How it works, Download,
+       success state) stays visually identical. -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5" />
+      <polyline points="8,12.5 11,15.5 16,9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="icon-radar" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5" />
+      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5" />
+    </symbol>
+    <symbol id="icon-tag" viewBox="0 0 24 24">
+      <rect x="4" y="6" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+      <line x1="8" y1="10.5" x2="16" y2="10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="8" y1="14" x2="13" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24">
+      <polygon points="12,2 15,9 22,9.3 16.5,14 18,21 12,17.5 6,21 7.5,14 2,9.3 9,9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5" />
+      <line x1="12" y1="8" x2="12" y2="16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </symbol>
+  </svg>
+
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#top">
@@ -16,15 +46,13 @@
       </a>
       <nav class="site-nav" id="site-nav">
         <a href="#about" data-i18n="navAbout">Biz haqimizda</a>
+        <a href="#platform-features" data-i18n="navFeatures">Imkoniyatlar</a>
         <a href="#how-it-works" data-i18n="navHow">Qanday ishlaydi</a>
         <a href="#calculator" data-i18n="navCalculator">Narxni hisoblash</a>
         <a href="#contact" data-i18n="navContact">Aloqa</a>
       </nav>
       <div class="header-actions">
         <button class="icon-toggle" id="lang-toggle" type="button" aria-label="Tilni almashtirish">UZ</button>
-        <button class="icon-toggle" id="theme-toggle" type="button" aria-label="Ko'rinishni almashtirish">
-          <span id="theme-icon">🌙</span>
-        </button>
         <a class="btn btn-ghost" id="download-link-nav" href="/download/" data-i18n="downloadApk">APK yuklab olish</a>
         <button class="btn btn-primary js-login-trigger" type="button" data-i18n="loginBtn">Kirish</button>
       </div>
@@ -34,50 +62,102 @@
 
   <main id="top">
     <section class="hero">
-      <div class="hero-inner">
-        <div class="hero-eyebrow" data-i18n="heroEyebrow">🚚 O'zbekiston bo'ylab, jonli kuzatuv bilan</div>
-        <h1 data-i18n="heroTitle">Aligoo – yangi davr logistikasi</h1>
-        <p class="hero-subtitle" data-i18n="heroSubtitle">
-          Komissiyasiz, bepul yuk beruvchi va haydovchilarni bog'laydigan onlayn platforma.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="/download/" data-i18n="downloadApk">APK yuklab olish</a>
-          <button class="btn btn-outline btn-lg js-login-trigger" type="button" data-i18n="heroCtaSecondary">Hisobga kirish</button>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow" data-i18n="heroEyebrow">Yuk tashish platformasi</div>
+          <h1 data-i18n="heroTitle">Aligoo – yangi davr logistikasi</h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">
+            Komissiyasiz, bepul yuk beruvchi va haydovchilarni bog'laydigan onlayn platforma.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="/download/" data-i18n="downloadApk">APK yuklab olish</a>
+            <button class="btn btn-outline btn-lg js-login-trigger" type="button" data-i18n="heroCtaSecondary">Hisobga kirish</button>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-value" data-i18n="heroStat1Value">0%</div>
+              <div class="hero-stat-label" data-i18n="heroStat1Label">Komissiya</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value" data-i18n="heroStat2Value">24/7</div>
+              <div class="hero-stat-label" data-i18n="heroStat2Label">Jonli kuzatuv</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value" data-i18n="heroStat3Value">100%</div>
+              <div class="hero-stat-label" data-i18n="heroStat3Label">Shaffof narx</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal">
+          <svg class="hero-illustration" viewBox="0 0 400 300" role="img" aria-label="Yuk yo'nalishi xaritada">
+            <line class="grid-line" x1="0" y1="60" x2="400" y2="60" />
+            <line class="grid-line" x1="0" y1="140" x2="400" y2="140" />
+            <line class="grid-line" x1="0" y1="220" x2="400" y2="220" />
+            <line class="grid-line" x1="90" y1="0" x2="90" y2="300" />
+            <line class="grid-line" x1="200" y1="0" x2="200" y2="300" />
+            <line class="grid-line" x1="310" y1="0" x2="310" y2="300" />
+            <path class="route-line" d="M90,215 Q195,75 305,95" />
+            <circle class="route-dot" cx="198" cy="118" r="5" />
+            <circle cx="90" cy="215" r="10" fill="none" stroke="var(--primary)" stroke-width="1.5" opacity="0.35" />
+            <circle class="pin-fill" cx="90" cy="215" r="6" />
+            <circle cx="305" cy="95" r="10" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.35" />
+            <circle cx="305" cy="95" r="6" fill="var(--accent)" />
+          </svg>
+          <div class="hero-floating-badge" data-i18n="heroFloatingBadge">Jonli kuzatuv</div>
+          <div class="hero-floating-card">
+            <div class="icon-tile"><svg><use href="#icon-check" /></svg></div>
+            <div>
+              <strong data-i18n="heroFloatingCardTitle">Yetkazib berildi</strong>
+              <span data-i18n="heroFloatingCardBody">12 daqiqada</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="section" id="about">
-      <h2 data-i18n="aboutTitle">Biz haqimizda</h2>
-      <p class="section-subtitle" data-i18n="aboutSubtitle">
-        Aligo — jo'natuvchilar va haydovchilarni bog'laydigan yuk tashish platformasi.
-      </p>
+      <div class="section-head">
+        <h2 data-i18n="aboutTitle">Biz haqimizda</h2>
+      </div>
+      <div class="about-copy reveal">
+        <p data-i18n="aboutSubtitle">
+          Aligo — jo'natuvchilar va haydovchilarni bog'laydigan yuk tashish platformasi.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="platform-features">
+      <div class="section-head">
+        <h2 data-i18n="featuresTitle">Imkoniyatlar</h2>
+        <p class="section-subtitle" data-i18n="featuresSubtitle">Aligo har bir yetkazib berishni xavfsiz va shaffof qiladi.</p>
+      </div>
       <div class="feature-grid">
-        <div class="feature-card">
-          <div class="feature-icon">📦</div>
+        <div class="feature-card reveal">
+          <div class="icon-tile"><svg><use href="#icon-check" /></svg></div>
           <h3 data-i18n="feature1Title">Mos haydovchi tanlanadi</h3>
           <p data-i18n="feature1Body">
             Yukni turi va manzillari bilan joylang — kerakli uskunaga (muzlatgich, tent, lift, bog'lash
             tasmalari) ega haydovchilargina uni qabul qila oladi.
           </p>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">📍</div>
+        <div class="feature-card reveal">
+          <div class="icon-tile"><svg><use href="#icon-radar" /></svg></div>
           <h3 data-i18n="feature2Title">Jonli kuzatuv</h3>
           <p data-i18n="feature2Body">
             Yuklash va yetkazib berish davomida haydovchining joylashuvi real vaqtda xaritada ko'rsatiladi.
           </p>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">💰</div>
+        <div class="feature-card reveal">
+          <div class="icon-tile"><svg><use href="#icon-tag" /></svg></div>
           <h3 data-i18n="feature3Title">Shaffof narxlash</h3>
           <p data-i18n="feature3Body">
             Masofa va yuk turiga qarab taxminiy narx avtomatik hisoblanadi — qo'shimcha xizmatlar narxi ham
             oldindan ko'rinadi.
           </p>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">⭐</div>
+        <div class="feature-card reveal">
+          <div class="icon-tile"><svg><use href="#icon-star" /></svg></div>
           <h3 data-i18n="feature4Title">Baholash tizimi</h3>
           <p data-i18n="feature4Body">
             Yetkazib berish tugagach, jo'natuvchi va haydovchi bir-birini baholaydi.
@@ -86,38 +166,46 @@
       </div>
     </section>
 
-    <section class="section section-alt" id="how-it-works">
-      <h2 data-i18n="howTitle">Qanday ishlaydi</h2>
-      <div class="steps">
-        <div class="step">
-          <div class="step-number">1</div>
+    <section class="section" id="how-it-works">
+      <div class="section-head">
+        <h2 data-i18n="howTitle">Qanday ishlaydi</h2>
+      </div>
+      <div class="timeline">
+        <div class="timeline-step reveal">
+          <div class="icon-tile"><svg><use href="#icon-plus" /></svg></div>
+          <div class="step-index">01</div>
           <h3 data-i18n="step1Title">Yuk joylang</h3>
           <p data-i18n="step1Body">Manzil, yuk turi va narxni kiriting.</p>
         </div>
-        <div class="step">
-          <div class="step-number">2</div>
+        <div class="timeline-step reveal">
+          <div class="icon-tile"><svg><use href="#icon-check" /></svg></div>
+          <div class="step-index">02</div>
           <h3 data-i18n="step2Title">Haydovchi qabul qiladi</h3>
           <p data-i18n="step2Body">Mos transportga ega haydovchi yukni qabul qiladi.</p>
         </div>
-        <div class="step">
-          <div class="step-number">3</div>
+        <div class="timeline-step reveal">
+          <div class="icon-tile"><svg><use href="#icon-radar" /></svg></div>
+          <div class="step-index">03</div>
           <h3 data-i18n="step3Title">Jonli kuzating</h3>
           <p data-i18n="step3Body">Yuklash va yetkazib berish jarayonini xaritada kuzating.</p>
         </div>
-        <div class="step">
-          <div class="step-number">4</div>
+        <div class="timeline-step reveal">
+          <div class="icon-tile"><svg><use href="#icon-star" /></svg></div>
+          <div class="step-index">04</div>
           <h3 data-i18n="step4Title">Baholang</h3>
           <p data-i18n="step4Body">Yetkazib berilgach, tajribangizni baholang.</p>
         </div>
       </div>
     </section>
 
-    <section class="section" id="calculator">
-      <h2 data-i18n="calcTitle">Narxni hisoblash</h2>
-      <p class="section-subtitle" data-i18n="calcSubtitle">
-        Taxminiy narxni bilish uchun manzillar va yuk turini tanlang.
-      </p>
-      <div class="calc-card">
+    <section class="section section-alt" id="calculator">
+      <div class="section-head">
+        <h2 data-i18n="calcTitle">Narxni hisoblash</h2>
+        <p class="section-subtitle" data-i18n="calcSubtitle">
+          Taxminiy narxni bilish uchun manzillar va yuk turini tanlang.
+        </p>
+      </div>
+      <div class="calc-card reveal">
         <div class="calc-grid">
           <div class="field">
             <label data-i18n="pickupLabel">Qayerdan</label>
@@ -138,7 +226,7 @@
           <label data-i18n="specialRequirements">Qo'shimcha talablar</label>
           <div id="features" class="features-list"></div>
         </div>
-        <button class="btn btn-primary btn-lg" id="calc-btn" data-i18n="calcButton">Hisoblash</button>
+        <button class="btn btn-primary" id="calc-btn" data-i18n="calcButton">Hisoblash</button>
         <div class="calc-result" id="calc-result" hidden>
           <div class="calc-result-row">
             <span data-i18n="calcDistance">Masofa</span>
@@ -160,13 +248,36 @@
       </div>
     </section>
 
-    <section class="section section-alt" id="download">
-      <div class="download-strip">
-        <div>
+    <section class="section" id="download">
+      <div class="download-inner">
+        <div class="download-copy reveal">
           <h2 data-i18n="downloadTitle">Aligo ilovasini yuklab oling</h2>
           <p data-i18n="downloadBody">Android uchun (arm64 qurilmalar, 2018-yildan keyingi deyarli barcha telefonlar).</p>
+          <ul class="download-features">
+            <li><svg><use href="#icon-check" /></svg><span data-i18n="downloadFeature1">Ro'yxatdan o'tish bepul</span></li>
+            <li><svg><use href="#icon-check" /></svg><span data-i18n="downloadFeature2">Komissiyasiz</span></li>
+            <li><svg><use href="#icon-check" /></svg><span data-i18n="downloadFeature3">Jonli kuzatuv real vaqtda</span></li>
+          </ul>
+          <a class="btn btn-primary btn-lg" href="/download/" data-i18n="downloadApk">APK yuklab olish</a>
         </div>
-        <a class="btn btn-primary btn-lg" href="/download/" data-i18n="downloadApk">APK yuklab olish</a>
+        <div class="reveal">
+          <div class="phone-mockup" aria-hidden="true">
+            <div class="phone-screen">
+              <div class="ps-bar"></div>
+              <div class="ps-card">
+                <span class="ps-pill">OCHIQ</span>
+                <div class="ps-line"></div>
+                <div class="ps-line short"></div>
+              </div>
+              <div class="ps-card">
+                <span class="ps-pill">YO'LDA</span>
+                <div class="ps-line"></div>
+                <div class="ps-line short"></div>
+              </div>
+              <div class="ps-fab"></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -217,7 +328,7 @@
       </div>
 
       <div class="modal-step" id="step-success" hidden>
-        <div class="modal-success-icon">✅</div>
+        <div class="modal-success-icon"><svg><use href="#icon-check" /></svg></div>
         <h2 data-i18n="loginSuccessTitle">Kirdingiz!</h2>
         <p id="login-success-body" data-i18n="loginSuccessBody">Endi ilovaga o'ting.</p>
         <a class="btn btn-primary btn-lg" id="login-open-app" href="/app/" data-i18n="openAppButton">Ilovaga o'tish</a>

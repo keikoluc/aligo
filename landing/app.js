@@ -26,7 +26,6 @@
     'pk.eyJ1Ijoia2Vpa29sdWMiLCJhIjoiY21yNzNmcnN2MHlrMzJ5cXJsbzI5dG1ubSJ9.IUM29uRGwwPtb3m2jZKjoQ';
 
   const LANG_STORAGE_KEY = 'aligo_landing_lang';
-  const THEME_STORAGE_KEY = 'aligo_landing_theme';
 
   function detectLocale() {
     const nav = (navigator.language || 'uz').slice(0, 2);
@@ -36,15 +35,16 @@
 
   const STR = {
     navAbout: { uz: 'Biz haqimizda', ru: 'О нас', en: 'About us' },
+    navFeatures: { uz: 'Imkoniyatlar', ru: 'Возможности', en: 'Features' },
     navHow: { uz: 'Qanday ishlaydi', ru: 'Как это работает', en: 'How it works' },
     navCalculator: { uz: 'Narxni hisoblash', ru: 'Расчёт стоимости', en: 'Calculate price' },
     navContact: { uz: 'Aloqa', ru: 'Контакты', en: 'Contact' },
     downloadApk: { uz: 'APK yuklab olish', ru: 'Скачать APK', en: 'Download APK' },
     loginBtn: { uz: 'Kirish', ru: 'Войти', en: 'Sign in' },
     heroEyebrow: {
-      uz: "🚚 O'zbekiston bo'ylab, jonli kuzatuv bilan",
-      ru: '🚚 По всему Узбекистану, с отслеживанием в реальном времени',
-      en: '🚚 Across Uzbekistan, with live tracking',
+      uz: 'Yuk tashish platformasi',
+      ru: 'Платформа грузоперевозок',
+      en: 'Freight platform',
     },
     heroTitle: {
       uz: 'Aligoo – yangi davr logistikasi',
@@ -57,11 +57,26 @@
       en: 'A free, commission-free online platform connecting shippers and drivers.',
     },
     heroCtaSecondary: { uz: 'Hisobga kirish', ru: 'Войти в аккаунт', en: 'Sign in' },
+    heroStat1Value: { uz: "0%", ru: '0%', en: '0%' },
+    heroStat1Label: { uz: 'Komissiya', ru: 'Комиссия', en: 'Commission' },
+    heroStat2Value: { uz: '24/7', ru: '24/7', en: '24/7' },
+    heroStat2Label: { uz: 'Jonli kuzatuv', ru: 'Отслеживание', en: 'Live tracking' },
+    heroStat3Value: { uz: '100%', ru: '100%', en: '100%' },
+    heroStat3Label: { uz: 'Shaffof narx', ru: 'Прозрачная цена', en: 'Transparent pricing' },
+    heroFloatingBadge: { uz: 'Jonli kuzatuv', ru: 'В реальном времени', en: 'Live tracking' },
+    heroFloatingCardTitle: { uz: 'Yetkazib berildi', ru: 'Доставлено', en: 'Delivered' },
+    heroFloatingCardBody: { uz: '12 daqiqada', ru: 'за 12 минут', en: 'in 12 minutes' },
     aboutTitle: { uz: 'Biz haqimizda', ru: 'О нас', en: 'About us' },
     aboutSubtitle: {
       uz: "Aligo — jo'natuvchilar va haydovchilarni bog'laydigan yuk tashish platformasi.",
       ru: 'Aligo — платформа грузоперевозок, соединяющая отправителей и водителей.',
       en: 'Aligo is a cargo-shipping platform connecting shippers and drivers.',
+    },
+    featuresTitle: { uz: 'Imkoniyatlar', ru: 'Возможности', en: 'Features' },
+    featuresSubtitle: {
+      uz: 'Aligo har bir yetkazib berishni xavfsiz va shaffof qiladi.',
+      ru: 'Aligo делает каждую доставку безопасной и прозрачной.',
+      en: 'Aligo makes every delivery safe and transparent.',
     },
     feature1Title: { uz: 'Mos haydovchi tanlanadi', ru: 'Подходящий водитель', en: 'Matching drivers only' },
     feature1Body: {
@@ -148,6 +163,9 @@
       ru: 'Для Android (устройства arm64 — почти все телефоны после 2018 года).',
       en: 'For Android (arm64 devices — nearly every phone since 2018).',
     },
+    downloadFeature1: { uz: "Ro'yxatdan o'tish bepul", ru: 'Бесплатная регистрация', en: 'Free to sign up' },
+    downloadFeature2: { uz: 'Komissiyasiz', ru: 'Без комиссии', en: 'Commission-free' },
+    downloadFeature3: { uz: 'Jonli kuzatuv real vaqtda', ru: 'Отслеживание в реальном времени', en: 'Real-time live tracking' },
     contactTitle: { uz: 'Aloqa', ru: 'Контакты', en: 'Contact' },
     allRightsReserved: {
       uz: 'Barcha huquqlar himoyalangan.',
@@ -276,29 +294,6 @@
     localStorage.setItem(LANG_STORAGE_KEY, next);
     applyTranslations();
   });
-
-  // ---------- Theme toggle ----------
-
-  function applyThemeIcon() {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    const isDark = stored
-      ? stored === 'dark'
-      : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
-  }
-  document.getElementById('theme-toggle').addEventListener('click', () => {
-    const current = document.documentElement.dataset.theme
-      || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    const next = current === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem(THEME_STORAGE_KEY, next);
-    applyThemeIcon();
-  });
-  (function initTheme() {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored) document.documentElement.dataset.theme = stored;
-    applyThemeIcon();
-  })();
 
   // ---------- Mobile nav ----------
 
@@ -554,6 +549,28 @@
       }, 2500);
     }
   });
+
+  // ---------- Scroll reveal ----------
+  // Subtle fade/slide-in the first time each .reveal element enters the
+  // viewport — CSS handles the actual transition (and disables itself
+  // under prefers-reduced-motion), this just toggles the class once.
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
+  }
 
   // ---------- Boot ----------
 
