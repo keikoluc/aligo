@@ -482,6 +482,32 @@
     `;
   }
 
+  // A driver's saved profile address goes stale the moment they drive
+  // away from it, so "nearby loads" prefers their live device GPS —
+  // falling back to silence (and the backend's own profile-address
+  // fallback, see cargoListingService.listNearby) if permission is denied,
+  // unsupported, or just slow to resolve.
+  function getDeviceLocation(timeoutMs) {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) {
+        resolve(null);
+        return;
+      }
+      const timer = setTimeout(() => resolve(null), timeoutMs || 6000);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          clearTimeout(timer);
+          resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        },
+        () => {
+          clearTimeout(timer);
+          resolve(null);
+        },
+        { enableHighAccuracy: true, timeout: timeoutMs || 6000, maximumAge: 60000 }
+      );
+    });
+  }
+
   function skeletonCards(count) {
     return Array.from({ length: count || 3 })
       .map(() => '<div class="card skeleton-card"></div>')
@@ -590,7 +616,11 @@
     const container = screen.querySelector('#list-container');
     try {
       if (state.driverTab === 'nearby') {
-        const { listings } = await api('/api/cargo/nearby');
+        const location = await getDeviceLocation();
+        const query = location
+          ? `?${new URLSearchParams({ lat: String(location.lat), lng: String(location.lng) })}`
+          : '';
+        const { listings } = await api(`/api/cargo/nearby${query}`);
         if (listings.length === 0) {
           container.innerHTML = emptyState(t('noOpenLoads'), '🚚');
           return;

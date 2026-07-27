@@ -165,7 +165,11 @@ router.get('/nearby', requireAuth, async (req, res) => {
   const user = await requireRole(req, res, 'driver');
   if (!user) return;
 
-  const result = await cargoListingService.listNearby(req.userId);
+  const lat = parseCoord(req.query.lat);
+  const lng = parseCoord(req.query.lng);
+  const overrideLocation = lat != null && lng != null ? { lat, lng } : null;
+
+  const result = await cargoListingService.listNearby(req.userId, overrideLocation);
   if (!result.ok) {
     return res.status(400).json({ error: t(result.error, req.locale) });
   }

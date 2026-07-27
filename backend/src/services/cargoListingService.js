@@ -189,13 +189,32 @@ async function updateListing(shipperId, listingId, payload) {
   return { ok: true, listing };
 }
 
-async function listNearby(driverId) {
-  const driver = await userService.findById(driverId);
-  if (driver.lat == null || driver.lng == null) {
-    return {
-      ok: false,
-      error: 'Complete your profile address to see nearby loads.',
-    };
+// `overrideLocation` is the driver's live device GPS position (Mini App,
+// browser Geolocation API), which is fresher than their saved profile
+// address — a driver moves around, so "nearby" should reflect where they
+// actually are right now, not where they were when they filled in their
+// profile. Falls back to the profile address when GPS wasn't available
+// (permission denied, unsupported, or the caller just didn't send one).
+async function listNearby(driverId, overrideLocation) {
+  let originLat;
+  let originLng;
+  if (
+    overrideLocation &&
+    Number.isFinite(overrideLocation.lat) &&
+    Number.isFinite(overrideLocation.lng)
+  ) {
+    originLat = overrideLocation.lat;
+    originLng = overrideLocation.lng;
+  } else {
+    const driver = await userService.findById(driverId);
+    if (driver.lat == null || driver.lng == null) {
+      return {
+        ok: false,
+        error: 'Complete your profile address to see nearby loads.',
+      };
+    }
+    originLat = driver.lat;
+    originLng = driver.lng;
   }
 
   const vehicle = await db.get('SELECT * FROM driver_vehicles WHERE user_id = ?', [
@@ -207,7 +226,7 @@ async function listNearby(driverId) {
     .filter((row) => driverMeetsRequirements(vehicle, row))
     .map((row) => ({
       ...row,
-      distanceKm: haversineKm(driver.lat, driver.lng, row.pickup_lat, row.pickup_lng),
+      distanceKm: haversineKm(originLat, originLng, row.pickup_lat, row.pickup_lng),
     }))
     .sort((a, b) => a.distanceKm - b.distanceKm);
 
