@@ -4,9 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Aligo Admin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a78d6'/%3E%3Ctext x='16' y='22' font-size='17' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
 <style>
   :root {
     --surface-1: #fcfcfb;
+    --surface-2: #f2f1ed;
     --page: #f9f9f7;
     --text-primary: #0b0b0b;
     --text-secondary: #52514e;
@@ -18,10 +20,13 @@
     --serious: #ec835a;
     --critical: #d03b3b;
     --accent: #2a78d6;
+    --shadow-sm: 0 1px 2px rgba(11, 11, 11, 0.05), 0 1px 1px rgba(11, 11, 11, 0.04);
+    --shadow-md: 0 4px 10px rgba(11, 11, 11, 0.06), 0 12px 28px rgba(11, 11, 11, 0.07);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --surface-1: #1a1a19;
+      --surface-2: #242422;
       --page: #0d0d0d;
       --text-primary: #ffffff;
       --text-secondary: #c3c2b7;
@@ -33,12 +38,15 @@
       --serious: #ec835a;
       --critical: #d03b3b;
       --accent: #3987e5;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
   }
   /* Explicit overrides win over the OS preference above once the user
      picks a theme manually via #theme-toggle. */
   :root[data-theme="light"] {
     --surface-1: #fcfcfb;
+    --surface-2: #f2f1ed;
     --page: #f9f9f7;
     --text-primary: #0b0b0b;
     --text-secondary: #52514e;
@@ -46,9 +54,12 @@
     --gridline: #e1e0d9;
     --border: rgba(11, 11, 11, 0.10);
     --accent: #2a78d6;
+    --shadow-sm: 0 1px 2px rgba(11, 11, 11, 0.05), 0 1px 1px rgba(11, 11, 11, 0.04);
+    --shadow-md: 0 4px 10px rgba(11, 11, 11, 0.06), 0 12px 28px rgba(11, 11, 11, 0.07);
   }
   :root[data-theme="dark"] {
     --surface-1: #1a1a19;
+    --surface-2: #242422;
     --page: #0d0d0d;
     --text-primary: #ffffff;
     --text-secondary: #c3c2b7;
@@ -56,122 +67,214 @@
     --gridline: #2c2c2a;
     --border: rgba(255, 255, 255, 0.10);
     --accent: #3987e5;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     background: var(--page);
     color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  .subtitle { color: var(--text-secondary); font-size: 13px; margin: 0 0 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 72px; }
+  h1 { font-size: 19px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-weight: 600; }
+  .subtitle { color: var(--text-secondary); font-size: 13px; margin: 2px 0 0; }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #7c3aed));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+  }
 
   .top-toggles {
     position: fixed;
     top: 16px;
     right: 20px;
-    z-index: 10;
+    z-index: 20;
     display: flex;
-    gap: 8px;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
   }
+  .top-toggles button.secondary { border: none; }
   .top-toggles button {
     padding: 6px 12px;
     font-size: 12px;
+    border-radius: 8px;
   }
   #theme-toggle { padding: 6px 10px; }
 
   /* Login */
   #login-view {
-    max-width: 360px;
-    margin: 15vh auto 0;
+    max-width: 380px;
+    margin: 14vh auto 0;
     background: var(--surface-1);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 28px;
+    border-radius: 16px;
+    padding: 36px 32px;
+    box-shadow: var(--shadow-md);
+    text-align: center;
   }
+  #login-view .brand { justify-content: center; margin-bottom: 22px; text-align: left; }
   #login-view h1 { font-size: 18px; }
   input[type="password"] {
     width: 100%;
-    padding: 10px 12px;
+    padding: 11px 12px;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--page);
     color: var(--text-primary);
     font-size: 14px;
-    margin: 12px 0;
+    margin: 16px 0 0;
+    text-align: left;
   }
   button {
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     border: none;
     border-radius: 8px;
-    padding: 10px 16px;
+    padding: 9px 16px;
     cursor: pointer;
     background: var(--accent);
     color: #fff;
+    box-shadow: var(--shadow-sm);
+    transition: opacity 0.15s ease, transform 0.1s ease, background-color 0.15s ease;
   }
+  button:hover:not(:disabled) { opacity: 0.92; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  #login-btn { width: 100%; margin-top: 14px; padding: 11px 16px; font-size: 14px; }
   button.secondary {
     background: transparent;
     color: var(--text-secondary);
     border: 1px solid var(--border);
+    box-shadow: none;
   }
-  button:disabled { opacity: 0.5; cursor: default; }
-  #login-error { color: var(--critical); font-size: 13px; min-height: 18px; }
+  button.secondary:hover:not(:disabled) { background: var(--surface-2); opacity: 1; }
+  button.secondary.danger { color: var(--critical); border-color: color-mix(in srgb, var(--critical) 35%, var(--border)); }
+  button.secondary.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--critical) 10%, transparent); }
+  button:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
+  td button.secondary { padding: 5px 10px; font-size: 12px; }
+  #login-error { color: var(--critical); font-size: 13px; min-height: 18px; margin-top: 8px; text-align: left; }
 
   /* Dashboard */
   #dashboard-view { display: none; }
-  .topbar { display: flex; justify-content: space-between; align-items: flex-start; }
-  .topbar .actions { display: flex; gap: 8px; }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar .actions { display: flex; gap: 10px; }
 
   .stat-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px;
-    margin: 20px 0 32px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin: 0 0 36px;
   }
   .stat-tile {
+    position: relative;
     background: var(--surface-1);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 16px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
   }
-  .stat-tile .label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
-  .stat-tile .value { font-size: 28px; font-weight: 600; }
+  .stat-tile::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    opacity: 0.7;
+  }
+  .stat-tile:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .stat-tile .label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .stat-tile .value { font-size: 25px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 
-  section { margin-bottom: 32px; }
+  section { margin-bottom: 40px; }
   .section-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gridline);
   }
-  .section-head h2 { font-size: 15px; margin: 0; }
+  .section-head h2 { font-size: 14px; margin: 0; letter-spacing: 0.01em; }
 
   select, input[type="search"], input[type="date"] {
     font-family: inherit;
     font-size: 13px;
-    padding: 6px 10px;
-    border-radius: 6px;
+    padding: 7px 10px;
+    border-radius: 7px;
     border: 1px solid var(--border);
     background: var(--surface-1);
     color: var(--text-primary);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input[type="password"]:focus, input[type="search"]:focus, input[type="date"]:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
   }
 
   .range-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .range-controls button {
     font-size: 13px;
     font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 6px;
+    padding: 7px 12px;
+    border-radius: 7px;
   }
 
+  #top-drivers-table, #users-table, #listings-table {
+    overflow-x: auto;
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+  }
   table { width: 100%; border-collapse: collapse; background: var(--surface-1); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
-  th, td { text-align: left; padding: 10px 12px; font-size: 13px; border-bottom: 1px solid var(--gridline); }
-  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  th, td { text-align: left; padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--gridline); }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--surface-2);
+  }
+  tbody tr { transition: background-color 0.1s ease; }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
   tr:last-child td { border-bottom: none; }
   td.num { font-variant-numeric: tabular-nums; }
 
@@ -179,31 +282,42 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 4px 10px;
     border-radius: 999px;
   }
-  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
   .badge-open { color: var(--warning); background: color-mix(in srgb, var(--warning) 16%, transparent); }
   .badge-accepted, .badge-in_transit { color: var(--text-secondary); background: color-mix(in srgb, var(--text-secondary) 14%, transparent); }
   .badge-completed { color: var(--good); background: color-mix(in srgb, var(--good) 16%, transparent); }
   .badge-cancelled { color: var(--critical); background: color-mix(in srgb, var(--critical) 16%, transparent); }
 
-  .empty { color: var(--muted); font-size: 13px; padding: 16px; text-align: center; }
+  .empty { color: var(--muted); font-size: 13px; padding: 32px 16px; text-align: center; }
 
   .chart-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 12px;
+    gap: 14px;
   }
   .chart-card {
     background: var(--surface-1);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.15s ease;
   }
-  .chart-card .chart-title { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
+  .chart-card:hover { box-shadow: var(--shadow-md); }
+  .chart-card .chart-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
   .chart-card canvas { max-height: 220px; }
 </style>
 </head>
@@ -217,8 +331,13 @@
 <div class="wrap">
 
   <div id="login-view">
-    <h1>Aligo Admin</h1>
-    <p class="subtitle" data-i18n="loginSubtitle">Sign in with the admin password.</p>
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div>
+        <h1>Aligo Admin</h1>
+        <p class="subtitle" data-i18n="loginSubtitle">Sign in with the admin password.</p>
+      </div>
+    </div>
     <input type="password" id="password-input" data-i18n-placeholder="passwordPlaceholder" placeholder="Password" autofocus />
     <div id="login-error"></div>
     <button id="login-btn" data-i18n="signIn">Sign in</button>
@@ -226,9 +345,12 @@
 
   <div id="dashboard-view">
     <div class="topbar">
-      <div>
-        <h1>Aligo Admin</h1>
-        <p class="subtitle" data-i18n="dashboardSubtitle">Users, shipments, and moderation.</p>
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div>
+          <h1>Aligo Admin</h1>
+          <p class="subtitle" data-i18n="dashboardSubtitle">Users, shipments, and moderation.</p>
+        </div>
       </div>
       <div class="actions">
         <button class="secondary" id="download-pdf-btn" data-i18n="downloadPdf">Download PDF</button>
@@ -891,7 +1013,7 @@ async function loadUsers(search) {
               <td>${
                 u.is_blocked
                   ? `<button class="secondary" data-unblock="${u.id}">${t('unblockUser')}</button>`
-                  : `<button class="secondary" data-block="${u.id}">${t('blockUser')}</button>`
+                  : `<button class="secondary danger" data-block="${u.id}">${t('blockUser')}</button>`
               }</td>
             </tr>`
           )
@@ -939,7 +1061,7 @@ async function loadListings(status) {
               <td class="num">${l.driver_id ?? '—'}</td>
               <td>${
                 l.status !== 'completed' && l.status !== 'cancelled'
-                  ? `<button class="secondary" data-cancel="${l.id}">${t('forceCancel')}</button>`
+                  ? `<button class="secondary danger" data-cancel="${l.id}">${t('forceCancel')}</button>`
                   : ''
               }</td>
             </tr>`
