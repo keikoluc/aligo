@@ -38,18 +38,12 @@ async function getStats() {
   };
 }
 
-// Buckets a list of DB timestamps into per-day counts for the trailing
-// `days` days — done in JS rather than SQL so the same code works
-// whether created_at is Postgres TIMESTAMPTZ or SQLite's TEXT datetime
-// string, with no dialect-specific date-truncation functions.
-function bucketByDay(timestamps, days) {
-  const buckets = new Map();
-  const today = new Date();
-  for (let i = days - 1; i >= 0; i--) {
-    const d = new Date(today);
-    d.setUTCDate(d.getUTCDate() - i);
-    buckets.set(d.toISOString().slice(0, 10), 0);
-  }
+// Buckets a list of DB timestamps into per-day counts over `dayKeys` —
+// done in JS rather than SQL so the same code works whether created_at is
+// Postgres TIMESTAMPTZ or SQLite's TEXT datetime string, with no
+// dialect-specific date-truncation/filtering needed.
+function bucketByDay(timestamps, dayKeys) {
+  const buckets = new Map(dayKeys.map((key) => [key, 0]));
   for (const ts of timestamps) {
     const day = new Date(ts).toISOString().slice(0, 10);
     if (buckets.has(day)) buckets.set(day, buckets.get(day) + 1);
@@ -57,42 +51,69 @@ function bucketByDay(timestamps, days) {
   return Array.from(buckets.entries()).map(([date, count]) => ({ date, count }));
 }
 
-async function getAnalytics(days = 30) {
-  const [userRows, listingRows, cargoTypeRows, vehicleRow, topDriverRows] =
-    await Promise.all([
-      db.all('SELECT created_at FROM users ORDER BY created_at DESC LIMIT 5000'),
-      db.all(
-        'SELECT created_at FROM cargo_listings ORDER BY created_at DESC LIMIT 5000'
-      ),
-      db.all(
-        'SELECT cargo_type, COUNT(*) AS count FROM cargo_listings GROUP BY cargo_type'
-      ),
-      db.get(`
-        SELECT
-          SUM(has_refrigeration) AS refrigeration,
-          SUM(has_side_rear_tent) AS side_rear_tent,
-          SUM(has_lift) AS lift,
-          SUM(has_tie_down_straps) AS tie_down_straps,
-          COUNT(*) AS total
-        FROM driver_vehicles
-      `),
-      db.all(`
-        SELECT u.id, u.full_name, u.email, COUNT(r.id) AS rating_count, AVG(r.stars) AS avg_stars
-        FROM users u
-        JOIN ratings r ON r.ratee_id = u.id
-        WHERE u.role = 'driver'
-        GROUP BY u.id, u.full_name, u.email
-        ORDER BY avg_stars DESC, rating_count DESC
-        LIMIT 10
-      `),
-    ]);
+// All UTC calendar-day keys ("YYYY-MM-DD") from `start` through `end`,
+// inclusive — the x-axis for signupsByDay/listingsByDay.
+function dayKeysBetween(start, end) {
+  const keys = [];
+  const cursor = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()));
+  const last = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()));
+  while (cursor.getTime() <= last.getTime()) {
+    keys.push(cursor.toISOString().slice(0, 10));
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return keys;
+}
+
+// `options` is either a bare number of trailing days ending today (the
+// original call shape — still how existing callers and tests invoke this),
+// or { days, to } / { from, to } to look at any past window, e.g. an admin
+// picking a specific month instead of only ever "the last 30 days".
+async function getAnalytics(options = 30) {
+  const opts = typeof options === 'number' ? { days: options } : options || {};
+  const rangeEnd = opts.to ? new Date(opts.to) : new Date();
+  const rangeStart = opts.from
+    ? new Date(opts.from)
+    : new Date(rangeEnd.getTime() - ((opts.days || 30) - 1) * 24 * 60 * 60 * 1000);
+  const dayKeys = dayKeysBetween(rangeStart, rangeEnd);
+  const dayKeySet = new Set(dayKeys);
+
+  const [userRows, listingRows, vehicleRow, topDriverRows] = await Promise.all([
+    db.all('SELECT created_at FROM users ORDER BY created_at DESC'),
+    db.all('SELECT created_at, cargo_type FROM cargo_listings ORDER BY created_at DESC'),
+    db.get(`
+      SELECT
+        SUM(has_refrigeration) AS refrigeration,
+        SUM(has_side_rear_tent) AS side_rear_tent,
+        SUM(has_lift) AS lift,
+        SUM(has_tie_down_straps) AS tie_down_straps,
+        COUNT(*) AS total
+      FROM driver_vehicles
+    `),
+    db.all(`
+      SELECT u.id, u.full_name, u.email, COUNT(r.id) AS rating_count, AVG(r.stars) AS avg_stars
+      FROM users u
+      JOIN ratings r ON r.ratee_id = u.id
+      WHERE u.role = 'driver'
+      GROUP BY u.id, u.full_name, u.email
+      ORDER BY avg_stars DESC, rating_count DESC
+      LIMIT 10
+    `),
+  ]);
+
+  // Scoped to the same window as the day buckets above, rather than an
+  // all-time GROUP BY — an admin picking a past month expects the cargo
+  // mix for that month, not the site's lifetime totals.
+  const cargoTypeCounts = new Map();
+  for (const row of listingRows) {
+    const day = new Date(row.created_at).toISOString().slice(0, 10);
+    if (!dayKeySet.has(day)) continue;
+    cargoTypeCounts.set(row.cargo_type, (cargoTypeCounts.get(row.cargo_type) || 0) + 1);
+  }
 
   return {
-    signupsByDay: bucketByDay(userRows.map((r) => r.created_at), days),
-    listingsByDay: bucketByDay(listingRows.map((r) => r.created_at), days),
-    cargoTypeDistribution: Object.fromEntries(
-      cargoTypeRows.map((r) => [r.cargo_type, toNumberOrNull(r.count)])
-    ),
+    signupsByDay: bucketByDay(userRows.map((r) => r.created_at), dayKeys),
+    listingsByDay: bucketByDay(listingRows.map((r) => r.created_at), dayKeys),
+    cargoTypeDistribution: Object.fromEntries(cargoTypeCounts),
     vehicleAmenities: {
       refrigeration: toNumberOrNull(vehicleRow.refrigeration) ?? 0,
       sideRearTent: toNumberOrNull(vehicleRow.side_rear_tent) ?? 0,

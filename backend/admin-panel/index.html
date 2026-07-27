@@ -151,7 +151,7 @@
   }
   .section-head h2 { font-size: 15px; margin: 0; }
 
-  select, input[type="search"] {
+  select, input[type="search"], input[type="date"] {
     font-family: inherit;
     font-size: 13px;
     padding: 6px 10px;
@@ -159,6 +159,14 @@
     border: 1px solid var(--border);
     background: var(--surface-1);
     color: var(--text-primary);
+  }
+
+  .range-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .range-controls button {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
   }
 
   table { width: 100%; border-collapse: collapse; background: var(--surface-1); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
@@ -232,7 +240,18 @@
 
     <section>
       <div class="section-head">
-        <h2 data-i18n="growthTitle">Growth (last 30 days)</h2>
+        <h2 data-i18n="growthTitle">Growth</h2>
+        <div class="range-controls" id="range-controls">
+          <select id="range-preset">
+            <option value="7" data-i18n="range7">Last 7 days</option>
+            <option value="30" selected data-i18n="range30">Last 30 days</option>
+            <option value="90" data-i18n="range90">Last 90 days</option>
+            <option value="custom" data-i18n="rangeCustom">Custom range</option>
+          </select>
+          <input type="date" id="range-from" style="display:none" />
+          <input type="date" id="range-to" style="display:none" />
+          <button id="range-apply" style="display:none" data-i18n="rangeApply">Apply</button>
+        </div>
       </div>
       <div class="chart-grid">
         <div class="chart-card">
@@ -318,10 +337,15 @@ const STR = {
   signOut: { uz: 'Chiqish', ru: 'Выйти', en: 'Sign out' },
 
   growthTitle: {
-    uz: "O'sish (so'nggi 30 kun)",
-    ru: 'Рост (последние 30 дней)',
-    en: 'Growth (last 30 days)',
+    uz: "O'sish",
+    ru: 'Рост',
+    en: 'Growth',
   },
+  range7: { uz: "So'nggi 7 kun", ru: 'Последние 7 дней', en: 'Last 7 days' },
+  range30: { uz: "So'nggi 30 kun", ru: 'Последние 30 дней', en: 'Last 30 days' },
+  range90: { uz: "So'nggi 90 kun", ru: 'Последние 90 дней', en: 'Last 90 days' },
+  rangeCustom: { uz: "Muddatni tanlash", ru: 'Свой период', en: 'Custom range' },
+  rangeApply: { uz: "Qo'llash", ru: 'Применить', en: 'Apply' },
   newSignups: { uz: "Yangi ro'yxatdan o'tganlar", ru: 'Новые регистрации', en: 'New signups' },
   newListings: { uz: "Yangi e'lonlar", ru: 'Новые объявления', en: 'New listings' },
   cargoFleetTitle: { uz: 'Yuk va transport', ru: 'Груз и транспорт', en: 'Cargo & fleet' },
@@ -646,6 +670,51 @@ let lastAnalytics = null;
 let lastUsers = [];
 let lastListings = [];
 
+// Which period loadAnalytics() fetches — either a trailing day count
+// ending today (the original behavior) or an explicit {from, to} range an
+// admin picked, so past periods stay reachable instead of only ever "the
+// last 30 days". Read by loadAnalytics() itself rather than passed as an
+// argument, since it's called from several places (initial dashboard
+// load, language toggle, theme toggle) that shouldn't each need to know
+// the current range.
+let analyticsRange = { days: 30 };
+
+function buildAnalyticsQuery() {
+  const params = new URLSearchParams();
+  if (analyticsRange.from && analyticsRange.to) {
+    params.set('from', analyticsRange.from);
+    params.set('to', analyticsRange.to);
+  } else {
+    params.set('days', String(analyticsRange.days || 30));
+  }
+  return params.toString();
+}
+
+document.getElementById('range-preset').addEventListener('change', (e) => {
+  const fromInput = document.getElementById('range-from');
+  const toInput = document.getElementById('range-to');
+  const applyBtn = document.getElementById('range-apply');
+  if (e.target.value === 'custom') {
+    fromInput.style.display = '';
+    toInput.style.display = '';
+    applyBtn.style.display = '';
+    return;
+  }
+  fromInput.style.display = 'none';
+  toInput.style.display = 'none';
+  applyBtn.style.display = 'none';
+  analyticsRange = { days: Number(e.target.value) };
+  loadAnalytics().catch((err) => console.error('Failed to load analytics:', err));
+});
+
+document.getElementById('range-apply').addEventListener('click', () => {
+  const from = document.getElementById('range-from').value;
+  const to = document.getElementById('range-to').value;
+  if (!from || !to) return;
+  analyticsRange = { from, to };
+  loadAnalytics().catch((err) => console.error('Failed to load analytics:', err));
+});
+
 function chartColors() {
   const styles = getComputedStyle(document.documentElement);
   return {
@@ -726,7 +795,7 @@ function renderTopDrivers(drivers) {
 }
 
 async function loadAnalytics() {
-  const analytics = await api('/analytics?days=30');
+  const analytics = await api(`/analytics?${buildAnalyticsQuery()}`);
   lastAnalytics = analytics;
 
   if (typeof Chart === 'undefined') {
