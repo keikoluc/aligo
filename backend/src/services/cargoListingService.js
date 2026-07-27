@@ -65,7 +65,7 @@ function isValidPoint(point) {
   );
 }
 
-function validateListing({ cargoType, pickup, dropoff, price }) {
+function validateListing({ cargoType, pickup, dropoff, price, weightTons }) {
   if (typeof cargoType !== 'string' || !cargoType.trim()) {
     return 'Cargo type is required.';
   }
@@ -77,6 +77,13 @@ function validateListing({ cargoType, pickup, dropoff, price }) {
   }
   if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) {
     return 'Price must be a positive number.';
+  }
+  // Weight is optional — a shipper may not know it yet when posting.
+  if (
+    weightTons != null &&
+    (typeof weightTons !== 'number' || !Number.isFinite(weightTons) || weightTons <= 0 || weightTons > 200)
+  ) {
+    return 'Weight must be a positive number of tons (up to 200).';
   }
   return null;
 }
@@ -102,14 +109,14 @@ async function createListing(shipperId, payload) {
     return { ok: false, error };
   }
 
-  const { cargoType, description, pickup, dropoff, price, requiredFeatures = {} } =
+  const { cargoType, description, pickup, dropoff, price, weightTons = null, requiredFeatures = {} } =
     payload;
   const info = await db.run(
     `INSERT INTO cargo_listings
        (shipper_id, cargo_type, description, pickup_label, pickup_lat, pickup_lng,
-        dropoff_label, dropoff_lat, dropoff_lng, price,
+        dropoff_label, dropoff_lat, dropoff_lng, price, weight_tons,
         requires_refrigeration, requires_side_rear_tent, requires_lift, requires_tie_down_straps)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       shipperId,
       cargoType.trim(),
@@ -121,6 +128,7 @@ async function createListing(shipperId, payload) {
       dropoff.lat,
       dropoff.lng,
       price,
+      weightTons,
       requiredFeatures.refrigerated ? 1 : 0,
       requiredFeatures.sideRearTent ? 1 : 0,
       requiredFeatures.lift ? 1 : 0,
@@ -141,12 +149,12 @@ async function updateListing(shipperId, listingId, payload) {
     return { ok: false, error };
   }
 
-  const { cargoType, description, pickup, dropoff, price, requiredFeatures = {} } =
+  const { cargoType, description, pickup, dropoff, price, weightTons = null, requiredFeatures = {} } =
     payload;
   const result = await db.run(
     `UPDATE cargo_listings
      SET cargo_type = ?, description = ?, pickup_label = ?, pickup_lat = ?, pickup_lng = ?,
-         dropoff_label = ?, dropoff_lat = ?, dropoff_lng = ?, price = ?,
+         dropoff_label = ?, dropoff_lat = ?, dropoff_lng = ?, price = ?, weight_tons = ?,
          requires_refrigeration = ?, requires_side_rear_tent = ?, requires_lift = ?, requires_tie_down_straps = ?
      WHERE id = ? AND shipper_id = ? AND status = 'open'`,
     [
@@ -159,6 +167,7 @@ async function updateListing(shipperId, listingId, payload) {
       dropoff.lat,
       dropoff.lng,
       price,
+      weightTons,
       requiredFeatures.refrigerated ? 1 : 0,
       requiredFeatures.sideRearTent ? 1 : 0,
       requiredFeatures.lift ? 1 : 0,
@@ -489,6 +498,7 @@ function toPublicListing(row) {
     pickup: { label: row.pickup_label, lat: row.pickup_lat, lng: row.pickup_lng },
     dropoff: { label: row.dropoff_label, lat: row.dropoff_lat, lng: row.dropoff_lng },
     price: row.price,
+    weightTons: row.weight_tons ?? null,
     status: row.status,
     driverId: row.driver_id,
     distanceKm: row.distanceKm ?? null,

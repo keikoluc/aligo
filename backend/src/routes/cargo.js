@@ -103,7 +103,7 @@ router.post('/', requireAuth, async (req, res) => {
   const user = await requireRole(req, res, 'shipper');
   if (!user) return;
 
-  const { cargoType, description, pickup, dropoff, price, requiredFeatures } =
+  const { cargoType, description, pickup, dropoff, price, weightTons, requiredFeatures } =
     req.body || {};
   const result = await cargoListingService.createListing(req.userId, {
     cargoType,
@@ -111,6 +111,7 @@ router.post('/', requireAuth, async (req, res) => {
     pickup,
     dropoff,
     price,
+    weightTons,
     requiredFeatures,
   });
 
@@ -131,7 +132,7 @@ router.put('/:id', requireAuth, async (req, res) => {
     return res.status(400).json({ error: t('Invalid listing id.', req.locale) });
   }
 
-  const { cargoType, description, pickup, dropoff, price, requiredFeatures } =
+  const { cargoType, description, pickup, dropoff, price, weightTons, requiredFeatures } =
     req.body || {};
   const result = await cargoListingService.updateListing(req.userId, listingId, {
     cargoType,
@@ -139,6 +140,7 @@ router.put('/:id', requireAuth, async (req, res) => {
     pickup,
     dropoff,
     price,
+    weightTons,
     requiredFeatures,
   });
 

@@ -92,6 +92,7 @@ const STRINGS = {
   actionComplete: { uz: '🏁 Yetkazdim', ru: '🏁 Доставлено', en: '🏁 Delivered' },
   actionRelease: { uz: '🔓 Voz kechish', ru: '🔓 Отказаться', en: '🔓 Release' },
   actionCancel: { uz: '❌ Bekor qilish', ru: '❌ Отменить', en: '❌ Cancel' },
+  actionEdit: { uz: '✏️ Tahrirlash', ru: '✏️ Изменить', en: '✏️ Edit' },
   acceptedOk: { uz: '✅ Yuk qabul qilindi!', ru: '✅ Груз принят!', en: '✅ Load accepted!' },
   pickupOk: { uz: "📦 Yuk olib ketildi deb belgilandi.", ru: '📦 Отмечено как забрано.', en: '📦 Marked as picked up.' },
   completeOk: { uz: '🏁 Yetkazildi deb belgilandi!', ru: '🏁 Отмечено как доставлено!', en: '🏁 Marked as delivered!' },
@@ -144,6 +145,7 @@ function statusLabel(status, locale) {
 }
 
 const CURRENCY = { uz: "so'm", ru: 'сум', en: 'UZS' };
+const WEIGHT_UNIT = { uz: 't', ru: 'т', en: 't' };
 
 function listingSummary(row, locale) {
   const lines = [
@@ -151,10 +153,24 @@ function listingSummary(row, locale) {
     `${row.pickup_label} → ${row.dropoff_label}`,
     `💰 ${row.price} ${CURRENCY[locale] || CURRENCY.uz}`,
   ];
+  if (row.weight_tons != null) {
+    lines.push(`⚖️ ${row.weight_tons} ${WEIGHT_UNIT[locale] || WEIGHT_UNIT.uz}`);
+  }
   if (typeof row.distanceKm === 'number') {
     lines.push(`📍 ${row.distanceKm.toFixed(1)} km`);
   }
   return lines.join('\n');
+}
+
+// Editing a load needs a real form (address search, checkboxes, etc.) that
+// doesn't fit in a chat — so instead of a callback button, this deep-links
+// straight into the Mini App's edit screen for that one listing (see
+// miniapp/app.js's `?edit=` handling in `boot()`).
+function editListingUrl(listingId) {
+  const base = telegramClient.getMiniAppUrl();
+  if (!base) return null;
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}edit=${listingId}`;
 }
 
 function openAppKeyboard(locale) {
@@ -253,12 +269,14 @@ async function sendMyShipments(ctx, user, locale) {
     return;
   }
   for (const row of rows.slice(0, 10)) {
-    const markup =
-      row.status === 'open'
-        ? Markup.inlineKeyboard([
-            [Markup.button.callback(S('actionCancel', locale), `cancel:${row.id}`)],
-          ])
-        : undefined;
+    let markup;
+    if (row.status === 'open') {
+      const buttons = [];
+      const editUrl = editListingUrl(row.id);
+      if (editUrl) buttons.push(Markup.button.webApp(S('actionEdit', locale), editUrl));
+      buttons.push(Markup.button.callback(S('actionCancel', locale), `cancel:${row.id}`));
+      markup = Markup.inlineKeyboard([buttons]);
+    }
     await ctx.reply(listingSummary(row, locale), markup);
   }
 }

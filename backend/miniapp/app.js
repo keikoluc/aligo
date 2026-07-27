@@ -139,8 +139,19 @@
     cancel: { uz: 'Bekor qilish', ru: 'Отменить', en: 'Cancel' },
     newLoad: { uz: 'Yangi yuk', ru: 'Новый груз', en: 'New load' },
     postLoadTitle: { uz: 'Yangi yuk joylash', ru: 'Разместить груз', en: 'Post a new load' },
+    editLoadTitle: { uz: 'Yukni tahrirlash', ru: 'Изменить груз', en: 'Edit load' },
+    editButton: { uz: 'Tahrirlash', ru: 'Изменить', en: 'Edit' },
+    saveChanges: { uz: 'Saqlash', ru: 'Сохранить', en: 'Save changes' },
+    updated: { uz: "O'zgarishlar saqlandi!", ru: 'Изменения сохранены!', en: 'Changes saved!' },
+    notEditable: {
+      uz: "Bu yukni endi tahrirlab bo'lmaydi — haydovchi allaqachon qabul qilgan bo'lishi mumkin.",
+      ru: 'Этот груз больше нельзя редактировать — возможно, водитель уже принял его.',
+      en: 'This load can no longer be edited — a driver may have already accepted it.',
+    },
     cargoType: { uz: 'Yuk turi', ru: 'Тип груза', en: 'Cargo type' },
     description: { uz: 'Tavsif (ixtiyoriy)', ru: 'Описание (необязательно)', en: 'Description (optional)' },
+    weightLabel: { uz: "Og'irligi, tonna (ixtiyoriy)", ru: 'Вес, тонн (необязательно)', en: 'Weight, tons (optional)' },
+    weightUnit: { uz: 't', ru: 'т', en: 't' },
     pickupLabel: { uz: 'Qayerdan', ru: 'Откуда', en: 'Pickup' },
     dropoffLabel: { uz: 'Qayerga', ru: 'Куда', en: 'Dropoff' },
     searchAddress: { uz: 'Manzil qidirish...', ru: 'Поиск адреса...', en: 'Search address...' },
@@ -265,6 +276,22 @@
         if (result.user.telegramLanguage && result.user.telegramLanguage !== LANG) {
           LANG = result.user.telegramLanguage;
           localStorage.setItem(LANG_STORAGE_KEY, LANG);
+        }
+        // The bot's "Edit" button on an open shipment (telegramBotHandlers.js
+        // sendMyShipments) deep-links here with `?edit=<id>` so tapping it
+        // jumps straight into the edit form instead of the shipper's list.
+        const editId = new URLSearchParams(window.location.search).get('edit');
+        if (editId && result.user.role === 'shipper') {
+          try {
+            const { listing } = await api(`/api/cargo/${editId}`);
+            if (listing.status === 'open') {
+              renderLoadFormScreen(listing);
+              return;
+            }
+            toast(t('notEditable'));
+          } catch (err) {
+            toast(err.message);
+          }
         }
         renderHome();
       } else {
@@ -437,6 +464,10 @@
   }
 
   function listingCard(listing, actionsHtml) {
+    const weightLine =
+      listing.weightTons != null
+        ? `<div class="card-meta">⚖️ ${listing.weightTons} ${t('weightUnit')}</div>`
+        : '';
     return `
       <div class="card status-${listing.status}" data-id="${listing.id}">
         <div class="card-row">
@@ -444,6 +475,7 @@
           ${statusPill(listing.status)}
         </div>
         <div class="card-route">${escapeHtml(listing.pickup.label)} <span class="arrow">→</span> ${escapeHtml(listing.dropoff.label)}</div>
+        ${weightLine}
         <div class="card-price">${Math.round(listing.price)} so'm</div>
         ${actionsHtml || ''}
       </div>
@@ -477,7 +509,7 @@
     root.appendChild(screen);
     screen.querySelector('#new-load-fab').addEventListener('click', () => {
       haptic('light');
-      renderPostLoadScreen();
+      renderLoadFormScreen(null);
     });
     screen.querySelector('#settings-btn').addEventListener('click', () => renderSettingsScreen(renderShipperHome));
 
@@ -493,12 +525,22 @@
           listingCard(
             l,
             l.status === 'open'
-              ? `<div class="card-actions"><button class="btn btn-danger btn-small" data-action="cancel" data-id="${l.id}">${t('cancel')}</button></div>`
+              ? `<div class="card-actions">
+                   <button class="btn btn-outline btn-small" data-action="edit" data-id="${l.id}">${t('editButton')}</button>
+                   <button class="btn btn-danger btn-small" data-action="cancel" data-id="${l.id}">${t('cancel')}</button>
+                 </div>`
               : ''
           )
         )
         .join('');
       container.addEventListener('click', async (e) => {
+        const editBtn = e.target.closest('[data-action="edit"]');
+        if (editBtn) {
+          haptic('light');
+          const listing = listings.find((l) => String(l.id) === editBtn.dataset.id);
+          if (listing) renderLoadFormScreen(listing);
+          return;
+        }
         const btn = e.target.closest('[data-action="cancel"]');
         if (!btn) return;
         haptic('light');
@@ -602,45 +644,64 @@
     }
   }
 
-  // ---------- Post a new load (shipper) ----------
+  // ---------- Post / edit a load (shipper) ----------
+  // Shared by both flows: `existingListing` is null when posting a brand
+  // new load, or a listing object (from /mine or a single-listing fetch)
+  // when editing one already posted — see the `?edit=` deep link in boot()
+  // and the "Edit" button in renderShipperHome().
 
-  function renderPostLoadScreen() {
+  function renderLoadFormScreen(existingListing) {
+    const isEdit = !!existingListing;
     root.innerHTML = '';
     clearMainButton();
-    const points = { pickup: null, dropoff: null };
-    const requiredFeatures = new Set();
+    const points = {
+      pickup: isEdit ? { ...existingListing.pickup } : null,
+      dropoff: isEdit ? { ...existingListing.dropoff } : null,
+    };
+    const requiredFeatures = new Set(
+      isEdit
+        ? FEATURES.filter(([key]) => existingListing.requiredFeatures?.[key]).map(([key]) => key)
+        : []
+    );
 
     const screen = el(`
       <div class="screen">
         <div class="back-link" id="back-link">${t('back')}</div>
-        <h2>${t('postLoadTitle')}</h2>
+        <h2>${isEdit ? t('editLoadTitle') : t('postLoadTitle')}</h2>
         <div class="field">
           <label>${t('cargoType')}</label>
           <select id="cargo-type">
-            ${CARGO_TYPES.map(([key, labelKey, icon]) => `<option value="${key}">${icon} ${t(labelKey)}</option>`).join('')}
+            ${CARGO_TYPES.map(
+              ([key, labelKey, icon]) =>
+                `<option value="${key}" ${isEdit && existingListing.cargoType === key ? 'selected' : ''}>${icon} ${t(labelKey)}</option>`
+            ).join('')}
           </select>
         </div>
         <div class="field">
           <label>${t('description')}</label>
-          <textarea id="description"></textarea>
+          <textarea id="description">${isEdit && existingListing.description ? escapeHtml(existingListing.description) : ''}</textarea>
+        </div>
+        <div class="field">
+          <label>${t('weightLabel')}</label>
+          <input id="weight" type="number" inputmode="decimal" step="0.1" min="0" value="${isEdit && existingListing.weightTons != null ? existingListing.weightTons : ''}" />
         </div>
         <div class="field">
           <label>${t('pickupLabel')}</label>
-          <input id="pickup-search" type="text" placeholder="${t('searchAddress')}" />
+          <input id="pickup-search" type="text" placeholder="${t('searchAddress')}" value="${isEdit ? escapeHtml(existingListing.pickup.label) : ''}" />
           <div class="suggestions" id="pickup-suggestions" style="display:none"></div>
         </div>
         <div class="field">
           <label>${t('dropoffLabel')}</label>
-          <input id="dropoff-search" type="text" placeholder="${t('searchAddress')}" />
+          <input id="dropoff-search" type="text" placeholder="${t('searchAddress')}" value="${isEdit ? escapeHtml(existingListing.dropoff.label) : ''}" />
           <div class="suggestions" id="dropoff-suggestions" style="display:none"></div>
         </div>
         <h2>${t('specialRequirements')}</h2>
         <div id="features"></div>
         <div class="field">
           <label>${t('priceLabel')}</label>
-          <input id="price" type="number" inputmode="numeric" />
+          <input id="price" type="number" inputmode="numeric" value="${isEdit ? Math.round(existingListing.price) : ''}" />
         </div>
-        <button class="btn btn-primary" id="submit-btn">${t('post')}</button>
+        <button class="btn btn-primary" id="submit-btn">${isEdit ? t('saveChanges') : t('post')}</button>
       </div>
     `);
     root.appendChild(screen);
@@ -653,7 +714,7 @@
     featuresContainer.innerHTML = FEATURES.map(
       ([key, labelKey, surcharge]) => `
         <label class="checkbox-row">
-          <input type="checkbox" data-feature="${key}" />
+          <input type="checkbox" data-feature="${key}" ${requiredFeatures.has(key) ? 'checked' : ''} />
           <span>${t(labelKey)}</span>
           <span class="surcharge">+${surcharge} so'm</span>
         </label>
@@ -738,7 +799,7 @@
 
     const fallbackSubmitBtn = screen.querySelector('#submit-btn');
 
-    async function submitPost() {
+    async function submitForm() {
       if (!points.pickup || !points.dropoff) {
         toast(t('genericError'));
         return;
@@ -748,21 +809,28 @@
         toast(t('genericError'));
         return;
       }
+      const weightInput = screen.querySelector('#weight').value.trim();
+      const weightTons = weightInput ? Number(weightInput) : null;
+      if (weightInput && (!Number.isFinite(weightTons) || weightTons <= 0)) {
+        toast(t('genericError'));
+        return;
+      }
       fallbackSubmitBtn.disabled = true;
       if (hasMainButton) tg.MainButton.showProgress();
       try {
-        await api('/api/cargo', {
-          method: 'POST',
+        await api(isEdit ? `/api/cargo/${existingListing.id}` : '/api/cargo', {
+          method: isEdit ? 'PUT' : 'POST',
           body: JSON.stringify({
             cargoType: screen.querySelector('#cargo-type').value,
             description: screen.querySelector('#description').value.trim() || null,
             pickup: points.pickup,
             dropoff: points.dropoff,
             price,
+            weightTons,
             requiredFeatures: Object.fromEntries(FEATURES.map(([key]) => [key, requiredFeatures.has(key)])),
           }),
         });
-        toast(t('posted'), 'success');
+        toast(isEdit ? t('updated') : t('posted'), 'success');
         renderShipperHome();
       } catch (err) {
         toast(err.message);
@@ -771,8 +839,8 @@
       }
     }
 
-    fallbackSubmitBtn.addEventListener('click', submitPost);
-    if (useMainButton(t('post'), submitPost)) {
+    fallbackSubmitBtn.addEventListener('click', submitForm);
+    if (useMainButton(isEdit ? t('saveChanges') : t('post'), submitForm)) {
       fallbackSubmitBtn.hidden = true;
     }
   }

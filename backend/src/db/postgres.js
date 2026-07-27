@@ -64,6 +64,7 @@ const SCHEMA = `
     dropoff_lat DOUBLE PRECISION NOT NULL,
     dropoff_lng DOUBLE PRECISION NOT NULL,
     price DOUBLE PRECISION NOT NULL,
+    weight_tons DOUBLE PRECISION,
     status TEXT NOT NULL DEFAULT 'open',
     driver_id INTEGER REFERENCES users(id),
     driver_lat DOUBLE PRECISION,
@@ -83,6 +84,7 @@ const SCHEMA = `
   ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS requires_side_rear_tent INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS requires_lift INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS requires_tie_down_straps INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS weight_tons DOUBLE PRECISION;
 
   CREATE INDEX IF NOT EXISTS idx_cargo_status ON cargo_listings(status);
 

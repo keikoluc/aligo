@@ -61,6 +61,7 @@ db.exec(`
     dropoff_lat REAL NOT NULL,
     dropoff_lng REAL NOT NULL,
     price REAL NOT NULL,
+    weight_tons REAL,
     status TEXT NOT NULL DEFAULT 'open',
     driver_id INTEGER REFERENCES users(id),
     driver_lat REAL,
@@ -124,6 +125,7 @@ for (const [name, type] of Object.entries({
   requires_side_rear_tent: 'INTEGER NOT NULL DEFAULT 0',
   requires_lift: 'INTEGER NOT NULL DEFAULT 0',
   requires_tie_down_straps: 'INTEGER NOT NULL DEFAULT 0',
+  weight_tons: 'REAL',
 })) {
   if (!existingCargoColumns.has(name)) {
     db.exec(`ALTER TABLE cargo_listings ADD COLUMN ${name} ${type}`);
