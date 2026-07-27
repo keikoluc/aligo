@@ -84,6 +84,8 @@
   "myDeliveries": "My Deliveries",
   "paymentsInvoices": "Payments & Invoices",
   "support": "Support",
+  "supportIntro": "Have a question about Aligo? Ask it here.",
+  "supportInputHint": "Type a message...",
   "settings": "Settings",
   "language": "Language",
   "appearanceSectionTitle": "Appearance",

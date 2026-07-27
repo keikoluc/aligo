@@ -226,6 +226,13 @@ class AppLocalizationsUz extends AppLocalizations {
   String get support => 'Yordam';
 
   @override
+  String get supportIntro =>
+      'Aligo bo\'yicha savolingiz bormi? Shu yerga yozing.';
+
+  @override
+  String get supportInputHint => 'Xabar yozing...';
+
+  @override
   String get settings => 'Sozlamalar';
 
   @override

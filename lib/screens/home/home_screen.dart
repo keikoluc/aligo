@@ -22,6 +22,7 @@ import '../cargo/my_shipments_screen.dart';
 import '../cargo/nearby_loads_screen.dart';
 import '../cargo/post_listing_screen.dart';
 import '../settings/telegram_link_screen.dart';
+import '../support/support_chat_screen.dart';
 
 /// Hub screen of the Aligo app: a live tracking map with a floating
 /// entry point into the current user's role-specific cargo flow
@@ -283,6 +284,14 @@ class _AligoDrawer extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.support_agent_outlined),
               title: Text(l10n.support),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SupportChatScreen(token: token),
+                  ),
+                );
+              },
             ),
             ListTile(
               leading: const Icon(Icons.send),

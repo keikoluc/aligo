@@ -100,6 +100,16 @@ const SCHEMA = `
   );
 
   CREATE INDEX IF NOT EXISTS idx_ratings_ratee ON ratings(ratee_id);
+
+  CREATE TABLE IF NOT EXISTS support_messages (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    role TEXT NOT NULL,
+    content TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_support_messages_user ON support_messages(user_id);
 `;
 
 const ready = pool.query(SCHEMA).catch((err) => {

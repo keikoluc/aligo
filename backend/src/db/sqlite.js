@@ -88,6 +88,16 @@ db.exec(`
   );
 
   CREATE INDEX IF NOT EXISTS idx_ratings_ratee ON ratings(ratee_id);
+
+  CREATE TABLE IF NOT EXISTS support_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    role TEXT NOT NULL,
+    content TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_support_messages_user ON support_messages(user_id);
 `);
 
 // CREATE TABLE IF NOT EXISTS doesn't retroactively add columns to a users

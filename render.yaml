@@ -31,3 +31,5 @@ services:
         sync: false
       - key: TELEGRAM_MINIAPP_URL
         sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false

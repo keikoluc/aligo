@@ -225,6 +225,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get support => 'Support';
 
   @override
+  String get supportIntro => 'Have a question about Aligo? Ask it here.';
+
+  @override
+  String get supportInputHint => 'Type a message...';
+
+  @override
   String get settings => 'Settings';
 
   @override

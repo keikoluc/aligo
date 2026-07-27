@@ -514,6 +514,18 @@ abstract class AppLocalizations {
   /// **'Support'**
   String get support;
 
+  /// No description provided for @supportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a question about Aligo? Ask it here.'**
+  String get supportIntro;
+
+  /// No description provided for @supportInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message...'**
+  String get supportInputHint;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

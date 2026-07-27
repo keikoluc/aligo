@@ -225,6 +225,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get support => 'Поддержка';
 
   @override
+  String get supportIntro => 'Есть вопрос об Aligo? Напишите его здесь.';
+
+  @override
+  String get supportInputHint => 'Напишите сообщение...';
+
+  @override
   String get settings => 'Настройки';
 
   @override

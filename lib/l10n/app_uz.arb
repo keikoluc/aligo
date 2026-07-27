@@ -78,6 +78,8 @@
   "myDeliveries": "Mening yetkazib berishlarim",
   "paymentsInvoices": "To'lovlar va hisob-fakturalar",
   "support": "Yordam",
+  "supportIntro": "Aligo bo'yicha savolingiz bormi? Shu yerga yozing.",
+  "supportInputHint": "Xabar yozing...",
   "settings": "Sozlamalar",
   "language": "Til",
   "appearanceSectionTitle": "Ko'rinish",
