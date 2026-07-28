@@ -39,6 +39,7 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 
   Future<void> _verify() async {
+    if (_isVerifying) return;
     final String code = _codeController.text.trim();
     if (code.length != 6) {
       setState(
@@ -143,6 +144,7 @@ class _OtpScreenState extends State<OtpScreen> {
               PrimaryButton(
                 label: l10n.verifyAndContinue,
                 isLoading: _isVerifying,
+                loadingLabel: l10n.verifyingLabel,
                 onPressed: _verify,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -155,6 +157,18 @@ class _OtpScreenState extends State<OtpScreen> {
                       color: scheme.secondary,
                       fontWeight: FontWeight.w700,
                     ),
+                  ),
+                ),
+              ),
+              Center(
+                // The email field is still filled in on the LoginScreen
+                // underneath — popping back to it is the fix for a typo,
+                // no need for a dedicated "go back" flow.
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    l10n.changeEmail,
+                    style: textTheme.bodyMedium,
                   ),
                 ),
               ),

@@ -51,21 +51,13 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get loginWelcomeSubtitle =>
-      'Kirish uchun sizga bir martalik kod yuboramiz\nva yukingizni real vaqtda kuzatasiz.';
-
-  @override
-  String get loginEmailHint =>
-      'Hisobingiz mavjud bo\'lsa, tizimga kirasiz.\nMavjud bo\'lmasa, yangi hisob yaratish jarayoni boshlanadi.';
-
-  @override
-  String get loginFootnote =>
-      'Yangi foydalanuvchimisiz? Xavotir olmang — hisobingiz shu email orqali avtomatik yaratiladi.';
+      'Email manzilingizni kiriting. Hisobingiz mavjud bo\'lsa tizimga kirasiz, aks holda yangi hisob yaratish jarayoni boshlanadi.';
 
   @override
   String get emailAddressLabel => 'Email manzil';
 
   @override
-  String get emailAddressHint => 'siz@misol.com';
+  String get emailAddressHint => 'siz@example.com';
 
   @override
   String get continueWithEmail => 'Email orqali davom etish';
@@ -80,7 +72,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get apple => 'Apple';
 
   @override
-  String get invalidEmail => 'To\'g\'ri email manzilini kiriting';
+  String get invalidEmail => 'Iltimos, to\'g\'ri email manzilini kiriting.';
 
   @override
   String googleSignInFailed(String error) {
@@ -121,6 +113,18 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get newCodeSent => 'Yangi kod yuborildi.';
+
+  @override
+  String get changeEmail => 'Emailni o\'zgartirish';
+
+  @override
+  String get themeToggleLabel => 'Ko\'rinish rejimi';
+
+  @override
+  String get verifyingLabel => 'Tekshirilmoqda...';
+
+  @override
+  String get creatingAccountLabel => 'Yaratilmoqda...';
 
   @override
   String get roleSelectTitle => 'Aligo\'dan qanday foydalanasiz?';

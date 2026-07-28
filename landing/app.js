@@ -187,20 +187,14 @@
     // copy/tone so it feels consistent with the app.
     loginWelcomeTitle: { uz: "Kirish yoki ro'yxatdan o'tish", ru: 'Войти или зарегистрироваться', en: 'Log in or sign up' },
     loginWelcomeSubtitle: {
-      uz: "Email manzilingizni kiriting — davomini o'zimiz hal qilamiz.",
-      ru: 'Введите email — остальное сделаем мы.',
-      en: "Enter your email — we'll handle the rest.",
+      uz: "Email manzilingizni kiriting. Hisobingiz mavjud bo'lsa tizimga kirasiz, aks holda yangi hisob yaratish jarayoni boshlanadi.",
+      ru: 'Введите email. Если аккаунт уже есть — вы войдёте в систему, если нет — начнётся создание нового аккаунта.',
+      en: "Enter your email. If you already have an account you'll be signed in, otherwise we'll start creating a new one.",
     },
-    loginEmailHint: {
-      uz: "Hisobingiz mavjud bo'lsa, tizimga kirasiz.\nMavjud bo'lmasa, yangi hisob yaratish jarayoni boshlanadi.",
-      ru: 'Если аккаунт уже есть — вы войдёте в систему.\nЕсли нет — начнётся процесс создания нового аккаунта.',
-      en: "If you already have an account, you'll be signed in.\nIf not, we'll start creating a new one.",
-    },
-    loginFootnote: {
-      uz: 'Yangi foydalanuvchimisiz? Xavotir olmang — hisobingiz shu email orqali avtomatik yaratiladi.',
-      ru: 'Впервые здесь? Не волнуйтесь — аккаунт будет создан автоматически через этот же email.',
-      en: "First time here? No worries — your account is created automatically with the same email.",
-    },
+    themeToggleLabel: { uz: "Ko'rinish", ru: 'Тема', en: 'Theme' },
+    themeSystemLabel: { uz: 'Tizim standarti', ru: 'Как в системе', en: 'System default' },
+    themeLightLabel: { uz: "Yorug' rejim", ru: 'Светлая тема', en: 'Light mode' },
+    themeDarkLabel: { uz: "Qorong'i rejim", ru: 'Тёмная тема', en: 'Dark mode' },
     emailLabel: { uz: 'Email manzil', ru: 'Email адрес', en: 'Email address' },
     fullNameLabel: { uz: "To'liq ism", ru: 'Полное имя', en: 'Full name' },
     fullNamePlaceholder: { uz: 'Jasur Karimov', ru: 'Жасур Каримов', en: 'Jasur Karimov' },
@@ -214,8 +208,11 @@
     codeLabel: { uz: 'Kod', ru: 'Код', en: 'Code' },
     verifyAndContinue: { uz: 'Tasdiqlash va davom etish', ru: 'Подтвердить и продолжить', en: 'Verify & continue' },
     resendCode: { uz: 'Kod kelmadimi? Qayta yuborish', ru: 'Не пришёл код? Отправить снова', en: "Didn't get a code? Resend" },
+    changeEmail: { uz: "← Emailni o'zgartirish", ru: '← Изменить email', en: '← Change email' },
     resendSending: { uz: 'Yuborilmoqda...', ru: 'Отправка...', en: 'Sending...' },
     resendSent: { uz: 'Yangi kod yuborildi.', ru: 'Новый код отправлен.', en: 'A new code has been sent.' },
+    verifyingLabel: { uz: 'Tekshirilmoqda...', ru: 'Проверка...', en: 'Verifying...' },
+    creatingAccountLabel: { uz: 'Yaratilmoqda...', ru: 'Создание...', en: 'Creating account...' },
     loginSuccessTitle: { uz: 'Kirdingiz!', ru: 'Вы вошли!', en: "You're in!" },
     loginSuccessBody: {
       uz: 'Endi Aligo ilovasida davom eting.',
@@ -224,9 +221,9 @@
     },
     openAppButton: { uz: 'Ilovaga o\'tish', ru: 'Перейти в приложение', en: 'Open the app' },
     loginEmailRequired: {
-      uz: "To'g'ri email manzil kiriting.",
-      ru: 'Введите корректный email.',
-      en: 'Enter a valid email address.',
+      uz: "Iltimos, to'g'ri email manzilini kiriting.",
+      ru: 'Пожалуйста, введите корректный email-адрес.',
+      en: 'Please enter a valid email address.',
     },
     registerTitle: { uz: 'Deyarli tayyor', ru: 'Почти готово', en: 'Almost there' },
     registerSubtitle: {
@@ -285,6 +282,9 @@
     // above can't fill in — re-render it with the email already in
     // progress, if the login modal is mid-flow when the language changes.
     if (typeof loginEmail !== 'undefined' && loginEmail) updateOtpSubtitle();
+    // The theme toggle's aria-label is composed from two translated
+    // strings rather than a single data-i18n attribute — refresh it too.
+    applyTheme();
   }
 
   function renderCargoTypeOptions() {
@@ -320,6 +320,44 @@
     LANG = next;
     localStorage.setItem(LANG_STORAGE_KEY, next);
     applyTranslations();
+  });
+
+  // ---------- Theme (light / dark / system) ----------
+  // Mirrors the Flutter app's own system → light → dark cycle
+  // (lib/screens/home/home_screen.dart's _ThemeQuickToggle) so picking
+  // a theme feels like the same control on both surfaces. "system" is
+  // the default and needs no stored value at all — the inline <script>
+  // in <head> only ever writes an explicit light/dark override; the
+  // dark palette itself lives in style.css's `@media
+  // (prefers-color-scheme: dark)` block, so system mode tracks OS
+  // changes live with zero JS involved.
+
+  const THEME_STORAGE_KEY = 'aligo_landing_theme';
+  const THEME_CYCLE = ['system', 'light', 'dark'];
+  const THEME_ICONS = { system: '🌓', light: '☀️', dark: '🌙' };
+  let theme = localStorage.getItem(THEME_STORAGE_KEY) || 'system';
+
+  function applyTheme() {
+    if (theme === 'system') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+    const modeLabel = t(`theme${theme[0].toUpperCase()}${theme.slice(1)}Label`);
+    document.querySelectorAll('.theme-toggle').forEach((btn) => {
+      btn.querySelector('.theme-icon').textContent = THEME_ICONS[theme];
+      btn.setAttribute('aria-label', `${t('themeToggleLabel')}: ${modeLabel}`);
+    });
+  }
+  applyTheme();
+
+  document.querySelectorAll('.theme-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      theme = THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length];
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+      applyTheme();
+      document.getElementById('site-nav').classList.remove('open');
+    });
   });
 
   // ---------- Mobile nav ----------
@@ -451,11 +489,64 @@
   let registrationToken = '';
   let selectedRole = '';
 
-  function showStep(step) {
-    stepEmail.hidden = step !== 'email';
-    stepOtp.hidden = step !== 'otp';
-    stepRegister.hidden = step !== 'register';
-    stepSuccess.hidden = step !== 'success';
+  const STEP_TRANSITION_MS = 200;
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Fades + slides the outgoing step out, then the incoming step in —
+  // `back: true` (only used by "Change email") reverses the slide
+  // direction so it reads as going back, not forward again.
+  function showStep(step, { back = false } = {}) {
+    const steps = { email: stepEmail, otp: stepOtp, register: stepRegister, success: stepSuccess };
+    const next = steps[step];
+    const current = Object.values(steps).find((el) => !el.hidden && el !== next);
+
+    if (!current || prefersReducedMotion()) {
+      Object.values(steps).forEach((el) => { el.hidden = el !== next; });
+      return;
+    }
+
+    current.classList.add(back ? 'step-leave-back' : 'step-leave-forward');
+    setTimeout(() => {
+      current.hidden = true;
+      current.classList.remove('step-leave-back', 'step-leave-forward');
+      next.hidden = false;
+      next.classList.add(back ? 'step-enter-back' : 'step-enter-forward');
+      // The enter-state styles (opacity 0, offset) need to actually
+      // paint before removing the class, or the add+remove collapses
+      // into a single frame with nothing to transition from.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          next.classList.remove('step-enter-back', 'step-enter-forward');
+        });
+      });
+    }, STEP_TRANSITION_MS);
+  }
+
+  // Swaps a submit button's label for a spinner + status text and
+  // disables it; resetButtonLoading() restores the original label.
+  // Temporarily drops data-i18n so a language switch mid-request can't
+  // clobber the loading text (applyTranslations() only touches
+  // elements that still have the attribute).
+  function setButtonLoading(btn, label) {
+    if (btn.dataset.i18n) {
+      btn.dataset.i18nSaved = btn.dataset.i18n;
+      delete btn.dataset.i18n;
+    }
+    btn.dataset.originalHtml = btn.innerHTML;
+    btn.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span>${label}`;
+    btn.disabled = true;
+  }
+  function resetButtonLoading(btn) {
+    if (btn.dataset.i18nSaved) {
+      btn.dataset.i18n = btn.dataset.i18nSaved;
+      delete btn.dataset.i18nSaved;
+    }
+    if (btn.dataset.originalHtml !== undefined) {
+      btn.innerHTML = btn.dataset.originalHtml;
+      delete btn.dataset.originalHtml;
+    }
+    btn.disabled = false;
   }
 
   function updateOtpSubtitle() {
@@ -498,7 +589,9 @@
     if (!res.ok) throw new Error(body.error || t('calcGenericError'));
   }
 
+  let isSendingOtp = false;
   async function submitEmailStep() {
+    if (isSendingOtp) return;
     const email = document.getElementById('login-email').value.trim();
     const errorEl = document.getElementById('login-email-error');
     errorEl.hidden = true;
@@ -508,7 +601,8 @@
       return;
     }
     const btn = document.getElementById('login-send-otp');
-    btn.disabled = true;
+    isSendingOtp = true;
+    setButtonLoading(btn, t('resendSending'));
     try {
       await sendOtp(email);
       loginEmail = email;
@@ -519,7 +613,8 @@
       errorEl.textContent = err.message;
       errorEl.hidden = false;
     } finally {
-      btn.disabled = false;
+      isSendingOtp = false;
+      resetButtonLoading(btn);
     }
   }
   document.getElementById('login-send-otp').addEventListener('click', submitEmailStep);
@@ -539,12 +634,15 @@
     showStep('success');
   }
 
+  let isVerifyingOtp = false;
   async function submitOtpStep() {
+    if (isVerifyingOtp) return;
     const code = document.getElementById('login-code').value.trim();
     const errorEl = document.getElementById('login-otp-error');
     errorEl.hidden = true;
     const btn = document.getElementById('login-verify-otp');
-    btn.disabled = true;
+    isVerifyingOtp = true;
+    setButtonLoading(btn, t('verifyingLabel'));
     try {
       const res = await fetch(`${API_BASE}/api/auth/otp/verify`, {
         method: 'POST',
@@ -567,12 +665,24 @@
       errorEl.textContent = err.message;
       errorEl.hidden = false;
     } finally {
-      btn.disabled = false;
+      isVerifyingOtp = false;
+      resetButtonLoading(btn);
     }
   }
   document.getElementById('login-verify-otp').addEventListener('click', submitOtpStep);
   document.getElementById('login-code').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') submitOtpStep();
+  });
+
+  // Wrong email typed at step 1 shouldn't mean closing and reopening the
+  // whole modal — hand them back to step 1 with what they typed still
+  // there to fix, instead of an empty field.
+  document.getElementById('login-change-email').addEventListener('click', () => {
+    document.getElementById('login-email').value = loginEmail;
+    document.getElementById('login-otp-error').hidden = true;
+    document.getElementById('login-code').value = '';
+    showStep('email', { back: true });
+    document.getElementById('login-email').focus();
   });
 
   document.querySelectorAll('.role-option').forEach((el) => {
@@ -582,7 +692,9 @@
     });
   });
 
+  let isCreatingAccount = false;
   async function submitRegisterStep() {
+    if (isCreatingAccount) return;
     const fullName = document.getElementById('register-fullname').value.trim();
     const errorEl = document.getElementById('register-error');
     errorEl.hidden = true;
@@ -597,7 +709,8 @@
       return;
     }
     const btn = document.getElementById('register-submit');
-    btn.disabled = true;
+    isCreatingAccount = true;
+    setButtonLoading(btn, t('creatingAccountLabel'));
     try {
       const res = await fetch(`${API_BASE}/api/auth/register`, {
         method: 'POST',
@@ -611,12 +724,26 @@
       errorEl.textContent = err.message;
       errorEl.hidden = false;
     } finally {
-      btn.disabled = false;
+      isCreatingAccount = false;
+      resetButtonLoading(btn);
     }
   }
   document.getElementById('register-submit').addEventListener('click', submitRegisterStep);
   document.getElementById('register-fullname').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') submitRegisterStep();
+  });
+
+  // Successful login/registration: fade the whole modal out before
+  // handing off to the app instead of cutting straight to the
+  // navigation — the href is already set by finishLogin().
+  document.getElementById('login-open-app').addEventListener('click', (e) => {
+    const href = e.currentTarget.href;
+    if (prefersReducedMotion()) return;
+    e.preventDefault();
+    overlay.classList.add('overlay-leave');
+    setTimeout(() => {
+      window.location.href = href;
+    }, STEP_TRANSITION_MS);
   });
 
   document.getElementById('login-resend').addEventListener('click', async (e) => {

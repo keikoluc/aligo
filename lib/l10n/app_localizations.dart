@@ -181,20 +181,8 @@ abstract class AppLocalizations {
   /// No description provided for @loginWelcomeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll email you a one-time code to sign in\nand track your cargo in real time.'**
+  /// **'Enter your email. If you already have an account you\'ll be signed in, otherwise we\'ll start creating a new one.'**
   String get loginWelcomeSubtitle;
-
-  /// No description provided for @loginEmailHint.
-  ///
-  /// In en, this message translates to:
-  /// **'If you already have an account, you\'ll be signed in.\nIf not, we\'ll start creating a new one.'**
-  String get loginEmailHint;
-
-  /// No description provided for @loginFootnote.
-  ///
-  /// In en, this message translates to:
-  /// **'First time here? No worries — your account is created automatically with the same email.'**
-  String get loginFootnote;
 
   /// No description provided for @emailAddressLabel.
   ///
@@ -235,7 +223,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidEmail.
   ///
   /// In en, this message translates to:
-  /// **'Enter a valid email address'**
+  /// **'Please enter a valid email address.'**
   String get invalidEmail;
 
   /// No description provided for @googleSignInFailed.
@@ -309,6 +297,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A new code has been sent.'**
   String get newCodeSent;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get changeEmail;
+
+  /// No description provided for @themeToggleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeToggleLabel;
+
+  /// No description provided for @verifyingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying...'**
+  String get verifyingLabel;
+
+  /// No description provided for @creatingAccountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating account...'**
+  String get creatingAccountLabel;
 
   /// No description provided for @roleSelectTitle.
   ///

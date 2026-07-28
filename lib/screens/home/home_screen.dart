@@ -376,6 +376,17 @@ class _ThemeQuickToggle extends StatelessWidget {
     }
   }
 
+  String _labelFor(ThemeMode mode, AppLocalizations l10n) {
+    switch (mode) {
+      case ThemeMode.light:
+        return l10n.themeLightLabel;
+      case ThemeMode.dark:
+        return l10n.themeDarkLabel;
+      case ThemeMode.system:
+        return l10n.themeSystemLabel;
+    }
+  }
+
   Future<void> _cycleTheme(BuildContext context, ThemeMode current) async {
     final ThemeMode next = _cycle[(_cycle.indexOf(current) + 1) % _cycle.length];
     await ThemeStorage().saveThemeMode(next.name);
@@ -387,23 +398,36 @@ class _ThemeQuickToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color surface = isDark ? AppColors.surfaceDark : AppColors.white;
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
 
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: currentThemeModeNotifier,
       builder: (context, mode, _) {
-        return Material(
-          color: surface,
-          shape: const CircleBorder(),
-          elevation: 6,
-          shadowColor: Colors.black.withValues(alpha: 0.15),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () => _cycleTheme(context, mode),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Icon(
-                _iconFor(mode),
-                color: Theme.of(context).colorScheme.onSurface,
+        // A plain icon button says nothing to a screen reader — announce
+        // both what this control is and which of the three states it's
+        // currently in, not just "button."
+        return Semantics(
+          button: true,
+          label: '${l10n.themeToggleLabel}: ${_labelFor(mode, l10n)}',
+          child: Tooltip(
+            message: _labelFor(mode, l10n),
+            child: Material(
+              color: surface,
+              shape: const CircleBorder(),
+              elevation: 6,
+              shadowColor: Colors.black.withValues(alpha: 0.15),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => _cycleTheme(context, mode),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: ExcludeSemantics(
+                    child: Icon(
+                      _iconFor(mode),
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

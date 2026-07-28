@@ -55,6 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleContinue() async {
+    if (_isSubmitting) return;
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) {
       return;
@@ -163,24 +164,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           validator: _validateEmail,
                           onChanged: (_) {},
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.loginEmailHint,
-                          style: textTheme.bodySmall,
-                        ),
                         const SizedBox(height: AppSpacing.lg),
                         PrimaryButton(
                           label: l10n.continueWithEmail,
                           isLoading: _isSubmitting,
+                          loadingLabel: l10n.sending,
                           onPressed: _handleContinue,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Center(
-                          child: Text(
-                            l10n.loginFootnote,
-                            style: textTheme.bodySmall,
-                            textAlign: TextAlign.center,
-                          ),
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         Row(

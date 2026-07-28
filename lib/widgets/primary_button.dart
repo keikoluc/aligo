@@ -8,12 +8,18 @@ class PrimaryButton extends StatelessWidget {
   final bool isLoading;
   final IconData? icon;
 
+  /// Text shown next to the spinner while [isLoading] — e.g. "Sending
+  /// OTP...". Falls back to a bare spinner (the original behavior) when
+  /// left unset, so existing call sites are unaffected.
+  final String? loadingLabel;
+
   const PrimaryButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.isLoading = false,
     this.icon,
+    this.loadingLabel,
   });
 
   @override
@@ -23,13 +29,22 @@ class PrimaryButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: isLoading ? null : onPressed,
       child: isLoading
-          ? SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                valueColor: AlwaysStoppedAnimation<Color>(scheme.onSecondary),
-              ),
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    valueColor: AlwaysStoppedAnimation<Color>(scheme.onSecondary),
+                  ),
+                ),
+                if (loadingLabel != null) ...[
+                  const SizedBox(width: 12),
+                  Text(loadingLabel!),
+                ],
+              ],
             )
           : Row(
               mainAxisAlignment: MainAxisAlignment.center,

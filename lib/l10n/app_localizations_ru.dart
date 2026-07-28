@@ -50,15 +50,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loginWelcomeSubtitle =>
-      'Мы отправим вам одноразовый код для входа\nи отслеживания груза в реальном времени.';
-
-  @override
-  String get loginEmailHint =>
-      'Если аккаунт уже есть — вы войдёте в систему.\nЕсли нет — начнётся процесс создания нового аккаунта.';
-
-  @override
-  String get loginFootnote =>
-      'Впервые здесь? Не волнуйтесь — аккаунт будет создан автоматически через этот же email.';
+      'Введите email. Если аккаунт уже есть — вы войдёте в систему, если нет — начнётся создание нового аккаунта.';
 
   @override
   String get emailAddressLabel => 'Электронная почта';
@@ -79,7 +71,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get apple => 'Apple';
 
   @override
-  String get invalidEmail => 'Введите корректный email';
+  String get invalidEmail => 'Пожалуйста, введите корректный email-адрес.';
 
   @override
   String googleSignInFailed(String error) {
@@ -120,6 +112,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get newCodeSent => 'Новый код отправлен.';
+
+  @override
+  String get changeEmail => 'Изменить email';
+
+  @override
+  String get themeToggleLabel => 'Режим темы';
+
+  @override
+  String get verifyingLabel => 'Проверка...';
+
+  @override
+  String get creatingAccountLabel => 'Создание...';
 
   @override
   String get roleSelectTitle => 'Как вы будете использовать Aligo?';

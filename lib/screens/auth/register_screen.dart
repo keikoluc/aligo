@@ -56,6 +56,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _handleCreateAccount() async {
+    if (_isSubmitting) return;
     FocusScope.of(context).unfocus();
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final bool formOk = _formKey.currentState!.validate();
@@ -158,6 +159,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 PrimaryButton(
                   label: l10n.createAccountButton,
                   isLoading: _isSubmitting,
+                  loadingLabel: l10n.creatingAccountLabel,
                   onPressed: _handleCreateAccount,
                 ),
               ],

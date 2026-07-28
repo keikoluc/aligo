@@ -6,6 +6,20 @@
 <title>Aligo — O'zbekiston bo'ylab yuk tashish xizmati</title>
 <meta name="description" content="Aligo — yuk jo'natuvchilar va haydovchilarni bir platformada birlashtiruvchi, jonli kuzatuv va shaffof narxlashga ega yuk tashish xizmati." />
 <link rel="icon" type="image/png" href="assets/favicon.png" />
+<script>
+  // Applies a saved explicit light/dark choice before the stylesheet
+  // paints, so a returning dark-mode visitor never sees a flash of the
+  // light theme. "system" (or nothing saved yet) needs no JS at all —
+  // the CSS `prefers-color-scheme` media query handles it natively.
+  (function () {
+    try {
+      var saved = localStorage.getItem('aligo_landing_theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    } catch (e) {}
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -50,8 +64,15 @@
         <a href="#how-it-works" data-i18n="navHow">Qanday ishlaydi</a>
         <a href="#calculator" data-i18n="navCalculator">Narxni hisoblash</a>
         <a href="#contact" data-i18n="navContact">Aloqa</a>
+        <button class="nav-theme-toggle theme-toggle" id="theme-toggle-mobile" type="button" aria-label="Ko'rinish rejimi">
+          <span class="theme-icon" aria-hidden="true">🌓</span>
+          <span data-i18n="themeToggleLabel">Ko'rinish</span>
+        </button>
       </nav>
       <div class="header-actions">
+        <button class="icon-toggle theme-toggle" id="theme-toggle-desktop" type="button" aria-label="Ko'rinish rejimi">
+          <span class="theme-icon" aria-hidden="true">🌓</span>
+        </button>
         <button class="icon-toggle" id="lang-toggle" type="button" aria-label="Tilni almashtirish">UZ</button>
         <a class="btn btn-ghost" id="download-link-nav" href="/download/" data-i18n="downloadApk">APK yuklab olish</a>
         <button class="btn btn-primary js-login-trigger" type="button" data-i18n="loginBtn">Kirish</button>
@@ -302,16 +323,13 @@
       <div class="modal-step" id="step-email">
         <img src="assets/aligo_wordmark.png" alt="Aligo" class="modal-logo" />
         <h2 id="login-modal-title" data-i18n="loginWelcomeTitle">Kirish yoki ro'yxatdan o'tish</h2>
-        <p data-i18n="loginWelcomeSubtitle">Email manzilingizni kiriting — davomini o'zimiz hal qilamiz.</p>
+        <p data-i18n="loginWelcomeSubtitle">Email manzilingizni kiriting. Hisobingiz mavjud bo'lsa tizimga kirasiz, aks holda yangi hisob yaratish jarayoni boshlanadi.</p>
         <div class="field">
           <label data-i18n="emailLabel">Email manzil</label>
-          <input id="login-email" type="email" placeholder="siz@misol.com" autocomplete="email" />
-          <p class="field-hint" data-i18n="loginEmailHint">Hisobingiz mavjud bo'lsa, tizimga kirasiz.
-Mavjud bo'lmasa, yangi hisob yaratish jarayoni boshlanadi.</p>
+          <input id="login-email" type="email" placeholder="siz@example.com" autocomplete="email" />
         </div>
         <button class="btn btn-primary btn-lg" id="login-send-otp" data-i18n="continueWithEmail">Email orqali davom etish</button>
         <p class="modal-error" id="login-email-error" hidden></p>
-        <p class="modal-footnote" data-i18n="loginFootnote">Yangi foydalanuvchimisiz? Xavotir olmang — hisobingiz shu email orqali avtomatik yaratiladi.</p>
       </div>
 
       <div class="modal-step" id="step-otp" hidden>
@@ -323,6 +341,7 @@ Mavjud bo'lmasa, yangi hisob yaratish jarayoni boshlanadi.</p>
         </div>
         <button class="btn btn-primary btn-lg" id="login-verify-otp" data-i18n="verifyAndContinue">Tasdiqlash va davom etish</button>
         <button class="modal-link" id="login-resend" type="button" data-i18n="resendCode">Kod kelmadimi? Qayta yuborish</button>
+        <button class="modal-link" id="login-change-email" type="button" data-i18n="changeEmail">← Emailni o'zgartirish</button>
         <p class="modal-error" id="login-otp-error" hidden></p>
       </div>
 

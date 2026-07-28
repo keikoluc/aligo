@@ -51,15 +51,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginWelcomeSubtitle =>
-      'We\'ll email you a one-time code to sign in\nand track your cargo in real time.';
-
-  @override
-  String get loginEmailHint =>
-      'If you already have an account, you\'ll be signed in.\nIf not, we\'ll start creating a new one.';
-
-  @override
-  String get loginFootnote =>
-      'First time here? No worries — your account is created automatically with the same email.';
+      'Enter your email. If you already have an account you\'ll be signed in, otherwise we\'ll start creating a new one.';
 
   @override
   String get emailAddressLabel => 'Email address';
@@ -80,7 +72,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apple => 'Apple';
 
   @override
-  String get invalidEmail => 'Enter a valid email address';
+  String get invalidEmail => 'Please enter a valid email address.';
 
   @override
   String googleSignInFailed(String error) {
@@ -121,6 +113,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newCodeSent => 'A new code has been sent.';
+
+  @override
+  String get changeEmail => 'Change email';
+
+  @override
+  String get themeToggleLabel => 'Theme';
+
+  @override
+  String get verifyingLabel => 'Verifying...';
+
+  @override
+  String get creatingAccountLabel => 'Creating account...';
 
   @override
   String get roleSelectTitle => 'How will you use Aligo?';
