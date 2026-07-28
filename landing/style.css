@@ -584,6 +584,26 @@ a { color: inherit; }
   cursor: pointer;
 }
 .modal-error { color: var(--danger); font-size: 13px; margin-top: var(--sp-2); margin-bottom: 0; }
+.role-options { display: flex; gap: var(--sp-2); }
+.role-option {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+.role-option span { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+.role-option small { font-size: 11.5px; color: var(--text-secondary); }
+.role-option:hover { border-color: var(--accent); }
+.role-option.selected { border-color: var(--accent); background: var(--accent-soft); }
+.role-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .modal-success-icon {
   width: 56px; height: 56px;
   margin: 0 auto var(--sp-2);

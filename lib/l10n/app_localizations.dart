@@ -334,6 +334,36 @@ abstract class AppLocalizations {
   /// **'Post shipments and find a driver nearby.'**
   String get shipperRoleSubtitle;
 
+  /// No description provided for @registerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost there'**
+  String get registerTitle;
+
+  /// No description provided for @registerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is new to Aligo — set up your account to continue.'**
+  String get registerSubtitle;
+
+  /// No description provided for @createAccountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccountButton;
+
+  /// No description provided for @selectRoleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a role'**
+  String get selectRoleRequired;
+
+  /// No description provided for @registrationExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This session expired. Please verify your email again.'**
+  String get registrationExpired;
+
   /// No description provided for @driverProfileTitle.
   ///
   /// In en, this message translates to:

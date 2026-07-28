@@ -12,4 +12,26 @@ function verifyToken(token) {
   return jwt.verify(token, process.env.JWT_SECRET);
 }
 
-module.exports = { issueToken, verifyToken };
+// Proof that an email just passed OTP verification but has no account
+// yet — lets /auth/register create the account without re-sending or
+// re-checking the one-time code, which is already consumed by then.
+function issueRegistrationToken(email) {
+  return jwt.sign({ purpose: 'register', email }, process.env.JWT_SECRET, {
+    expiresIn: '10m',
+  });
+}
+
+function verifyRegistrationToken(token) {
+  const payload = jwt.verify(token, process.env.JWT_SECRET);
+  if (payload.purpose !== 'register' || typeof payload.email !== 'string') {
+    throw new Error('Not a registration token.');
+  }
+  return payload.email;
+}
+
+module.exports = {
+  issueToken,
+  verifyToken,
+  issueRegistrationToken,
+  verifyRegistrationToken,
+};

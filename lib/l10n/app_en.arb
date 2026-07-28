@@ -53,6 +53,12 @@
   "shipperRoleTitle": "I send cargo",
   "shipperRoleSubtitle": "Post shipments and find a driver nearby.",
 
+  "registerTitle": "Almost there",
+  "registerSubtitle": "This email is new to Aligo — set up your account to continue.",
+  "createAccountButton": "Create account",
+  "selectRoleRequired": "Select a role",
+  "registrationExpired": "This session expired. Please verify your email again.",
+
   "driverProfileTitle": "Driver profile",
   "shipperProfileTitle": "Shipper profile",
   "tellUsAboutYourself": "Tell us about yourself",

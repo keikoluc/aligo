@@ -47,6 +47,12 @@
   "shipperRoleTitle": "Men yuk jo'nataman",
   "shipperRoleSubtitle": "Yuk e'lonini joylashtiring va yaqin atrofdan haydovchi toping.",
 
+  "registerTitle": "Deyarli tayyor",
+  "registerSubtitle": "Bu email Aligo'da yangi — davom etish uchun hisob yarating.",
+  "createAccountButton": "Hisob yaratish",
+  "selectRoleRequired": "Rolni tanlang",
+  "registrationExpired": "Sessiya muddati tugadi. Emailingizni qayta tasdiqlang.",
+
   "driverProfileTitle": "Haydovchi profili",
   "shipperProfileTitle": "Jo'natuvchi profili",
   "tellUsAboutYourself": "O'zingiz haqingizda ma'lumot bering",

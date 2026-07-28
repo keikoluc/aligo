@@ -4,13 +4,18 @@ const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { createOtp, verifyOtp } = require('../services/otpService');
 const { sendOtpEmail } = require('../services/mailer');
 const { verifyGoogleIdToken } = require('../services/googleAuth');
-const { issueToken } = require('../services/tokenService');
+const {
+  issueToken,
+  issueRegistrationToken,
+  verifyRegistrationToken,
+} = require('../services/tokenService');
 const userService = require('../services/userService');
 const { t, localeFromRequest } = require('../i18n');
 
 const router = express.Router();
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const VALID_ROLES = ['driver', 'shipper'];
 
 // Email addresses are case-insensitive in practice — without this,
 // "a@b.com" and "A@b.com" pass the UNIQUE constraint on users.email as
@@ -61,7 +66,7 @@ router.post('/otp/send', otpSendLimiter, async (req, res) => {
 
 router.post('/otp/verify', otpVerifyLimiter, async (req, res) => {
   const email = normalizeEmail(req.body?.email);
-  const { code, fullName } = req.body || {};
+  const { code } = req.body || {};
 
   if (typeof email !== 'string' || !EMAIL_REGEX.test(email)) {
     return res
@@ -72,16 +77,6 @@ router.post('/otp/verify', otpVerifyLimiter, async (req, res) => {
     return res
       .status(400)
       .json({ error: t('A valid 6-digit code is required.', req.locale) });
-  }
-
-  // Only a brand-new account needs a name — check before consuming the
-  // OTP code so a missing name doesn't burn a valid one-time code.
-  const existingUser = await userService.findByEmail(email);
-  const trimmedFullName = typeof fullName === 'string' ? fullName.trim() : '';
-  if (!existingUser && trimmedFullName.length === 0) {
-    return res
-      .status(400)
-      .json({ error: t('Full name is required.', req.locale) });
   }
 
   const result = await verifyOtp(email, code);
@@ -97,17 +92,63 @@ router.post('/otp/verify', otpVerifyLimiter, async (req, res) => {
     });
   }
 
-  let user = existingUser;
+  // The code is proven — but only an existing account can log in here.
+  // A brand-new email never gets a user row from this endpoint; it gets
+  // a short-lived registrationToken so the client can render the
+  // registration step instead, without ever asking a returning user
+  // for their name.
+  const existingUser = await userService.findByEmail(email);
+  if (!existingUser) {
+    return res.json({
+      needsRegistration: true,
+      registrationToken: issueRegistrationToken(email),
+    });
+  }
+
+  await userService.markVerified(email);
+  const user = await userService.findByEmail(email);
+  const token = issueToken(user);
+  return res.json({
+    needsRegistration: false,
+    token,
+    user: userService.toPublicUser(user),
+  });
+});
+
+router.post('/register', otpVerifyLimiter, async (req, res) => {
+  const { registrationToken, fullName, role } = req.body || {};
+
+  let email;
+  try {
+    email = normalizeEmail(verifyRegistrationToken(registrationToken));
+  } catch {
+    return res.status(400).json({
+      error: t('This session has expired. Please verify your email again.', req.locale),
+    });
+  }
+
+  const trimmedFullName = typeof fullName === 'string' ? fullName.trim() : '';
+  if (trimmedFullName.length < 2) {
+    return res
+      .status(400)
+      .json({ error: t('Full name is required.', req.locale) });
+  }
+  if (!VALID_ROLES.includes(role)) {
+    return res.status(400).json({ error: t('Please select a role.', req.locale) });
+  }
+
+  // The email may have gained an account through another flow (e.g. a
+  // second tab, or the Flutter app) between OTP verification and this
+  // submit — treat that as a login rather than failing the request.
+  let user = await userService.findByEmail(email);
   if (!user) {
     user = await userService.createUser({
       email,
       fullName: trimmedFullName,
       authProvider: 'email',
       isVerified: true,
+      role,
     });
-  } else {
-    await userService.markVerified(email);
-    user = await userService.findByEmail(email);
   }
 
   const token = issueToken(user);

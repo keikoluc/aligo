@@ -17,10 +17,12 @@ import 'otp_screen.dart';
 
 /// Production login/signup surface for the Aligo logistics ecosystem.
 ///
-/// A single email (+ optional full name) then one-time-code flow: the
-/// same backend endpoint both signs in a returning user and creates a
-/// new account on first verify, so there's no separate password or
-/// signup screen to keep in sync with this one.
+/// A single email-then-code flow: the same backend endpoints both sign
+/// in a returning user and, only once the code is verified and the
+/// email turns out to be brand-new, hand off to [OtpScreen] to collect
+/// a name and role — this screen never asks for anything but the email,
+/// since asking for a name before verifying is done here would mean
+/// asking a returning user to "re-introduce" themselves.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -30,7 +32,6 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
   final _emailController = TextEditingController();
 
   final _authApi = AuthApi();
@@ -41,7 +42,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    _nameController.dispose();
     _emailController.dispose();
     super.dispose();
   }
@@ -50,13 +50,6 @@ class _LoginScreenState extends State<LoginScreen> {
     final RegExp emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
     if (value == null || !emailPattern.hasMatch(value.trim())) {
       return AppLocalizations.of(context)!.invalidEmail;
-    }
-    return null;
-  }
-
-  String? _validateName(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return AppLocalizations.of(context)!.enterFullName;
     }
     return null;
   }
@@ -70,13 +63,10 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isSubmitting = true);
     try {
       final String email = _emailController.text.trim();
-      final String fullName = _nameController.text.trim();
       await _authApi.sendOtp(email);
       if (!mounted) return;
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => OtpScreen(email: email, fullName: fullName),
-        ),
+        MaterialPageRoute<void>(builder: (_) => OtpScreen(email: email)),
       );
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -163,15 +153,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xl),
-                        AppTextField(
-                          controller: _nameController,
-                          label: l10n.fullNameLabel,
-                          hint: l10n.fullNameHint,
-                          prefixIcon: Icons.person_outline,
-                          textCapitalization: TextCapitalization.words,
-                          validator: _validateName,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
                         AppTextField(
                           controller: _emailController,
                           label: l10n.emailAddressLabel,

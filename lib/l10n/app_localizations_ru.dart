@@ -135,6 +135,23 @@ class AppLocalizationsRu extends AppLocalizations {
       'Разместите заявку и найдите водителя поблизости.';
 
   @override
+  String get registerTitle => 'Почти готово';
+
+  @override
+  String get registerSubtitle =>
+      'Этот email новый для Aligo — создайте аккаунт, чтобы продолжить.';
+
+  @override
+  String get createAccountButton => 'Создать аккаунт';
+
+  @override
+  String get selectRoleRequired => 'Выберите роль';
+
+  @override
+  String get registrationExpired =>
+      'Сессия истекла. Подтвердите email ещё раз.';
+
+  @override
   String get driverProfileTitle => 'Профиль водителя';
 
   @override

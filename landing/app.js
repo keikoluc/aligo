@@ -218,10 +218,27 @@
       ru: 'Введите корректный email.',
       en: 'Enter a valid email address.',
     },
-    loginNameRequired: {
+    registerTitle: { uz: 'Deyarli tayyor', ru: 'Почти готово', en: 'Almost there' },
+    registerSubtitle: {
+      uz: "Hisobingizni yaratish uchun ma'lumotlaringizni to'ldiring.",
+      ru: 'Заполните данные, чтобы создать аккаунт.',
+      en: 'Fill in your details to create your account.',
+    },
+    roleLabel: { uz: 'Siz kimsiz?', ru: 'Кто вы?', en: 'Who are you?' },
+    roleShipperTitle: { uz: "Yuk jo'natuvchi", ru: 'Отправитель груза', en: 'Shipper' },
+    roleShipperSubtitle: { uz: 'Yuk yuboraman', ru: 'Отправляю грузы', en: 'I send cargo' },
+    roleDriverTitle: { uz: 'Yuk tashuvchi', ru: 'Перевозчик', en: 'Carrier' },
+    roleDriverSubtitle: { uz: 'Yuk tashiyman', ru: 'Перевожу грузы', en: 'I carry cargo' },
+    createAccount: { uz: 'Hisob yaratish', ru: 'Создать аккаунт', en: 'Create account' },
+    registerNameRequired: {
       uz: "To'liq ismingizni kiriting.",
       ru: 'Введите ваше полное имя.',
       en: 'Enter your full name.',
+    },
+    registerRoleRequired: {
+      uz: 'Rolni tanlang.',
+      ru: 'Выберите роль.',
+      en: 'Select a role.',
     },
   };
 
@@ -407,20 +424,27 @@
   });
 
   // ---------- Login / register modal ----------
-  // Single email(+optional name)-then-code flow, same as
-  // POST /api/auth/otp/send + /verify already used by the Flutter app
-  // and the Telegram Mini App — this modal is just a third client for
-  // the same backend endpoints, not a separate auth system.
+  // Email → code → (new accounts only) registration, same as
+  // POST /api/auth/otp/send + /otp/verify + /auth/register used by the
+  // Flutter app and the Telegram Mini App — this modal is just a third
+  // client for the same backend endpoints, not a separate auth system.
+  // otp/verify never creates an account by itself: it returns
+  // needsRegistration:true + a short-lived registrationToken for emails
+  // with no account yet, so a returning user is never asked for a name.
 
   const overlay = document.getElementById('login-overlay');
   const stepEmail = document.getElementById('step-email');
   const stepOtp = document.getElementById('step-otp');
+  const stepRegister = document.getElementById('step-register');
   const stepSuccess = document.getElementById('step-success');
   let loginEmail = '';
+  let registrationToken = '';
+  let selectedRole = '';
 
   function showStep(step) {
     stepEmail.hidden = step !== 'email';
     stepOtp.hidden = step !== 'otp';
+    stepRegister.hidden = step !== 'register';
     stepSuccess.hidden = step !== 'success';
   }
 
@@ -433,6 +457,11 @@
     showStep('email');
     document.getElementById('login-email-error').hidden = true;
     document.getElementById('login-otp-error').hidden = true;
+    document.getElementById('register-error').hidden = true;
+    document.getElementById('register-fullname').value = '';
+    registrationToken = '';
+    selectedRole = '';
+    document.querySelectorAll('.role-option').forEach((el) => el.classList.remove('selected'));
   }
   function closeLoginModal() {
     overlay.hidden = true;
@@ -461,16 +490,10 @@
 
   async function submitEmailStep() {
     const email = document.getElementById('login-email').value.trim();
-    const fullName = document.getElementById('login-fullname').value.trim();
     const errorEl = document.getElementById('login-email-error');
     errorEl.hidden = true;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       errorEl.textContent = t('loginEmailRequired');
-      errorEl.hidden = false;
-      return;
-    }
-    if (!fullName) {
-      errorEl.textContent = t('loginNameRequired');
       errorEl.hidden = false;
       return;
     }
@@ -490,15 +513,24 @@
     }
   }
   document.getElementById('login-send-otp').addEventListener('click', submitEmailStep);
-  ['login-email', 'login-fullname'].forEach((id) => {
-    document.getElementById(id).addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') submitEmailStep();
-    });
+  document.getElementById('login-email').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submitEmailStep();
   });
+
+  function finishLogin(body) {
+    const name = body.user && (body.user.fullName || body.user.email);
+    document.getElementById('login-success-body').textContent = name
+      ? `${t('loginSuccessBody')} (${name})`
+      : t('loginSuccessBody');
+    // Hand the session off to the app instead of making it sign in
+    // again — it reads this token on launch and resumes the session.
+    document.getElementById('login-open-app').href =
+      `/app/?token=${encodeURIComponent(body.token)}`;
+    showStep('success');
+  }
 
   async function submitOtpStep() {
     const code = document.getElementById('login-code').value.trim();
-    const fullName = document.getElementById('login-fullname').value.trim();
     const errorEl = document.getElementById('login-otp-error');
     errorEl.hidden = true;
     const btn = document.getElementById('login-verify-otp');
@@ -507,20 +539,20 @@
       const res = await fetch(`${API_BASE}/api/auth/otp/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-App-Locale': LANG },
-        body: JSON.stringify({ email: loginEmail, code, fullName: fullName || undefined }),
+        body: JSON.stringify({ email: loginEmail, code }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || t('calcGenericError'));
 
-      const name = body.user && (body.user.fullName || body.user.email);
-      document.getElementById('login-success-body').textContent = name
-        ? `${t('loginSuccessBody')} (${name})`
-        : t('loginSuccessBody');
-      // Hand the session off to the app instead of making it sign in
-      // again — it reads this token on launch and resumes the session.
-      document.getElementById('login-open-app').href =
-        `/app/?token=${encodeURIComponent(body.token)}`;
-      showStep('success');
+      if (body.needsRegistration) {
+        // Email is verified but no account exists yet — the only path
+        // that ever shows the full-name + role step.
+        registrationToken = body.registrationToken;
+        showStep('register');
+        document.getElementById('register-fullname').focus();
+        return;
+      }
+      finishLogin(body);
     } catch (err) {
       errorEl.textContent = err.message;
       errorEl.hidden = false;
@@ -531,6 +563,50 @@
   document.getElementById('login-verify-otp').addEventListener('click', submitOtpStep);
   document.getElementById('login-code').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') submitOtpStep();
+  });
+
+  document.querySelectorAll('.role-option').forEach((el) => {
+    el.addEventListener('click', () => {
+      selectedRole = el.dataset.role;
+      document.querySelectorAll('.role-option').forEach((opt) => opt.classList.toggle('selected', opt === el));
+    });
+  });
+
+  async function submitRegisterStep() {
+    const fullName = document.getElementById('register-fullname').value.trim();
+    const errorEl = document.getElementById('register-error');
+    errorEl.hidden = true;
+    if (!fullName) {
+      errorEl.textContent = t('registerNameRequired');
+      errorEl.hidden = false;
+      return;
+    }
+    if (!selectedRole) {
+      errorEl.textContent = t('registerRoleRequired');
+      errorEl.hidden = false;
+      return;
+    }
+    const btn = document.getElementById('register-submit');
+    btn.disabled = true;
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-App-Locale': LANG },
+        body: JSON.stringify({ registrationToken, fullName, role: selectedRole }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || t('calcGenericError'));
+      finishLogin(body);
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  document.getElementById('register-submit').addEventListener('click', submitRegisterStep);
+  document.getElementById('register-fullname').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submitRegisterStep();
   });
 
   document.getElementById('login-resend').addEventListener('click', async (e) => {

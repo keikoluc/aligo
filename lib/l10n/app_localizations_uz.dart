@@ -136,6 +136,23 @@ class AppLocalizationsUz extends AppLocalizations {
       'Yuk e\'lonini joylashtiring va yaqin atrofdan haydovchi toping.';
 
   @override
+  String get registerTitle => 'Deyarli tayyor';
+
+  @override
+  String get registerSubtitle =>
+      'Bu email Aligo\'da yangi — davom etish uchun hisob yarating.';
+
+  @override
+  String get createAccountButton => 'Hisob yaratish';
+
+  @override
+  String get selectRoleRequired => 'Rolni tanlang';
+
+  @override
+  String get registrationExpired =>
+      'Sessiya muddati tugadi. Emailingizni qayta tasdiqlang.';
+
+  @override
   String get driverProfileTitle => 'Haydovchi profili';
 
   @override

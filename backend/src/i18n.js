@@ -239,6 +239,14 @@ const TRANSLATIONS = {
     uz: "Juda ko'p so'rov. Keyinroq qayta urinib ko'ring.",
     ru: 'Слишком много запросов. Попробуйте позже.',
   },
+  'This session has expired. Please verify your email again.': {
+    uz: "Sessiya muddati tugadi. Emailingizni qayta tasdiqlang.",
+    ru: 'Сессия истекла. Подтвердите email ещё раз.',
+  },
+  'Please select a role.': {
+    uz: 'Rolni tanlang.',
+    ru: 'Выберите роль.',
+  },
 };
 
 const SUPPORTED_LOCALES = ['uz', 'ru', 'en'];

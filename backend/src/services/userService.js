@@ -4,11 +4,11 @@ async function findByEmail(email) {
   return db.get('SELECT * FROM users WHERE email = ?', [email]);
 }
 
-async function createUser({ email, fullName, avatarUrl, authProvider, isVerified }) {
+async function createUser({ email, fullName, avatarUrl, authProvider, isVerified, role }) {
   const info = await db.run(
-    `INSERT INTO users (email, full_name, avatar_url, auth_provider, is_verified)
-     VALUES (?, ?, ?, ?, ?)`,
-    [email, fullName || null, avatarUrl || null, authProvider, isVerified ? 1 : 0]
+    `INSERT INTO users (email, full_name, avatar_url, auth_provider, is_verified, role)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [email, fullName || null, avatarUrl || null, authProvider, isVerified ? 1 : 0, role || null]
   );
 
   return findById(info.lastInsertRowid);

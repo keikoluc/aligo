@@ -47,6 +47,12 @@
   "shipperRoleTitle": "Я отправляю грузы",
   "shipperRoleSubtitle": "Разместите заявку и найдите водителя поблизости.",
 
+  "registerTitle": "Почти готово",
+  "registerSubtitle": "Этот email новый для Aligo — создайте аккаунт, чтобы продолжить.",
+  "createAccountButton": "Создать аккаунт",
+  "selectRoleRequired": "Выберите роль",
+  "registrationExpired": "Сессия истекла. Подтвердите email ещё раз.",
+
   "driverProfileTitle": "Профиль водителя",
   "shipperProfileTitle": "Профиль отправителя",
   "tellUsAboutYourself": "Расскажите о себе",

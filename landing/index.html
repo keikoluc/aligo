@@ -307,10 +307,6 @@
           <label data-i18n="emailLabel">Email manzil</label>
           <input id="login-email" type="email" placeholder="siz@misol.com" autocomplete="email" />
         </div>
-        <div class="field">
-          <label data-i18n="fullNameLabel">To'liq ism</label>
-          <input id="login-fullname" type="text" data-i18n-placeholder="fullNamePlaceholder" placeholder="Jasur Karimov" autocomplete="name" />
-        </div>
         <button class="btn btn-primary btn-lg" id="login-send-otp" data-i18n="continueWithEmail">Email orqali davom etish</button>
         <p class="modal-error" id="login-email-error" hidden></p>
       </div>
@@ -325,6 +321,33 @@
         <button class="btn btn-primary btn-lg" id="login-verify-otp" data-i18n="verifyAndContinue">Tasdiqlash va davom etish</button>
         <button class="modal-link" id="login-resend" type="button" data-i18n="resendCode">Kod kelmadimi? Qayta yuborish</button>
         <p class="modal-error" id="login-otp-error" hidden></p>
+      </div>
+
+      <!-- Only rendered when otp/verify responds needsRegistration:true — an
+           email that just proved ownership of the inbox but has no account
+           yet. Returning users never see this step. -->
+      <div class="modal-step" id="step-register" hidden>
+        <h2 data-i18n="registerTitle">Deyarli tayyor</h2>
+        <p data-i18n="registerSubtitle">Hisobingizni yaratish uchun ma'lumotlaringizni to'ldiring.</p>
+        <div class="field">
+          <label data-i18n="fullNameLabel">To'liq ism</label>
+          <input id="register-fullname" type="text" data-i18n-placeholder="fullNamePlaceholder" placeholder="Jasur Karimov" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label data-i18n="roleLabel">Siz kimsiz?</label>
+          <div class="role-options">
+            <button type="button" class="role-option" id="role-shipper" data-role="shipper">
+              <span data-i18n="roleShipperTitle">Yuk jo'natuvchi</span>
+              <small data-i18n="roleShipperSubtitle">Yuk yuboraman</small>
+            </button>
+            <button type="button" class="role-option" id="role-driver" data-role="driver">
+              <span data-i18n="roleDriverTitle">Yuk tashuvchi</span>
+              <small data-i18n="roleDriverSubtitle">Yuk tashiyman</small>
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg" id="register-submit" data-i18n="createAccount">Hisob yaratish</button>
+        <p class="modal-error" id="register-error" hidden></p>
       </div>
 
       <div class="modal-step" id="step-success" hidden>

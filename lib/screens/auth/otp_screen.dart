@@ -8,14 +8,16 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/primary_button.dart';
 import '../home/home_screen.dart';
 import '../onboarding/role_select_screen.dart';
+import 'register_screen.dart';
 
 /// Six-digit email verification step. Submits the code to the Aligo
-/// backend, stores the returned session token, then enters the app.
+/// backend; a returning user is signed straight in, while a brand-new
+/// email is handed off to [RegisterScreen] to collect a name and role —
+/// this screen itself never asks for either.
 class OtpScreen extends StatefulWidget {
   final String email;
-  final String? fullName;
 
-  const OtpScreen({super.key, required this.email, this.fullName});
+  const OtpScreen({super.key, required this.email});
 
   @override
   State<OtpScreen> createState() => _OtpScreenState();
@@ -51,16 +53,29 @@ class _OtpScreenState extends State<OtpScreen> {
     });
 
     try {
-      final result = await _authApi.verifyOtp(
-        email: widget.email,
-        code: code,
-        fullName: widget.fullName,
-      );
-      await _sessionStorage.saveToken(result.token);
+      final result = await _authApi.verifyOtp(email: widget.email, code: code);
+
+      if (result.needsRegistration) {
+        // Code is verified, but no account exists for this email yet —
+        // this is the only path that ever asks for a name or role.
+        if (!mounted) return;
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => RegisterScreen(
+              email: widget.email,
+              registrationToken: result.registrationToken!,
+            ),
+          ),
+        );
+        return;
+      }
+
+      final AuthResult authResult = result.authResult!;
+      await _sessionStorage.saveToken(authResult.token);
       if (!mounted) return;
-      final Widget destination = result.user.role == null
-          ? RoleSelectScreen(token: result.token, user: result.user)
-          : HomeScreen(token: result.token, user: result.user);
+      final Widget destination = authResult.user.role == null
+          ? RoleSelectScreen(token: authResult.token, user: authResult.user)
+          : HomeScreen(token: authResult.token, user: authResult.user);
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute<void>(builder: (_) => destination),
         (route) => false,

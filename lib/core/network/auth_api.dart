@@ -16,6 +16,24 @@ class AuthResult {
   const AuthResult({required this.token, required this.user});
 }
 
+/// Result of verifying an OTP code: either the email already belongs to
+/// an account (`authResult` is set) or it's brand-new and has to go
+/// through registration next (`registrationToken` is set instead).
+class OtpVerifyResult {
+  final AuthResult? authResult;
+  final String? registrationToken;
+
+  bool get needsRegistration => registrationToken != null;
+
+  const OtpVerifyResult.loggedIn(AuthResult result)
+    : authResult = result,
+      registrationToken = null;
+
+  const OtpVerifyResult.needsRegistration(String token)
+    : authResult = null,
+      registrationToken = token;
+}
+
 /// Talks to the Aligo backend's `/api/auth` endpoints: email OTP
 /// verification and Google Sign-In token exchange.
 class AuthApi {
@@ -46,15 +64,34 @@ class AuthApi {
     _decode(response);
   }
 
-  Future<AuthResult> verifyOtp({
+  Future<OtpVerifyResult> verifyOtp({
     required String email,
     required String code,
-    String? fullName,
   }) async {
     final http.Response response = await _post('/api/auth/otp/verify', {
       'email': email,
       'code': code,
-      'fullName': ?fullName,
+    });
+    final Map<String, dynamic> body = _decode(response);
+    if (body['needsRegistration'] == true) {
+      return OtpVerifyResult.needsRegistration(
+        body['registrationToken'] as String,
+      );
+    }
+    return OtpVerifyResult.loggedIn(_toAuthResult(body));
+  }
+
+  /// Creates the account for an email that just passed OTP verification
+  /// but had no account yet — see [verifyOtp]'s `needsRegistration` case.
+  Future<AuthResult> register({
+    required String registrationToken,
+    required String fullName,
+    required UserRole role,
+  }) async {
+    final http.Response response = await _post('/api/auth/register', {
+      'registrationToken': registrationToken,
+      'fullName': fullName,
+      'role': role.apiValue,
     });
     return _toAuthResult(_decode(response));
   }

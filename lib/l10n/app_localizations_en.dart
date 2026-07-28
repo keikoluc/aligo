@@ -135,6 +135,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shipperRoleSubtitle => 'Post shipments and find a driver nearby.';
 
   @override
+  String get registerTitle => 'Almost there';
+
+  @override
+  String get registerSubtitle =>
+      'This email is new to Aligo — set up your account to continue.';
+
+  @override
+  String get createAccountButton => 'Create account';
+
+  @override
+  String get selectRoleRequired => 'Select a role';
+
+  @override
+  String get registrationExpired =>
+      'This session expired. Please verify your email again.';
+
+  @override
   String get driverProfileTitle => 'Driver profile';
 
   @override
