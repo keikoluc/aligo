@@ -47,9 +47,9 @@
       en: 'Freight platform',
     },
     heroTitle: {
-      uz: 'Aligoo – yangi davr logistikasi',
-      ru: 'Aligoo — логистика нового поколения',
-      en: 'Aligoo — logistics for a new era',
+      uz: 'Aligo – yangi davr logistikasi',
+      ru: 'Aligo — логистика нового поколения',
+      en: 'Aligo — logistics for a new era',
     },
     heroSubtitle: {
       uz: "Komissiyasiz, bepul yuk beruvchi va haydovchilarni bog'laydigan onlayn platforma.",
