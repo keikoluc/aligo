@@ -192,7 +192,6 @@
       en: "Enter your email. If you already have an account you'll be signed in, otherwise we'll start creating a new one.",
     },
     themeToggleLabel: { uz: "Ko'rinish", ru: 'Тема', en: 'Theme' },
-    themeSystemLabel: { uz: 'Tizim standarti', ru: 'Как в системе', en: 'System default' },
     themeLightLabel: { uz: "Yorug' rejim", ru: 'Светлая тема', en: 'Light mode' },
     themeDarkLabel: { uz: "Qorong'i rejim", ru: 'Тёмная тема', en: 'Dark mode' },
     emailLabel: { uz: 'Email manzil', ru: 'Email адрес', en: 'Email address' },
@@ -322,27 +321,33 @@
     applyTranslations();
   });
 
-  // ---------- Theme (light / dark / system) ----------
-  // Mirrors the Flutter app's own system → light → dark cycle
-  // (lib/screens/home/home_screen.dart's _ThemeQuickToggle) so picking
-  // a theme feels like the same control on both surfaces. "system" is
-  // the default and needs no stored value at all — the inline <script>
-  // in <head> only ever writes an explicit light/dark override; the
-  // dark palette itself lives in style.css's `@media
-  // (prefers-color-scheme: dark)` block, so system mode tracks OS
-  // changes live with zero JS involved.
+  // ---------- Theme (light / dark) ----------
+  // Just two states, not three — a first-time visitor gets whichever
+  // matches their OS preference (via the media query in style.css, no
+  // JS needed for that part), and the toggle only ever switches
+  // between light and dark from then on. Once they've clicked it once,
+  // that explicit choice is what's persisted and reapplied on return
+  // visits (see the inline <script> in <head>, which avoids a flash of
+  // the wrong theme for that case).
 
   const THEME_STORAGE_KEY = 'aligo_landing_theme';
-  const THEME_CYCLE = ['system', 'light', 'dark'];
-  const THEME_ICONS = { system: '🌓', light: '☀️', dark: '🌙' };
-  let theme = localStorage.getItem(THEME_STORAGE_KEY) || 'system';
+  const THEME_ICONS = { light: '☀️', dark: '🌙' };
+  const systemPrefersDark = () =>
+    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  // The stored value if the user has explicitly chosen one, otherwise
+  // null — in which case the OS preference decides, live, without ever
+  // being written to storage until they actually pick a side.
+  let explicitTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  const currentTheme = () => explicitTheme || (systemPrefersDark() ? 'dark' : 'light');
 
   function applyTheme() {
-    if (theme === 'system') {
-      document.documentElement.removeAttribute('data-theme');
+    if (explicitTheme) {
+      document.documentElement.setAttribute('data-theme', explicitTheme);
     } else {
-      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.removeAttribute('data-theme');
     }
+    const theme = currentTheme();
     const modeLabel = t(`theme${theme[0].toUpperCase()}${theme.slice(1)}Label`);
     document.querySelectorAll('.theme-toggle').forEach((btn) => {
       btn.querySelector('.theme-icon').textContent = THEME_ICONS[theme];
@@ -353,8 +358,8 @@
 
   document.querySelectorAll('.theme-toggle').forEach((btn) => {
     btn.addEventListener('click', () => {
-      theme = THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length];
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
+      explicitTheme = currentTheme() === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(THEME_STORAGE_KEY, explicitTheme);
       applyTheme();
       document.getElementById('site-nav').classList.remove('open');
     });

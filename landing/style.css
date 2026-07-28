@@ -569,10 +569,18 @@ a { color: inherit; }
   width: 240px;
   margin: 0 auto;
   aspect-ratio: 9 / 19.5;
-  background: var(--surface-inverse);
+  /* --primary, not --surface-inverse: the bezel needs to contrast
+     against the page behind it. --surface-inverse is a fixed dark
+     value, and in dark mode the page --bg is that same dark value —
+     the bezel disappeared into the page. --primary is the opposite
+     tone of --bg in both themes by design, so this always shows a
+     phone silhouette (unchanged dark bezel in light mode; a light
+     bezel around the dark --bg screen in dark mode). */
+  background: var(--primary);
   border-radius: 36px;
   padding: 10px;
   box-shadow: var(--shadow-card-hover);
+  transition: background-color var(--theme-duration) var(--ease);
 }
 .phone-screen {
   width: 100%;

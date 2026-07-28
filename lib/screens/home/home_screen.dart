@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/app_config.dart';
 import '../../core/current_locale.dart';
-import '../../core/current_theme_mode.dart';
 import '../../core/network/app_version_api.dart';
 import '../../core/network/push_service.dart';
 import '../../core/storage/locale_storage.dart';
@@ -353,42 +352,20 @@ class _AligoDrawer extends StatelessWidget {
   }
 }
 
-/// Small circular button on the home top bar that cycles the app's
-/// appearance (system → light → dark → …) in a single tap, instead of
+/// Small circular button on the home top bar that switches the app's
+/// appearance between light and dark in a single tap, instead of
 /// sending the user to a dedicated settings screen for it.
+///
+/// Only two states, not three: a fresh install still opens in whatever
+/// [ThemeMode.system] resolves to (set once at boot in main.dart), but
+/// this button itself only ever toggles between explicit light and
+/// dark — tapping it while still on the system default switches to
+/// whichever of the two isn't currently showing.
 class _ThemeQuickToggle extends StatelessWidget {
   const _ThemeQuickToggle();
 
-  static const List<ThemeMode> _cycle = [
-    ThemeMode.system,
-    ThemeMode.light,
-    ThemeMode.dark,
-  ];
-
-  IconData _iconFor(ThemeMode mode) {
-    switch (mode) {
-      case ThemeMode.light:
-        return Icons.light_mode_outlined;
-      case ThemeMode.dark:
-        return Icons.dark_mode_outlined;
-      case ThemeMode.system:
-        return Icons.brightness_auto_outlined;
-    }
-  }
-
-  String _labelFor(ThemeMode mode, AppLocalizations l10n) {
-    switch (mode) {
-      case ThemeMode.light:
-        return l10n.themeLightLabel;
-      case ThemeMode.dark:
-        return l10n.themeDarkLabel;
-      case ThemeMode.system:
-        return l10n.themeSystemLabel;
-    }
-  }
-
-  Future<void> _cycleTheme(BuildContext context, ThemeMode current) async {
-    final ThemeMode next = _cycle[(_cycle.indexOf(current) + 1) % _cycle.length];
+  Future<void> _toggleTheme(BuildContext context, bool isDark) async {
+    final ThemeMode next = isDark ? ThemeMode.light : ThemeMode.dark;
     await ThemeStorage().saveThemeMode(next.name);
     if (!context.mounted) return;
     AligoApp.setThemeMode(context, next);
@@ -399,40 +376,35 @@ class _ThemeQuickToggle extends StatelessWidget {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color surface = isDark ? AppColors.surfaceDark : AppColors.white;
     final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final String label = isDark ? l10n.themeDarkLabel : l10n.themeLightLabel;
 
-    return ValueListenableBuilder<ThemeMode>(
-      valueListenable: currentThemeModeNotifier,
-      builder: (context, mode, _) {
-        // A plain icon button says nothing to a screen reader — announce
-        // both what this control is and which of the three states it's
-        // currently in, not just "button."
-        return Semantics(
-          button: true,
-          label: '${l10n.themeToggleLabel}: ${_labelFor(mode, l10n)}',
-          child: Tooltip(
-            message: _labelFor(mode, l10n),
-            child: Material(
-              color: surface,
-              shape: const CircleBorder(),
-              elevation: 6,
-              shadowColor: Colors.black.withValues(alpha: 0.15),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () => _cycleTheme(context, mode),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: ExcludeSemantics(
-                    child: Icon(
-                      _iconFor(mode),
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
+    // A plain icon button says nothing to a screen reader — announce
+    // both what this control is and which of the two states it's in.
+    return Semantics(
+      button: true,
+      label: '${l10n.themeToggleLabel}: $label',
+      child: Tooltip(
+        message: label,
+        child: Material(
+          color: surface,
+          shape: const CircleBorder(),
+          elevation: 6,
+          shadowColor: Colors.black.withValues(alpha: 0.15),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => _toggleTheme(context, isDark),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: ExcludeSemantics(
+                child: Icon(
+                  isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
