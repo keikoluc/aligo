@@ -768,6 +768,19 @@
     }
   });
 
+  // ---------- Hero tracking video ----------
+  // Autoplay is opt-in via JS rather than the HTML attribute, so a
+  // prefers-reduced-motion visitor gets the first frame as a static
+  // image instead of a looping video they never asked to see move.
+  const heroVideo = document.getElementById('hero-video');
+  if (heroVideo && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    heroVideo.play().catch(() => {
+      // Autoplay can be blocked by the browser (e.g. low-power mode) —
+      // the gradient background behind the video still reads fine as
+      // a static placeholder either way, so there's nothing to recover.
+    });
+  }
+
   // ---------- Scroll reveal ----------
   // Subtle fade/slide-in the first time each .reveal element enters the
   // viewport — CSS handles the actual transition (and disables itself

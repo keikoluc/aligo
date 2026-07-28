@@ -111,20 +111,17 @@
         </div>
 
         <div class="hero-visual reveal">
-          <svg class="hero-illustration" viewBox="0 0 400 300" role="img" aria-label="Yuk yo'nalishi xaritada">
-            <line class="grid-line" x1="0" y1="60" x2="400" y2="60" />
-            <line class="grid-line" x1="0" y1="140" x2="400" y2="140" />
-            <line class="grid-line" x1="0" y1="220" x2="400" y2="220" />
-            <line class="grid-line" x1="90" y1="0" x2="90" y2="300" />
-            <line class="grid-line" x1="200" y1="0" x2="200" y2="300" />
-            <line class="grid-line" x1="310" y1="0" x2="310" y2="300" />
-            <path class="route-line" d="M90,215 Q195,75 305,95" />
-            <circle class="route-dot" cx="198" cy="118" r="5" />
-            <circle cx="90" cy="215" r="10" fill="none" stroke="var(--primary)" stroke-width="1.5" opacity="0.35" />
-            <circle class="pin-fill" cx="90" cy="215" r="6" />
-            <circle cx="305" cy="95" r="10" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.35" />
-            <circle cx="305" cy="95" r="6" fill="var(--accent)" />
-          </svg>
+          <video
+            class="hero-illustration"
+            id="hero-video"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            aria-label="Yuk yo'nalishini jonli kuzatuv namoyishi"
+          >
+            <source src="assets/hero-tracking.mp4" type="video/mp4" />
+          </video>
           <div class="hero-floating-badge" data-i18n="heroFloatingBadge">Jonli kuzatuv</div>
           <div class="hero-floating-card">
             <div class="icon-tile"><svg><use href="#icon-check" /></svg></div>
