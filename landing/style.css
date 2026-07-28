@@ -640,6 +640,12 @@ a { color: inherit; }
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
+  /* --card and --bg are close in lightness in dark mode (by design,
+     elsewhere on the page a 1px border is enough since cards have
+     more room to breathe) — inside this cramped phone screen, that
+     wasn't enough on its own to read as a separate card, so add a
+     shadow too rather than just relying on the border. */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 10px rgba(0, 0, 0, 0.08);
   transition: background-color var(--theme-duration) var(--ease), border-color var(--theme-duration) var(--ease);
 }
 
@@ -671,8 +677,17 @@ a { color: inherit; }
 .app-eta-route { font-size: 10.5px; color: var(--text-secondary); font-weight: 600; }
 .app-eta-route b { color: var(--accent-text); font-weight: 700; margin: 0 2px; }
 
-.app-timeline { display: flex; align-items: flex-start; justify-content: space-between; padding: 2px 6px; }
-.app-timeline-step { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; text-align: center; }
+.app-timeline { position: relative; display: flex; align-items: flex-start; justify-content: space-between; padding: 13px 10px 11px; }
+.app-timeline::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: 38px;
+  right: 38px;
+  height: 2px;
+  background: var(--border);
+}
+.app-timeline-step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; text-align: center; }
 .app-timeline-dot {
   width: 20px;
   height: 20px;
