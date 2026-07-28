@@ -16,8 +16,10 @@
   "languageRussian": "Русский",
   "languageEnglish": "English",
 
-  "loginWelcomeTitle": "Aligo'ga xush kelibsiz",
+  "loginWelcomeTitle": "Kirish yoki ro'yxatdan o'tish",
   "loginWelcomeSubtitle": "Kirish uchun sizga bir martalik kod yuboramiz\nva yukingizni real vaqtda kuzatasiz.",
+  "loginEmailHint": "Hisobingiz mavjud bo'lsa, tizimga kirasiz.\nMavjud bo'lmasa, yangi hisob yaratish jarayoni boshlanadi.",
+  "loginFootnote": "Yangi foydalanuvchimisiz? Xavotir olmang — hisobingiz shu email orqali avtomatik yaratiladi.",
   "emailAddressLabel": "Email manzil",
   "emailAddressHint": "siz@misol.com",
   "continueWithEmail": "Email orqali davom etish",

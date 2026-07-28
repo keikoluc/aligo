@@ -47,11 +47,19 @@ class AppLocalizationsUz extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get loginWelcomeTitle => 'Aligo\'ga xush kelibsiz';
+  String get loginWelcomeTitle => 'Kirish yoki ro\'yxatdan o\'tish';
 
   @override
   String get loginWelcomeSubtitle =>
       'Kirish uchun sizga bir martalik kod yuboramiz\nva yukingizni real vaqtda kuzatasiz.';
+
+  @override
+  String get loginEmailHint =>
+      'Hisobingiz mavjud bo\'lsa, tizimga kirasiz.\nMavjud bo\'lmasa, yangi hisob yaratish jarayoni boshlanadi.';
+
+  @override
+  String get loginFootnote =>
+      'Yangi foydalanuvchimisiz? Xavotir olmang — hisobingiz shu email orqali avtomatik yaratiladi.';
 
   @override
   String get emailAddressLabel => 'Email manzil';

@@ -46,11 +46,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get loginWelcomeTitle => 'С возвращением в Aligo';
+  String get loginWelcomeTitle => 'Войти или зарегистрироваться';
 
   @override
   String get loginWelcomeSubtitle =>
       'Мы отправим вам одноразовый код для входа\nи отслеживания груза в реальном времени.';
+
+  @override
+  String get loginEmailHint =>
+      'Если аккаунт уже есть — вы войдёте в систему.\nЕсли нет — начнётся процесс создания нового аккаунта.';
+
+  @override
+  String get loginFootnote =>
+      'Впервые здесь? Не волнуйтесь — аккаунт будет создан автоматически через этот же email.';
 
   @override
   String get emailAddressLabel => 'Электронная почта';

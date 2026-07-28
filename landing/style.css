@@ -584,6 +584,18 @@ a { color: inherit; }
   cursor: pointer;
 }
 .modal-error { color: var(--danger); font-size: 13px; margin-top: var(--sp-2); margin-bottom: 0; }
+.modal-card .field-hint {
+  white-space: pre-line;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: var(--sp-1) 0 0;
+}
+.modal-card .modal-footnote {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin: var(--sp-2) 0 0;
+}
 .role-options { display: flex; gap: var(--sp-2); }
 .role-option {
   flex: 1;

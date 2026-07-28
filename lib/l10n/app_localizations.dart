@@ -175,7 +175,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginWelcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome back to Aligo'**
+  /// **'Log in or sign up'**
   String get loginWelcomeTitle;
 
   /// No description provided for @loginWelcomeSubtitle.
@@ -183,6 +183,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We\'ll email you a one-time code to sign in\nand track your cargo in real time.'**
   String get loginWelcomeSubtitle;
+
+  /// No description provided for @loginEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you already have an account, you\'ll be signed in.\nIf not, we\'ll start creating a new one.'**
+  String get loginEmailHint;
+
+  /// No description provided for @loginFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'First time here? No worries — your account is created automatically with the same email.'**
+  String get loginFootnote;
 
   /// No description provided for @emailAddressLabel.
   ///

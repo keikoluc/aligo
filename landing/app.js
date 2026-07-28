@@ -185,11 +185,21 @@
     amenityTieDownStraps: { uz: "Bog'lash tasmalari", ru: 'Стяжные ремни', en: 'Tie-down straps' },
     // Login modal — mirrors lib/screens/auth/{login,otp}_screen.dart's
     // copy/tone so it feels consistent with the app.
-    loginWelcomeTitle: { uz: "Aligo'ga xush kelibsiz", ru: 'Добро пожаловать в Aligo', en: 'Welcome to Aligo' },
+    loginWelcomeTitle: { uz: "Kirish yoki ro'yxatdan o'tish", ru: 'Войти или зарегистрироваться', en: 'Log in or sign up' },
     loginWelcomeSubtitle: {
-      uz: 'Kirish uchun sizga bir martalik kod yuboramiz.',
-      ru: 'Отправим вам одноразовый код для входа.',
-      en: "We'll email you a one-time code to sign in.",
+      uz: "Email manzilingizni kiriting — davomini o'zimiz hal qilamiz.",
+      ru: 'Введите email — остальное сделаем мы.',
+      en: "Enter your email — we'll handle the rest.",
+    },
+    loginEmailHint: {
+      uz: "Hisobingiz mavjud bo'lsa, tizimga kirasiz.\nMavjud bo'lmasa, yangi hisob yaratish jarayoni boshlanadi.",
+      ru: 'Если аккаунт уже есть — вы войдёте в систему.\nЕсли нет — начнётся процесс создания нового аккаунта.',
+      en: "If you already have an account, you'll be signed in.\nIf not, we'll start creating a new one.",
+    },
+    loginFootnote: {
+      uz: 'Yangi foydalanuvchimisiz? Xavotir olmang — hisobingiz shu email orqali avtomatik yaratiladi.',
+      ru: 'Впервые здесь? Не волнуйтесь — аккаунт будет создан автоматически через этот же email.',
+      en: "First time here? No worries — your account is created automatically with the same email.",
     },
     emailLabel: { uz: 'Email manzil', ru: 'Email адрес', en: 'Email address' },
     fullNameLabel: { uz: "To'liq ism", ru: 'Полное имя', en: 'Full name' },

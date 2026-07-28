@@ -301,14 +301,17 @@
 
       <div class="modal-step" id="step-email">
         <img src="assets/aligo_wordmark.png" alt="Aligo" class="modal-logo" />
-        <h2 id="login-modal-title" data-i18n="loginWelcomeTitle">Aligo'ga xush kelibsiz</h2>
-        <p data-i18n="loginWelcomeSubtitle">Kirish uchun sizga bir martalik kod yuboramiz.</p>
+        <h2 id="login-modal-title" data-i18n="loginWelcomeTitle">Kirish yoki ro'yxatdan o'tish</h2>
+        <p data-i18n="loginWelcomeSubtitle">Email manzilingizni kiriting — davomini o'zimiz hal qilamiz.</p>
         <div class="field">
           <label data-i18n="emailLabel">Email manzil</label>
           <input id="login-email" type="email" placeholder="siz@misol.com" autocomplete="email" />
+          <p class="field-hint" data-i18n="loginEmailHint">Hisobingiz mavjud bo'lsa, tizimga kirasiz.
+Mavjud bo'lmasa, yangi hisob yaratish jarayoni boshlanadi.</p>
         </div>
         <button class="btn btn-primary btn-lg" id="login-send-otp" data-i18n="continueWithEmail">Email orqali davom etish</button>
         <p class="modal-error" id="login-email-error" hidden></p>
+        <p class="modal-footnote" data-i18n="loginFootnote">Yangi foydalanuvchimisiz? Xavotir olmang — hisobingiz shu email orqali avtomatik yaratiladi.</p>
       </div>
 
       <div class="modal-step" id="step-otp" hidden>

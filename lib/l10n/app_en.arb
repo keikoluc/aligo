@@ -16,8 +16,10 @@
   "languageRussian": "Русский",
   "languageEnglish": "English",
 
-  "loginWelcomeTitle": "Welcome back to Aligo",
+  "loginWelcomeTitle": "Log in or sign up",
   "loginWelcomeSubtitle": "We'll email you a one-time code to sign in\nand track your cargo in real time.",
+  "loginEmailHint": "If you already have an account, you'll be signed in.\nIf not, we'll start creating a new one.",
+  "loginFootnote": "First time here? No worries — your account is created automatically with the same email.",
   "emailAddressLabel": "Email address",
   "emailAddressHint": "you@example.com",
   "continueWithEmail": "Continue with email",
