@@ -395,15 +395,49 @@ a { color: inherit; }
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: var(--sp-4);
+  padding: 0 0 var(--sp-4);
+  overflow: hidden;
   box-shadow: var(--shadow-card);
   transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease),
     background-color var(--theme-duration) var(--ease), border-color var(--theme-duration) var(--ease);
 }
 .feature-card:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-3px); }
-.feature-card .icon-tile { margin-bottom: var(--sp-3); }
 .feature-card h3 { margin-bottom: var(--sp-1); }
 .feature-card p { font-size: 14.5px; margin: 0; }
+
+/* Photo + overlapping badge. Each card sets --photo-url inline (see
+   index.html) to point at its real assets/feature-<name>.jpg; the
+   gradient is a second background-image layer, not a fallback swapped
+   in by JS, so a missing file just leaves that layer unpainted and the
+   gradient still shows underneath — no broken-image icon either way. */
+.feature-photo {
+  --photo-url: none;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background-image: var(--photo-url), linear-gradient(135deg, var(--accent-soft), var(--card) 85%);
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  margin-bottom: 32px;
+}
+.feature-badge {
+  position: absolute;
+  left: 20px;
+  bottom: -20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--accent-text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--theme-duration) var(--ease), border-color var(--theme-duration) var(--ease);
+}
+.feature-badge svg { width: 20px; height: 20px; }
+.feature-body { padding: 0 var(--sp-4); }
 
 /* How it works — icon timeline */
 .timeline {
