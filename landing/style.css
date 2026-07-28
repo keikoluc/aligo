@@ -558,7 +558,8 @@ a { color: inherit; }
 .download-features svg { width: 18px; height: 18px; color: var(--success); flex-shrink: 0; }
 
 .phone-mockup {
-  width: 240px;
+  position: relative;
+  width: 270px;
   margin: 0 auto;
   aspect-ratio: 9 / 19.5;
   /* --primary, not --surface-inverse: the bezel needs to contrast
@@ -569,50 +570,165 @@ a { color: inherit; }
      phone silhouette (unchanged dark bezel in light mode; a light
      bezel around the dark --bg screen in dark mode). */
   background: var(--primary);
-  border-radius: 36px;
+  border-radius: 40px;
   padding: 10px;
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-card-hover), 0 2px 0 rgba(255, 255, 255, 0.04) inset;
+  transition: background-color var(--theme-duration) var(--ease);
+}
+.phone-notch {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 22px;
+  background: var(--primary);
+  border-radius: 0 0 14px 14px;
+  z-index: 2;
   transition: background-color var(--theme-duration) var(--ease);
 }
 .phone-screen {
+  position: relative;
   width: 100%;
   height: 100%;
   background: var(--bg);
-  border-radius: 26px;
+  border-radius: 30px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 18px 14px;
-  gap: 10px;
+  gap: 9px;
+  padding: 14px 12px 12px;
+  transition: background-color var(--theme-duration) var(--ease);
 }
-.phone-screen .ps-bar { height: 10px; width: 60%; background: var(--border); border-radius: var(--radius-pill); }
-.phone-screen .ps-card {
+
+/* Status bar — the one deliberately skeuomorphic touch (Apple-mockup
+   signature), everything else below is flat/minimal by contrast. */
+.app-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+  padding: 0 4px;
+}
+.app-statusbar-icons { display: inline-flex; align-items: center; gap: 3px; }
+.app-statusbar-icons i { display: inline-block; width: 3px; height: 8px; background: var(--text-primary); border-radius: 1px; }
+.app-statusbar-icons i:nth-child(1) { height: 5px; align-self: flex-end; }
+.app-statusbar-icons i:nth-child(2) { height: 7px; align-self: flex-end; }
+.app-statusbar-icons b { display: inline-block; width: 16px; height: 9px; margin-left: 3px; border: 1px solid var(--text-primary); border-radius: 2px; }
+
+.app-header { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 0; }
+.app-greeting { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+.app-greeting-sub { font-size: 10.5px; color: var(--text-secondary); margin-top: 1px; }
+.app-bell {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
 }
-.phone-screen .ps-line { height: 8px; background: var(--border); border-radius: 4px; }
-.phone-screen .ps-line.short { width: 55%; }
-.phone-screen .ps-pill {
-  align-self: flex-start;
-  font-size: 9px;
+.app-bell svg { width: 15px; height: 15px; }
+.app-bell-dot { position: absolute; top: 6px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--danger); border: 1.5px solid var(--card); }
+
+.app-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: background-color var(--theme-duration) var(--ease), border-color var(--theme-duration) var(--ease);
+}
+
+.app-card-map { padding: 6px; position: relative; }
+.app-map { display: block; width: 100%; height: auto; border-radius: 11px; }
+.app-map-tag {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
   font-weight: 700;
-  color: var(--success);
-  background: rgba(16, 185, 129, 0.12);
-  padding: 3px 8px;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(6px);
+  padding: 4px 9px;
   border-radius: var(--radius-pill);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
 }
-.phone-screen .ps-fab {
-  margin-top: auto;
-  align-self: flex-end;
-  width: 40px;
-  height: 40px;
+.app-map-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); }
+
+.app-card-eta { padding: 12px 14px; }
+.app-eta-value { font-size: 22px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; line-height: 1; }
+.app-eta-value small { font-size: 10.5px; font-weight: 600; color: var(--text-secondary); margin-left: 4px; }
+.app-eta-track { height: 5px; background: var(--border); border-radius: var(--radius-pill); margin: 8px 0 6px; overflow: hidden; }
+.app-eta-track span { display: block; height: 100%; width: 64%; background: var(--accent); border-radius: var(--radius-pill); }
+.app-eta-route { font-size: 10.5px; color: var(--text-secondary); font-weight: 600; }
+.app-eta-route b { color: var(--accent-text); font-weight: 700; margin: 0 2px; }
+
+.app-timeline { display: flex; align-items: flex-start; justify-content: space-between; padding: 2px 6px; }
+.app-timeline-step { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; text-align: center; }
+.app-timeline-dot {
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.app-timeline-dot svg { width: 11px; height: 11px; }
+.app-timeline-step.is-done .app-timeline-dot { background: var(--success); }
+.app-timeline-step.is-current .app-timeline-dot { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.app-timeline-step small { font-size: 8.5px; font-weight: 600; color: var(--text-secondary); line-height: 1.2; }
+.app-timeline-step.is-current small { color: var(--text-primary); font-weight: 700; }
+
+.app-card-driver { padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+.app-driver-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.app-driver-info { display: flex; flex-direction: column; gap: 1px; flex: 1; }
+.app-driver-info strong { font-size: 12px; color: var(--text-primary); }
+.app-driver-rating { font-size: 10.5px; color: var(--warning); font-weight: 700; }
+.app-driver-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.app-driver-check svg { width: 12px; height: 12px; }
+
+.app-cta {
+  margin-top: auto;
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 14px;
   background: var(--accent);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: default;
 }
 
 /* ---------- Footer ---------- */

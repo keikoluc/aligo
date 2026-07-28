@@ -296,19 +296,83 @@
         </div>
         <div class="reveal">
           <div class="phone-mockup" aria-hidden="true">
+            <div class="phone-notch"></div>
             <div class="phone-screen">
-              <div class="ps-bar"></div>
-              <div class="ps-card">
-                <span class="ps-pill">OCHIQ</span>
-                <div class="ps-line"></div>
-                <div class="ps-line short"></div>
+              <div class="app-statusbar">
+                <span>9:41</span>
+                <span class="app-statusbar-icons">
+                  <i></i><i></i><i></i>
+                  <b></b>
+                </span>
               </div>
-              <div class="ps-card">
-                <span class="ps-pill">YO'LDA</span>
-                <div class="ps-line"></div>
-                <div class="ps-line short"></div>
+
+              <div class="app-header">
+                <div>
+                  <div class="app-greeting">Salom, Aziz</div>
+                  <div class="app-greeting-sub">2 ta yukingiz yo'lda</div>
+                </div>
+                <div class="app-bell">
+                  <svg viewBox="0 0 24 24"><path d="M12 4a5 5 0 0 0-5 5v3.2c0 .6-.2 1.2-.6 1.7L5 16h14l-1.4-2.1a2.8 2.8 0 0 1-.6-1.7V9a5 5 0 0 0-5-5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <span class="app-bell-dot"></span>
+                </div>
               </div>
-              <div class="ps-fab"></div>
+
+              <div class="app-card app-card-map">
+                <svg class="app-map" viewBox="0 0 220 120">
+                  <rect x="0" y="0" width="220" height="120" rx="14" fill="var(--accent-soft)" />
+                  <line x1="0" y1="30" x2="220" y2="30" stroke="var(--border)" stroke-width="1" />
+                  <line x1="0" y1="72" x2="220" y2="72" stroke="var(--border)" stroke-width="1" />
+                  <line x1="55" y1="0" x2="55" y2="120" stroke="var(--border)" stroke-width="1" />
+                  <line x1="150" y1="0" x2="150" y2="120" stroke="var(--border)" stroke-width="1" />
+                  <path d="M28,95 Q90,20 195,45" fill="none" stroke="var(--accent-text)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9" />
+                  <circle cx="28" cy="95" r="5" fill="var(--primary)" />
+                  <g transform="translate(112,52)">
+                    <circle r="11" fill="var(--card)" stroke="var(--accent-text)" stroke-width="1.5" />
+                    <rect x="-5" y="-3.5" width="7" height="6" rx="1" fill="var(--accent-text)" />
+                    <rect x="1.5" y="-1.5" width="4.5" height="4" rx="0.8" fill="var(--accent-text)" />
+                    <circle cx="-3" cy="3.5" r="1.4" fill="var(--card)" />
+                    <circle cx="4.5" cy="3.5" r="1.4" fill="var(--card)" />
+                  </g>
+                  <circle cx="195" cy="45" r="5" fill="var(--accent-text)" />
+                </svg>
+                <span class="app-map-tag"><span class="app-map-dot"></span>Jonli kuzatuv</span>
+              </div>
+
+              <div class="app-card app-card-eta">
+                <div class="app-eta-value">24<small>daqiqa</small></div>
+                <div class="app-eta-track"><span></span></div>
+                <div class="app-eta-route">Toshkent <b>→</b> Samarqand</div>
+              </div>
+
+              <div class="app-timeline">
+                <div class="app-timeline-step is-done">
+                  <span class="app-timeline-dot">
+                    <svg viewBox="0 0 24 24"><polyline points="7,13 10.5,16.5 17,9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <small>Qabul&nbsp;qilindi</small>
+                </div>
+                <div class="app-timeline-step is-current">
+                  <span class="app-timeline-dot"></span>
+                  <small>Yo'lda</small>
+                </div>
+                <div class="app-timeline-step">
+                  <span class="app-timeline-dot"></span>
+                  <small>Yetkazildi</small>
+                </div>
+              </div>
+
+              <div class="app-card app-card-driver">
+                <div class="app-driver-avatar">BA</div>
+                <div class="app-driver-info">
+                  <strong>Bobur A.</strong>
+                  <span class="app-driver-rating">★ 4.9</span>
+                </div>
+                <span class="app-driver-check">
+                  <svg viewBox="0 0 24 24"><polyline points="6,13 10,17 18,8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+
+              <button class="app-cta" type="button" tabindex="-1">Kuzatish</button>
             </div>
           </div>
         </div>
