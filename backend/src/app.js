@@ -7,6 +7,8 @@ const cargoRoutes = require('./routes/cargo');
 const adminRoutes = require('./routes/admin');
 const telegramMiniAppRoutes = require('./routes/telegramMiniApp');
 const supportRoutes = require('./routes/support');
+const dashboardRoutes = require('./routes/dashboard');
+const notificationsRoutes = require('./routes/notifications');
 const { localeFromRequest } = require('./i18n');
 const appVersion = require('./config/appVersion');
 
@@ -37,6 +39,8 @@ app.use('/api/cargo', cargoRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/telegram-miniapp', telegramMiniAppRoutes);
 app.use('/api/support', supportRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/notifications', notificationsRoutes);
 app.use('/admin', express.static(`${__dirname}/../admin-panel`));
 app.use('/miniapp', express.static(`${__dirname}/../miniapp`));
 

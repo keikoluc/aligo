@@ -128,7 +128,7 @@ class _PostListingScreenState extends State<PostListingScreen> {
     final GeoPoint? result = await showModalBottomSheet<GeoPoint>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _LocationPickerSheet(isPickup: isPickup),
+      builder: (_) => LocationPickerSheet(isPickup: isPickup),
     );
     if (result == null) return;
     setState(() {
@@ -379,16 +379,16 @@ class _LocationField extends StatelessWidget {
   }
 }
 
-class _LocationPickerSheet extends StatefulWidget {
+class LocationPickerSheet extends StatefulWidget {
   final bool isPickup;
 
-  const _LocationPickerSheet({required this.isPickup});
+  const LocationPickerSheet({super.key, required this.isPickup});
 
   @override
-  State<_LocationPickerSheet> createState() => _LocationPickerSheetState();
+  State<LocationPickerSheet> createState() => LocationPickerSheetState();
 }
 
-class _LocationPickerSheetState extends State<_LocationPickerSheet> {
+class LocationPickerSheetState extends State<LocationPickerSheet> {
   final _controller = TextEditingController();
   final _geocodingService = GeocodingService();
   List<GeocodingCandidate> _results = [];

@@ -98,6 +98,18 @@ db.exec(`
   );
 
   CREATE INDEX IF NOT EXISTS idx_support_messages_user ON support_messages(user_id);
+
+  CREATE TABLE IF NOT EXISTS notifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT,
+    data TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
 `);
 
 // CREATE TABLE IF NOT EXISTS doesn't retroactively add columns to a users
@@ -118,6 +130,14 @@ for (const [name, type] of Object.entries({
   telegram_link_code_expires_at: 'TEXT',
   telegram_language: 'TEXT',
   is_blocked: 'INTEGER NOT NULL DEFAULT 0',
+  is_available: 'INTEGER NOT NULL DEFAULT 0',
+  available_dropoff_label: 'TEXT',
+  available_dropoff_lat: 'REAL',
+  available_dropoff_lng: 'REAL',
+  available_departs_at: 'TEXT',
+  availability_updated_at: 'TEXT',
+  notifications_last_read_at: 'TEXT',
+  support_last_read_at: 'TEXT',
 })) {
   if (!existingUserColumns.has(name)) {
     db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
@@ -136,9 +156,21 @@ for (const [name, type] of Object.entries({
   requires_lift: 'INTEGER NOT NULL DEFAULT 0',
   requires_tie_down_straps: 'INTEGER NOT NULL DEFAULT 0',
   weight_tons: 'REAL',
+  pickup_deadline: 'TEXT',
 })) {
   if (!existingCargoColumns.has(name)) {
     db.exec(`ALTER TABLE cargo_listings ADD COLUMN ${name} ${type}`);
+  }
+}
+
+const existingVehicleColumns = new Set(
+  db.prepare('PRAGMA table_info(driver_vehicles)').all().map((c) => c.name)
+);
+for (const [name, type] of Object.entries({
+  capacity_tons: 'REAL',
+})) {
+  if (!existingVehicleColumns.has(name)) {
+    db.exec(`ALTER TABLE driver_vehicles ADD COLUMN ${name} ${type}`);
   }
 }
 

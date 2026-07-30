@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
 import '../current_locale.dart';
+import '../../models/cargo_listing_model.dart' show GeoPoint;
 import '../../models/driver_vehicle_model.dart';
 import '../../models/user_model.dart';
 import 'api_exception.dart';
@@ -86,6 +87,37 @@ class ProfileApi {
       throw ApiException(currentL10n.couldNotReachServer);
     }
 
+    final Map<String, dynamic> body = _decode(response);
+    return UserModel.fromJson(body['user'] as Map<String, dynamic>);
+  }
+
+  /// Toggles a driver's "ready for work" presence, optionally declaring
+  /// where they're headed — powers a shipper's "nearby drivers" section.
+  /// Going offline (`isAvailable: false`) clears any declared destination.
+  Future<UserModel> setAvailability({
+    required String token,
+    required bool isAvailable,
+    double? lat,
+    double? lng,
+    GeoPoint? dropoff,
+    DateTime? departsAt,
+  }) async {
+    final http.Response response;
+    try {
+      response = await _client.put(
+        _endpoint('/api/profile/availability'),
+        headers: _headers(token),
+        body: jsonEncode({
+          'isAvailable': isAvailable,
+          'lat': ?lat,
+          'lng': ?lng,
+          'dropoff': ?dropoff?.toJson(),
+          'departsAt': ?departsAt?.toIso8601String(),
+        }),
+      );
+    } on http.ClientException {
+      throw ApiException(currentL10n.couldNotReachServer);
+    }
     final Map<String, dynamic> body = _decode(response);
     return UserModel.fromJson(body['user'] as Map<String, dynamic>);
   }

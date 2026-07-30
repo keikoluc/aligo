@@ -250,5 +250,135 @@
   "getAndroidApp": "Get the Android app",
 
   "logout": "Log out",
-  "logoutConfirmText": "Are you sure you want to log out?"
+  "logoutConfirmText": "Are you sure you want to log out?",
+
+  "navHome": "Home",
+  "navLoads": "Loads",
+  "navMessages": "Messages",
+  "navProfile": "Profile",
+
+  "welcomeTitle": "Welcome!",
+  "welcomeSubtitle": "Find the best driver for your cargo",
+  "greetingTitle": "Hello!",
+  "greetingSubtitle": "We found loads matching you",
+
+  "nearbyDriversTitle": "Drivers near you today",
+  "nearbyCargoTitle": "Nearby loads",
+  "matchedCargoTitle": "Loads matching you",
+  "urgentCargoTitle": "Urgent cargo",
+  "trendingRoutesTitle": "Trending routes",
+  "priceAnalyticsTitle": "Market prices",
+  "myRouteTitle": "Your route",
+
+  "availableCapacityLabel": "Available capacity",
+  "distanceLabel": "Distance",
+  "contactButton": "Contact",
+  "avgPriceLabel": "Average price",
+  "lowestPriceLabel": "Lowest",
+  "highestPriceLabel": "Highest",
+
+  "tonsValue": "{tons} t",
+  "@tonsValue": {
+    "placeholders": { "tons": { "type": "String" } }
+  },
+  "kmValue": "{km} km",
+  "@kmValue": {
+    "placeholders": { "km": { "type": "String" } }
+  },
+  "priceValue": "{price} UZS",
+  "@priceValue": {
+    "placeholders": { "price": { "type": "String" } }
+  },
+  "cargoCountValue": "{count} loads",
+  "@cargoCountValue": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "driverCountValue": "{count} drivers",
+  "@driverCountValue": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "availabilityOnlineTitle": "You're online",
+  "availabilityOfflineTitle": "Go online to appear to nearby shippers",
+
+  "notificationsTitle": "Notifications",
+  "noNotifications": "No notifications yet.",
+
+  "todayAroundYouLabel": "Today around you",
+  "summaryDriversLabel": "drivers",
+  "summaryCargoLabel": "cargo requests",
+  "summaryUrgentLabel": "urgent",
+  "greetingMorningValue": "Good morning, {name}",
+  "@greetingMorningValue": { "placeholders": { "name": { "type": "String" } } },
+  "greetingAfternoonValue": "Good afternoon, {name}",
+  "@greetingAfternoonValue": { "placeholders": { "name": { "type": "String" } } },
+  "greetingEveningValue": "Good evening, {name}",
+  "@greetingEveningValue": { "placeholders": { "name": { "type": "String" } } },
+
+  "smartSearchShipperHint": "Where do you want to send cargo?",
+  "smartSearchDriverHint": "Find your next load",
+
+  "aiMatchLabel": "AI Match",
+  "aiMatchPercentValue": "{percent}% match",
+  "@aiMatchPercentValue": { "placeholders": { "percent": { "type": "int" } } },
+  "aiMatchNearby": "Nearby",
+  "aiMatchHighRating": "High rating",
+  "aiMatchRecommended": "Recommended",
+
+  "onlineStatusLabel": "Online",
+  "reviewsCountValue": "{count} reviews",
+  "@reviewsCountValue": { "placeholders": { "count": { "type": "int" } } },
+
+  "etaLabel": "ETA",
+  "etaHoursMinutesValue": "{hours}h {minutes}m",
+  "@etaHoursMinutesValue": {
+    "placeholders": { "hours": { "type": "int" }, "minutes": { "type": "int" } }
+  },
+  "etaMinutesOnlyValue": "{minutes}m",
+  "@etaMinutesOnlyValue": { "placeholders": { "minutes": { "type": "int" } } },
+
+  "countdownOverdue": "Deadline passed",
+  "countdownHoursMinutesValue": "{hours}h {minutes}m left",
+  "@countdownHoursMinutesValue": {
+    "placeholders": { "hours": { "type": "int" }, "minutes": { "type": "int" } }
+  },
+  "countdownMinutesOnlyValue": "{minutes}m left",
+  "@countdownMinutesOnlyValue": { "placeholders": { "minutes": { "type": "int" } } },
+
+  "priceChangePercentValue": "{percent}% vs last week",
+  "@priceChangePercentValue": { "placeholders": { "percent": { "type": "String" } } },
+
+  "trendingRoutesMapHint": "Route activity",
+
+  "marketOverviewTitle": "Today's Market",
+  "activeCargoLabel": "Active Cargo",
+  "activeDriversLabel": "Active Drivers",
+  "mostPopularRouteLabel": "Most Popular Route",
+
+  "emptyNearbyDrivers": "No drivers online near you yet. Check back shortly.",
+  "emptyNearbyCargo": "No open loads near you right now.",
+  "emptyMatchedCargo": "No matching loads right now — we'll notify you when one appears.",
+  "emptyUrgentCargo": "No urgent pickups right now.",
+
+  "relativeJustNow": "Just now",
+  "relativeMinutesAgoValue": "{minutes} min ago",
+  "@relativeMinutesAgoValue": { "placeholders": { "minutes": { "type": "int" } } },
+  "relativeHoursAgoValue": "{hours}h ago",
+  "@relativeHoursAgoValue": { "placeholders": { "hours": { "type": "int" } } },
+  "relativeDaysAgoValue": "{days}d ago",
+  "@relativeDaysAgoValue": { "placeholders": { "days": { "type": "int" } } },
+
+  "fabPostCargoLabel": "Post Cargo",
+  "fabPublishRouteLabel": "Publish Route",
+
+  "availabilitySheetTitle": "Go online",
+  "availabilityOriginLabel": "Origin",
+  "availabilityOriginKnown": "Current location",
+  "availabilityOriginUnknown": "Location unavailable",
+  "availabilityDepartsAtLabel": "Departure time",
+  "availabilityDepartsAtHint": "Choose a time",
+  "availabilityPriceLabel": "Price",
+  "availabilityNotesLabel": "Additional notes",
+  "comingSoonLabel": "Coming soon",
+  "availabilityGoOnlineButton": "Go online"
 }

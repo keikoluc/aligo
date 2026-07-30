@@ -37,6 +37,14 @@ const SCHEMA = `
   ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_link_code_expires_at TEXT;
   ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_language TEXT;
   ALTER TABLE users ADD COLUMN IF NOT EXISTS is_blocked INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS is_available INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS available_dropoff_label TEXT;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS available_dropoff_lat DOUBLE PRECISION;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS available_dropoff_lng DOUBLE PRECISION;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS available_departs_at TIMESTAMPTZ;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS availability_updated_at TIMESTAMPTZ;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS notifications_last_read_at TIMESTAMPTZ;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS support_last_read_at TIMESTAMPTZ;
 
   CREATE TABLE IF NOT EXISTS driver_vehicles (
     id SERIAL PRIMARY KEY,
@@ -51,6 +59,8 @@ const SCHEMA = `
     has_tie_down_straps INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
+
+  ALTER TABLE driver_vehicles ADD COLUMN IF NOT EXISTS capacity_tons DOUBLE PRECISION;
 
   CREATE TABLE IF NOT EXISTS cargo_listings (
     id SERIAL PRIMARY KEY,
@@ -85,6 +95,7 @@ const SCHEMA = `
   ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS requires_lift INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS requires_tie_down_straps INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS weight_tons DOUBLE PRECISION;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS pickup_deadline TIMESTAMPTZ;
 
   CREATE INDEX IF NOT EXISTS idx_cargo_status ON cargo_listings(status);
 
@@ -110,6 +121,18 @@ const SCHEMA = `
   );
 
   CREATE INDEX IF NOT EXISTS idx_support_messages_user ON support_messages(user_id);
+
+  CREATE TABLE IF NOT EXISTS notifications (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT,
+    data TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
 `;
 
 const ready = pool.query(SCHEMA).catch((err) => {

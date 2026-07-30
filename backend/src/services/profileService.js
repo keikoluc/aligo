@@ -35,6 +35,10 @@ function validate({ role, fullName, phone, address, age, vehicle }) {
 
 async function saveVehicle(userId, vehicle) {
   const amenities = vehicle.amenities || {};
+  const capacityTons =
+    typeof vehicle.capacityTons === 'number' && Number.isFinite(vehicle.capacityTons)
+      ? vehicle.capacityTons
+      : null;
   const params = [
     vehicle.brandModel,
     vehicle.color,
@@ -44,12 +48,14 @@ async function saveVehicle(userId, vehicle) {
     amenities.sideRearTent ? 1 : 0,
     amenities.lift ? 1 : 0,
     amenities.tieDownStraps ? 1 : 0,
+    capacityTons,
   ];
 
   const updateResult = await db.run(
     `UPDATE driver_vehicles
      SET brand_model = ?, color = ?, plate_number = ?, size_label = ?,
-         has_refrigeration = ?, has_side_rear_tent = ?, has_lift = ?, has_tie_down_straps = ?
+         has_refrigeration = ?, has_side_rear_tent = ?, has_lift = ?, has_tie_down_straps = ?,
+         capacity_tons = ?
      WHERE user_id = ?`,
     [...params, userId]
   );
@@ -58,8 +64,8 @@ async function saveVehicle(userId, vehicle) {
     await db.run(
       `INSERT INTO driver_vehicles
          (user_id, brand_model, color, plate_number, size_label,
-          has_refrigeration, has_side_rear_tent, has_lift, has_tie_down_straps)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          has_refrigeration, has_side_rear_tent, has_lift, has_tie_down_straps, capacity_tons)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [userId, ...params]
     );
   }
@@ -106,4 +112,46 @@ async function savePushToken(userId, fcmToken) {
   return { ok: true };
 }
 
-module.exports = { saveProfile, savePushToken };
+// Toggles a driver's "ready for work" presence — only drivers going online
+// declare where they're headed, since only that combination (available +
+// destination) is meaningful for a shipper browsing nearby drivers.
+async function setAvailability(userId, { isAvailable, lat, lng, dropoff, departsAt }) {
+  const user = await userService.findById(userId);
+  if (!user || user.role !== 'driver') {
+    return { ok: false, error: 'Only drivers can toggle availability.' };
+  }
+  if (typeof isAvailable !== 'boolean') {
+    return { ok: false, error: 'isAvailable must be a boolean.' };
+  }
+  if (
+    isAvailable &&
+    (typeof lat !== 'number' || typeof lng !== 'number')
+  ) {
+    return { ok: false, error: 'Current location is required to go online.' };
+  }
+  const hasDropoff = isAvailable && dropoff && typeof dropoff.label === 'string' && dropoff.label.trim();
+
+  await db.run(
+    `UPDATE users
+     SET is_available = ?, lat = ?, lng = ?,
+         available_dropoff_label = ?, available_dropoff_lat = ?, available_dropoff_lng = ?,
+         available_departs_at = ?, availability_updated_at = ?
+     WHERE id = ?`,
+    [
+      isAvailable ? 1 : 0,
+      isAvailable ? lat : user.lat,
+      isAvailable ? lng : user.lng,
+      hasDropoff ? dropoff.label.trim() : null,
+      hasDropoff ? dropoff.lat : null,
+      hasDropoff ? dropoff.lng : null,
+      isAvailable && departsAt ? String(departsAt) : null,
+      new Date().toISOString(),
+      userId,
+    ]
+  );
+
+  const updated = await userService.findById(userId);
+  return { ok: true, user: updated };
+}
+
+module.exports = { saveProfile, savePushToken, setAvailability };

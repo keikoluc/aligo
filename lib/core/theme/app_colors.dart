@@ -12,6 +12,13 @@ class AppColors {
   static const Color amberDark = Color(0xFFB45309);
   static const Color amberLight = Color(0xFFFCD34D);
 
+  // Dashboard accent — the new card-based Home screen's mockup calls
+  // specifically for this blue, distinct from the amber/slate brand used
+  // by auth/onboarding screens.
+  static const Color primaryBlue = Color(0xFF2563EB);
+  static const Color primaryBlueDark = Color(0xFF1D4ED8);
+  static const Color primaryBlueLight = Color(0xFFDBEAFE);
+
   // Neutrals
   static const Color white = Color(0xFFFFFFFF);
   static const Color offWhite = Color(0xFFF8FAFC);

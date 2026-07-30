@@ -160,6 +160,8 @@ class CargoListingModel {
   final GeoPoint pickup;
   final GeoPoint dropoff;
   final double price;
+  final double? weightTons;
+  final String? pickupDeadline;
   final CargoListingStatus status;
   final double? distanceKm;
   final String createdAt;
@@ -168,6 +170,7 @@ class CargoListingModel {
   final DriverLocation? driverLocation;
   final MyRating? myRating;
   final RequiredFeatures requiredFeatures;
+  final bool recommended;
 
   const CargoListingModel({
     required this.id,
@@ -176,6 +179,8 @@ class CargoListingModel {
     required this.pickup,
     required this.dropoff,
     required this.price,
+    this.weightTons,
+    this.pickupDeadline,
     required this.status,
     this.distanceKm,
     required this.createdAt,
@@ -184,6 +189,7 @@ class CargoListingModel {
     this.driverLocation,
     this.myRating,
     this.requiredFeatures = const RequiredFeatures(),
+    this.recommended = false,
   });
 
   factory CargoListingModel.fromJson(Map<String, dynamic> json) {
@@ -194,9 +200,12 @@ class CargoListingModel {
       pickup: GeoPoint.fromJson(json['pickup'] as Map<String, dynamic>),
       dropoff: GeoPoint.fromJson(json['dropoff'] as Map<String, dynamic>),
       price: (json['price'] as num).toDouble(),
+      weightTons: (json['weightTons'] as num?)?.toDouble(),
+      pickupDeadline: json['pickupDeadline'] as String?,
       status: CargoListingStatus.fromApiValue(json['status'] as String),
       distanceKm: (json['distanceKm'] as num?)?.toDouble(),
       createdAt: json['createdAt'] as String,
+      recommended: json['recommended'] as bool? ?? false,
       shipper: json['shipper'] != null
           ? ContactInfo.fromJson(json['shipper'] as Map<String, dynamic>)
           : null,
@@ -227,6 +236,8 @@ class CargoListingModel {
       pickup: pickup,
       dropoff: dropoff,
       price: price,
+      weightTons: weightTons,
+      pickupDeadline: pickupDeadline,
       status: status,
       distanceKm: distanceKm,
       createdAt: createdAt,
@@ -235,6 +246,7 @@ class CargoListingModel {
       driverLocation: location,
       myRating: myRating,
       requiredFeatures: requiredFeatures,
+      recommended: recommended,
     );
   }
 }

@@ -213,5 +213,135 @@
   "getAndroidApp": "Скачать приложение для Android",
 
   "logout": "Выйти",
-  "logoutConfirmText": "Выйти из аккаунта?"
+  "logoutConfirmText": "Выйти из аккаунта?",
+
+  "navHome": "Главная",
+  "navLoads": "Грузы",
+  "navMessages": "Сообщения",
+  "navProfile": "Профиль",
+
+  "welcomeTitle": "Добро пожаловать!",
+  "welcomeSubtitle": "Найдите лучшего водителя для вашего груза",
+  "greetingTitle": "Здравствуйте!",
+  "greetingSubtitle": "Мы нашли подходящие грузы",
+
+  "nearbyDriversTitle": "Водители поблизости сегодня",
+  "nearbyCargoTitle": "Грузы поблизости",
+  "matchedCargoTitle": "Подходящие грузы",
+  "urgentCargoTitle": "Срочные грузы",
+  "trendingRoutesTitle": "Популярные маршруты",
+  "priceAnalyticsTitle": "Рыночные цены",
+  "myRouteTitle": "Ваш маршрут",
+
+  "availableCapacityLabel": "Свободно",
+  "distanceLabel": "Расстояние",
+  "contactButton": "Связаться",
+  "avgPriceLabel": "Средняя цена",
+  "lowestPriceLabel": "Мин",
+  "highestPriceLabel": "Макс",
+
+  "tonsValue": "{tons} т",
+  "@tonsValue": {
+    "placeholders": { "tons": { "type": "String" } }
+  },
+  "kmValue": "{km} км",
+  "@kmValue": {
+    "placeholders": { "km": { "type": "String" } }
+  },
+  "priceValue": "{price} сум",
+  "@priceValue": {
+    "placeholders": { "price": { "type": "String" } }
+  },
+  "cargoCountValue": "{count} грузов",
+  "@cargoCountValue": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "driverCountValue": "{count} водителей",
+  "@driverCountValue": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "availabilityOnlineTitle": "Вы на линии",
+  "availabilityOfflineTitle": "Выйдите на линию, чтобы вас видели отправители",
+
+  "notificationsTitle": "Уведомления",
+  "noNotifications": "Пока нет уведомлений.",
+
+  "todayAroundYouLabel": "Сегодня рядом с вами",
+  "summaryDriversLabel": "водителей",
+  "summaryCargoLabel": "заявок на груз",
+  "summaryUrgentLabel": "срочных",
+  "greetingMorningValue": "Доброе утро, {name}",
+  "@greetingMorningValue": { "placeholders": { "name": { "type": "String" } } },
+  "greetingAfternoonValue": "Добрый день, {name}",
+  "@greetingAfternoonValue": { "placeholders": { "name": { "type": "String" } } },
+  "greetingEveningValue": "Добрый вечер, {name}",
+  "@greetingEveningValue": { "placeholders": { "name": { "type": "String" } } },
+
+  "smartSearchShipperHint": "Куда хотите отправить груз?",
+  "smartSearchDriverHint": "Найдите свой следующий груз",
+
+  "aiMatchLabel": "AI-совпадение",
+  "aiMatchPercentValue": "{percent}% совпадение",
+  "@aiMatchPercentValue": { "placeholders": { "percent": { "type": "int" } } },
+  "aiMatchNearby": "Рядом",
+  "aiMatchHighRating": "Высокий рейтинг",
+  "aiMatchRecommended": "Рекомендовано",
+
+  "onlineStatusLabel": "На линии",
+  "reviewsCountValue": "{count} отзывов",
+  "@reviewsCountValue": { "placeholders": { "count": { "type": "int" } } },
+
+  "etaLabel": "Время в пути",
+  "etaHoursMinutesValue": "{hours}ч {minutes}м",
+  "@etaHoursMinutesValue": {
+    "placeholders": { "hours": { "type": "int" }, "minutes": { "type": "int" } }
+  },
+  "etaMinutesOnlyValue": "{minutes}м",
+  "@etaMinutesOnlyValue": { "placeholders": { "minutes": { "type": "int" } } },
+
+  "countdownOverdue": "Срок истёк",
+  "countdownHoursMinutesValue": "осталось {hours}ч {minutes}м",
+  "@countdownHoursMinutesValue": {
+    "placeholders": { "hours": { "type": "int" }, "minutes": { "type": "int" } }
+  },
+  "countdownMinutesOnlyValue": "осталось {minutes}м",
+  "@countdownMinutesOnlyValue": { "placeholders": { "minutes": { "type": "int" } } },
+
+  "priceChangePercentValue": "{percent}% за неделю",
+  "@priceChangePercentValue": { "placeholders": { "percent": { "type": "String" } } },
+
+  "trendingRoutesMapHint": "Активность маршрутов",
+
+  "marketOverviewTitle": "Рынок сегодня",
+  "activeCargoLabel": "Активные грузы",
+  "activeDriversLabel": "Активные водители",
+  "mostPopularRouteLabel": "Популярный маршрут",
+
+  "emptyNearbyDrivers": "Пока нет водителей на линии рядом с вами. Загляните позже.",
+  "emptyNearbyCargo": "Сейчас нет открытых грузов рядом с вами.",
+  "emptyMatchedCargo": "Пока нет подходящих грузов — сообщим, как только появятся.",
+  "emptyUrgentCargo": "Сейчас нет срочных грузов.",
+
+  "relativeJustNow": "Только что",
+  "relativeMinutesAgoValue": "{minutes} мин назад",
+  "@relativeMinutesAgoValue": { "placeholders": { "minutes": { "type": "int" } } },
+  "relativeHoursAgoValue": "{hours}ч назад",
+  "@relativeHoursAgoValue": { "placeholders": { "hours": { "type": "int" } } },
+  "relativeDaysAgoValue": "{days}д назад",
+  "@relativeDaysAgoValue": { "placeholders": { "days": { "type": "int" } } },
+
+  "fabPostCargoLabel": "Разместить груз",
+  "fabPublishRouteLabel": "Опубликовать маршрут",
+
+  "availabilitySheetTitle": "Выйти на линию",
+  "availabilityOriginLabel": "Откуда",
+  "availabilityOriginKnown": "Текущее местоположение",
+  "availabilityOriginUnknown": "Местоположение недоступно",
+  "availabilityDepartsAtLabel": "Время отправления",
+  "availabilityDepartsAtHint": "Выберите время",
+  "availabilityPriceLabel": "Цена",
+  "availabilityNotesLabel": "Дополнительные заметки",
+  "comingSoonLabel": "Скоро",
+  "availabilityGoOnlineButton": "Выйти на линию"
 }

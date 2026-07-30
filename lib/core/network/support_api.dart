@@ -82,4 +82,12 @@ class SupportApi {
     final body = _decode(response);
     return body['reply'] as String;
   }
+
+  /// Clears the unread-messages badge shown on the Home dashboard —
+  /// called when the chat screen is opened.
+  Future<void> markRead(String token) async {
+    await _send(
+      () => _client.post(_endpoint('/api/support/read'), headers: _headers(token)),
+    );
+  }
 }

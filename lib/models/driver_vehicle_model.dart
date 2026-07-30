@@ -41,6 +41,7 @@ class DriverVehicleModel {
   final String plateNumber;
   final String sizeLabel;
   final Set<VehicleAmenity> amenities;
+  final double? capacityTons;
 
   const DriverVehicleModel({
     required this.brandModel,
@@ -48,6 +49,7 @@ class DriverVehicleModel {
     required this.plateNumber,
     required this.sizeLabel,
     this.amenities = const {},
+    this.capacityTons,
   });
 
   Map<String, dynamic> toJson() {
@@ -60,6 +62,7 @@ class DriverVehicleModel {
         for (final amenity in VehicleAmenity.values)
           amenity.apiKey: amenities.contains(amenity),
       },
+      'capacityTons': capacityTons,
     };
   }
 }

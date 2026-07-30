@@ -1,3 +1,5 @@
+import 'cargo_listing_model.dart' show GeoPoint;
+
 /// Which side of the marketplace an Aligo user operates on.
 enum UserRole {
   driver,
@@ -26,6 +28,9 @@ class UserModel {
   final int? age;
   final double? lat;
   final double? lng;
+  final bool isAvailable;
+  final GeoPoint? availableDropoff;
+  final String? availableDepartsAt;
 
   const UserModel({
     required this.id,
@@ -39,6 +44,9 @@ class UserModel {
     this.age,
     this.lat,
     this.lng,
+    this.isAvailable = false,
+    this.availableDropoff,
+    this.availableDepartsAt,
   });
 
   UserModel copyWith({
@@ -53,6 +61,9 @@ class UserModel {
     int? age,
     double? lat,
     double? lng,
+    bool? isAvailable,
+    GeoPoint? availableDropoff,
+    String? availableDepartsAt,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -66,6 +77,9 @@ class UserModel {
       age: age ?? this.age,
       lat: lat ?? this.lat,
       lng: lng ?? this.lng,
+      isAvailable: isAvailable ?? this.isAvailable,
+      availableDropoff: availableDropoff ?? this.availableDropoff,
+      availableDepartsAt: availableDepartsAt ?? this.availableDepartsAt,
     );
   }
 
@@ -82,6 +96,11 @@ class UserModel {
       age: json['age'] as int?,
       lat: (json['lat'] as num?)?.toDouble(),
       lng: (json['lng'] as num?)?.toDouble(),
+      isAvailable: json['isAvailable'] as bool? ?? false,
+      availableDropoff: json['availableDropoff'] != null
+          ? GeoPoint.fromJson(json['availableDropoff'] as Map<String, dynamic>)
+          : null,
+      availableDepartsAt: json['availableDepartsAt'] as String?,
     );
   }
 
@@ -98,6 +117,9 @@ class UserModel {
       'age': age,
       'lat': lat,
       'lng': lng,
+      'isAvailable': isAvailable,
+      'availableDropoff': availableDropoff?.toJson(),
+      'availableDepartsAt': availableDepartsAt,
     };
   }
 }

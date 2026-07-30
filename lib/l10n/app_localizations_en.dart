@@ -603,4 +603,277 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutConfirmText => 'Are you sure you want to log out?';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navLoads => 'Loads';
+
+  @override
+  String get navMessages => 'Messages';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get welcomeTitle => 'Welcome!';
+
+  @override
+  String get welcomeSubtitle => 'Find the best driver for your cargo';
+
+  @override
+  String get greetingTitle => 'Hello!';
+
+  @override
+  String get greetingSubtitle => 'We found loads matching you';
+
+  @override
+  String get nearbyDriversTitle => 'Drivers near you today';
+
+  @override
+  String get nearbyCargoTitle => 'Nearby loads';
+
+  @override
+  String get matchedCargoTitle => 'Loads matching you';
+
+  @override
+  String get urgentCargoTitle => 'Urgent cargo';
+
+  @override
+  String get trendingRoutesTitle => 'Trending routes';
+
+  @override
+  String get priceAnalyticsTitle => 'Market prices';
+
+  @override
+  String get myRouteTitle => 'Your route';
+
+  @override
+  String get availableCapacityLabel => 'Available capacity';
+
+  @override
+  String get distanceLabel => 'Distance';
+
+  @override
+  String get contactButton => 'Contact';
+
+  @override
+  String get avgPriceLabel => 'Average price';
+
+  @override
+  String get lowestPriceLabel => 'Lowest';
+
+  @override
+  String get highestPriceLabel => 'Highest';
+
+  @override
+  String tonsValue(String tons) {
+    return '$tons t';
+  }
+
+  @override
+  String kmValue(String km) {
+    return '$km km';
+  }
+
+  @override
+  String priceValue(String price) {
+    return '$price UZS';
+  }
+
+  @override
+  String cargoCountValue(int count) {
+    return '$count loads';
+  }
+
+  @override
+  String driverCountValue(int count) {
+    return '$count drivers';
+  }
+
+  @override
+  String get availabilityOnlineTitle => 'You\'re online';
+
+  @override
+  String get availabilityOfflineTitle =>
+      'Go online to appear to nearby shippers';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get noNotifications => 'No notifications yet.';
+
+  @override
+  String get todayAroundYouLabel => 'Today around you';
+
+  @override
+  String get summaryDriversLabel => 'drivers';
+
+  @override
+  String get summaryCargoLabel => 'cargo requests';
+
+  @override
+  String get summaryUrgentLabel => 'urgent';
+
+  @override
+  String greetingMorningValue(String name) {
+    return 'Good morning, $name';
+  }
+
+  @override
+  String greetingAfternoonValue(String name) {
+    return 'Good afternoon, $name';
+  }
+
+  @override
+  String greetingEveningValue(String name) {
+    return 'Good evening, $name';
+  }
+
+  @override
+  String get smartSearchShipperHint => 'Where do you want to send cargo?';
+
+  @override
+  String get smartSearchDriverHint => 'Find your next load';
+
+  @override
+  String get aiMatchLabel => 'AI Match';
+
+  @override
+  String aiMatchPercentValue(int percent) {
+    return '$percent% match';
+  }
+
+  @override
+  String get aiMatchNearby => 'Nearby';
+
+  @override
+  String get aiMatchHighRating => 'High rating';
+
+  @override
+  String get aiMatchRecommended => 'Recommended';
+
+  @override
+  String get onlineStatusLabel => 'Online';
+
+  @override
+  String reviewsCountValue(int count) {
+    return '$count reviews';
+  }
+
+  @override
+  String get etaLabel => 'ETA';
+
+  @override
+  String etaHoursMinutesValue(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String etaMinutesOnlyValue(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String get countdownOverdue => 'Deadline passed';
+
+  @override
+  String countdownHoursMinutesValue(int hours, int minutes) {
+    return '${hours}h ${minutes}m left';
+  }
+
+  @override
+  String countdownMinutesOnlyValue(int minutes) {
+    return '${minutes}m left';
+  }
+
+  @override
+  String priceChangePercentValue(String percent) {
+    return '$percent% vs last week';
+  }
+
+  @override
+  String get trendingRoutesMapHint => 'Route activity';
+
+  @override
+  String get marketOverviewTitle => 'Today\'s Market';
+
+  @override
+  String get activeCargoLabel => 'Active Cargo';
+
+  @override
+  String get activeDriversLabel => 'Active Drivers';
+
+  @override
+  String get mostPopularRouteLabel => 'Most Popular Route';
+
+  @override
+  String get emptyNearbyDrivers =>
+      'No drivers online near you yet. Check back shortly.';
+
+  @override
+  String get emptyNearbyCargo => 'No open loads near you right now.';
+
+  @override
+  String get emptyMatchedCargo =>
+      'No matching loads right now — we\'ll notify you when one appears.';
+
+  @override
+  String get emptyUrgentCargo => 'No urgent pickups right now.';
+
+  @override
+  String get relativeJustNow => 'Just now';
+
+  @override
+  String relativeMinutesAgoValue(int minutes) {
+    return '$minutes min ago';
+  }
+
+  @override
+  String relativeHoursAgoValue(int hours) {
+    return '${hours}h ago';
+  }
+
+  @override
+  String relativeDaysAgoValue(int days) {
+    return '${days}d ago';
+  }
+
+  @override
+  String get fabPostCargoLabel => 'Post Cargo';
+
+  @override
+  String get fabPublishRouteLabel => 'Publish Route';
+
+  @override
+  String get availabilitySheetTitle => 'Go online';
+
+  @override
+  String get availabilityOriginLabel => 'Origin';
+
+  @override
+  String get availabilityOriginKnown => 'Current location';
+
+  @override
+  String get availabilityOriginUnknown => 'Location unavailable';
+
+  @override
+  String get availabilityDepartsAtLabel => 'Departure time';
+
+  @override
+  String get availabilityDepartsAtHint => 'Choose a time';
+
+  @override
+  String get availabilityPriceLabel => 'Price';
+
+  @override
+  String get availabilityNotesLabel => 'Additional notes';
+
+  @override
+  String get comingSoonLabel => 'Coming soon';
+
+  @override
+  String get availabilityGoOnlineButton => 'Go online';
 }

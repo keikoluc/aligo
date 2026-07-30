@@ -603,4 +603,277 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get logoutConfirmText => 'Выйти из аккаунта?';
+
+  @override
+  String get navHome => 'Главная';
+
+  @override
+  String get navLoads => 'Грузы';
+
+  @override
+  String get navMessages => 'Сообщения';
+
+  @override
+  String get navProfile => 'Профиль';
+
+  @override
+  String get welcomeTitle => 'Добро пожаловать!';
+
+  @override
+  String get welcomeSubtitle => 'Найдите лучшего водителя для вашего груза';
+
+  @override
+  String get greetingTitle => 'Здравствуйте!';
+
+  @override
+  String get greetingSubtitle => 'Мы нашли подходящие грузы';
+
+  @override
+  String get nearbyDriversTitle => 'Водители поблизости сегодня';
+
+  @override
+  String get nearbyCargoTitle => 'Грузы поблизости';
+
+  @override
+  String get matchedCargoTitle => 'Подходящие грузы';
+
+  @override
+  String get urgentCargoTitle => 'Срочные грузы';
+
+  @override
+  String get trendingRoutesTitle => 'Популярные маршруты';
+
+  @override
+  String get priceAnalyticsTitle => 'Рыночные цены';
+
+  @override
+  String get myRouteTitle => 'Ваш маршрут';
+
+  @override
+  String get availableCapacityLabel => 'Свободно';
+
+  @override
+  String get distanceLabel => 'Расстояние';
+
+  @override
+  String get contactButton => 'Связаться';
+
+  @override
+  String get avgPriceLabel => 'Средняя цена';
+
+  @override
+  String get lowestPriceLabel => 'Мин';
+
+  @override
+  String get highestPriceLabel => 'Макс';
+
+  @override
+  String tonsValue(String tons) {
+    return '$tons т';
+  }
+
+  @override
+  String kmValue(String km) {
+    return '$km км';
+  }
+
+  @override
+  String priceValue(String price) {
+    return '$price сум';
+  }
+
+  @override
+  String cargoCountValue(int count) {
+    return '$count грузов';
+  }
+
+  @override
+  String driverCountValue(int count) {
+    return '$count водителей';
+  }
+
+  @override
+  String get availabilityOnlineTitle => 'Вы на линии';
+
+  @override
+  String get availabilityOfflineTitle =>
+      'Выйдите на линию, чтобы вас видели отправители';
+
+  @override
+  String get notificationsTitle => 'Уведомления';
+
+  @override
+  String get noNotifications => 'Пока нет уведомлений.';
+
+  @override
+  String get todayAroundYouLabel => 'Сегодня рядом с вами';
+
+  @override
+  String get summaryDriversLabel => 'водителей';
+
+  @override
+  String get summaryCargoLabel => 'заявок на груз';
+
+  @override
+  String get summaryUrgentLabel => 'срочных';
+
+  @override
+  String greetingMorningValue(String name) {
+    return 'Доброе утро, $name';
+  }
+
+  @override
+  String greetingAfternoonValue(String name) {
+    return 'Добрый день, $name';
+  }
+
+  @override
+  String greetingEveningValue(String name) {
+    return 'Добрый вечер, $name';
+  }
+
+  @override
+  String get smartSearchShipperHint => 'Куда хотите отправить груз?';
+
+  @override
+  String get smartSearchDriverHint => 'Найдите свой следующий груз';
+
+  @override
+  String get aiMatchLabel => 'AI-совпадение';
+
+  @override
+  String aiMatchPercentValue(int percent) {
+    return '$percent% совпадение';
+  }
+
+  @override
+  String get aiMatchNearby => 'Рядом';
+
+  @override
+  String get aiMatchHighRating => 'Высокий рейтинг';
+
+  @override
+  String get aiMatchRecommended => 'Рекомендовано';
+
+  @override
+  String get onlineStatusLabel => 'На линии';
+
+  @override
+  String reviewsCountValue(int count) {
+    return '$count отзывов';
+  }
+
+  @override
+  String get etaLabel => 'Время в пути';
+
+  @override
+  String etaHoursMinutesValue(int hours, int minutes) {
+    return '$hoursч $minutesм';
+  }
+
+  @override
+  String etaMinutesOnlyValue(int minutes) {
+    return '$minutesм';
+  }
+
+  @override
+  String get countdownOverdue => 'Срок истёк';
+
+  @override
+  String countdownHoursMinutesValue(int hours, int minutes) {
+    return 'осталось $hoursч $minutesм';
+  }
+
+  @override
+  String countdownMinutesOnlyValue(int minutes) {
+    return 'осталось $minutesм';
+  }
+
+  @override
+  String priceChangePercentValue(String percent) {
+    return '$percent% за неделю';
+  }
+
+  @override
+  String get trendingRoutesMapHint => 'Активность маршрутов';
+
+  @override
+  String get marketOverviewTitle => 'Рынок сегодня';
+
+  @override
+  String get activeCargoLabel => 'Активные грузы';
+
+  @override
+  String get activeDriversLabel => 'Активные водители';
+
+  @override
+  String get mostPopularRouteLabel => 'Популярный маршрут';
+
+  @override
+  String get emptyNearbyDrivers =>
+      'Пока нет водителей на линии рядом с вами. Загляните позже.';
+
+  @override
+  String get emptyNearbyCargo => 'Сейчас нет открытых грузов рядом с вами.';
+
+  @override
+  String get emptyMatchedCargo =>
+      'Пока нет подходящих грузов — сообщим, как только появятся.';
+
+  @override
+  String get emptyUrgentCargo => 'Сейчас нет срочных грузов.';
+
+  @override
+  String get relativeJustNow => 'Только что';
+
+  @override
+  String relativeMinutesAgoValue(int minutes) {
+    return '$minutes мин назад';
+  }
+
+  @override
+  String relativeHoursAgoValue(int hours) {
+    return '$hoursч назад';
+  }
+
+  @override
+  String relativeDaysAgoValue(int days) {
+    return '$daysд назад';
+  }
+
+  @override
+  String get fabPostCargoLabel => 'Разместить груз';
+
+  @override
+  String get fabPublishRouteLabel => 'Опубликовать маршрут';
+
+  @override
+  String get availabilitySheetTitle => 'Выйти на линию';
+
+  @override
+  String get availabilityOriginLabel => 'Откуда';
+
+  @override
+  String get availabilityOriginKnown => 'Текущее местоположение';
+
+  @override
+  String get availabilityOriginUnknown => 'Местоположение недоступно';
+
+  @override
+  String get availabilityDepartsAtLabel => 'Время отправления';
+
+  @override
+  String get availabilityDepartsAtHint => 'Выберите время';
+
+  @override
+  String get availabilityPriceLabel => 'Цена';
+
+  @override
+  String get availabilityNotesLabel => 'Дополнительные заметки';
+
+  @override
+  String get comingSoonLabel => 'Скоро';
+
+  @override
+  String get availabilityGoOnlineButton => 'Выйти на линию';
 }

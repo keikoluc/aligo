@@ -46,6 +46,16 @@ function toPublicUser(user) {
     lat: user.lat,
     lng: user.lng,
     telegramLanguage: user.telegram_language,
+    isAvailable: !!user.is_available,
+    availableDropoff:
+      user.available_dropoff_label != null
+        ? {
+            label: user.available_dropoff_label,
+            lat: user.available_dropoff_lat,
+            lng: user.available_dropoff_lng,
+          }
+        : null,
+    availableDepartsAt: user.available_departs_at,
   };
 }
 

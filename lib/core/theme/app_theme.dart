@@ -319,3 +319,12 @@ class AppRadius {
   static const double xxl = 28;
   static const double pill = 999;
 }
+
+/// Width thresholds for switching between a phone-style single-column
+/// layout and a wider desktop/web layout (bottom nav → rail, 1 → 2
+/// dashboard columns).
+class AppBreakpoints {
+  AppBreakpoints._();
+
+  static const double web = 700;
+}

@@ -213,5 +213,135 @@
   "getAndroidApp": "Android ilovasini yuklab olish",
 
   "logout": "Chiqish",
-  "logoutConfirmText": "Hisobdan chiqishni xohlaysizmi?"
+  "logoutConfirmText": "Hisobdan chiqishni xohlaysizmi?",
+
+  "navHome": "Bosh sahifa",
+  "navLoads": "Yuklar",
+  "navMessages": "Xabarlar",
+  "navProfile": "Profil",
+
+  "welcomeTitle": "Xush kelibsiz!",
+  "welcomeSubtitle": "Yukingiz uchun eng yaxshi haydovchini toping",
+  "greetingTitle": "Assalomu alaykum!",
+  "greetingSubtitle": "Sizga mos yuklarni topdik",
+
+  "nearbyDriversTitle": "Bugun ketayotgan haydovchilar",
+  "nearbyCargoTitle": "Yaqindagi yuklar",
+  "matchedCargoTitle": "Sizga mos yuklar",
+  "urgentCargoTitle": "Shoshilinch yuklar",
+  "trendingRoutesTitle": "Yo'nalishlar statistikasi",
+  "priceAnalyticsTitle": "Narxlar qanday?",
+  "myRouteTitle": "Sizning marshrutingiz",
+
+  "availableCapacityLabel": "Bo'sh joy",
+  "distanceLabel": "Masofa",
+  "contactButton": "Bog'lanish",
+  "avgPriceLabel": "O'rtacha narx",
+  "lowestPriceLabel": "Eng past",
+  "highestPriceLabel": "Eng yuqori",
+
+  "tonsValue": "{tons} tonna",
+  "@tonsValue": {
+    "placeholders": { "tons": { "type": "String" } }
+  },
+  "kmValue": "{km} km",
+  "@kmValue": {
+    "placeholders": { "km": { "type": "String" } }
+  },
+  "priceValue": "{price} so'm",
+  "@priceValue": {
+    "placeholders": { "price": { "type": "String" } }
+  },
+  "cargoCountValue": "{count} ta yuk",
+  "@cargoCountValue": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "driverCountValue": "{count} ta haydovchi",
+  "@driverCountValue": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "availabilityOnlineTitle": "Siz onlaynsiz",
+  "availabilityOfflineTitle": "Yaqin atrofdagi yuk jo'natuvchilarga ko'rinish uchun onlayn bo'ling",
+
+  "notificationsTitle": "Bildirishnomalar",
+  "noNotifications": "Hozircha bildirishnoma yo'q.",
+
+  "todayAroundYouLabel": "Bugun atrofingizda",
+  "summaryDriversLabel": "haydovchi",
+  "summaryCargoLabel": "yuk so'rovi",
+  "summaryUrgentLabel": "shoshilinch",
+  "greetingMorningValue": "Xayrli tong, {name}",
+  "@greetingMorningValue": { "placeholders": { "name": { "type": "String" } } },
+  "greetingAfternoonValue": "Assalomu alaykum, {name}",
+  "@greetingAfternoonValue": { "placeholders": { "name": { "type": "String" } } },
+  "greetingEveningValue": "Xayrli kech, {name}",
+  "@greetingEveningValue": { "placeholders": { "name": { "type": "String" } } },
+
+  "smartSearchShipperHint": "Yukingizni qayerga jo'natmoqchisiz?",
+  "smartSearchDriverHint": "Keyingi yukingizni toping",
+
+  "aiMatchLabel": "AI moslik",
+  "aiMatchPercentValue": "{percent}% mos",
+  "@aiMatchPercentValue": { "placeholders": { "percent": { "type": "int" } } },
+  "aiMatchNearby": "Yaqin atrofda",
+  "aiMatchHighRating": "Yuqori reyting",
+  "aiMatchRecommended": "Tavsiya etilgan",
+
+  "onlineStatusLabel": "Onlayn",
+  "reviewsCountValue": "{count} ta baho",
+  "@reviewsCountValue": { "placeholders": { "count": { "type": "int" } } },
+
+  "etaLabel": "Yetib borish vaqti",
+  "etaHoursMinutesValue": "{hours}s {minutes}daq",
+  "@etaHoursMinutesValue": {
+    "placeholders": { "hours": { "type": "int" }, "minutes": { "type": "int" } }
+  },
+  "etaMinutesOnlyValue": "{minutes}daq",
+  "@etaMinutesOnlyValue": { "placeholders": { "minutes": { "type": "int" } } },
+
+  "countdownOverdue": "Muddati o'tdi",
+  "countdownHoursMinutesValue": "{hours}s {minutes}daq qoldi",
+  "@countdownHoursMinutesValue": {
+    "placeholders": { "hours": { "type": "int" }, "minutes": { "type": "int" } }
+  },
+  "countdownMinutesOnlyValue": "{minutes}daq qoldi",
+  "@countdownMinutesOnlyValue": { "placeholders": { "minutes": { "type": "int" } } },
+
+  "priceChangePercentValue": "{percent}% (bir haftada)",
+  "@priceChangePercentValue": { "placeholders": { "percent": { "type": "String" } } },
+
+  "trendingRoutesMapHint": "Yo'nalishlar faolligi",
+
+  "marketOverviewTitle": "Bugungi bozor",
+  "activeCargoLabel": "Faol yuklar",
+  "activeDriversLabel": "Faol haydovchilar",
+  "mostPopularRouteLabel": "Eng ommabop yo'nalish",
+
+  "emptyNearbyDrivers": "Hozircha yaqin atrofda onlayn haydovchi yo'q. Birozdan so'ng qayta tekshiring.",
+  "emptyNearbyCargo": "Hozircha yaqin atrofda ochiq yuk yo'q.",
+  "emptyMatchedCargo": "Hozircha sizga mos yuk yo'q — paydo bo'lganda xabar beramiz.",
+  "emptyUrgentCargo": "Hozircha shoshilinch yuk yo'q.",
+
+  "relativeJustNow": "Hozirgina",
+  "relativeMinutesAgoValue": "{minutes} daqiqa oldin",
+  "@relativeMinutesAgoValue": { "placeholders": { "minutes": { "type": "int" } } },
+  "relativeHoursAgoValue": "{hours} soat oldin",
+  "@relativeHoursAgoValue": { "placeholders": { "hours": { "type": "int" } } },
+  "relativeDaysAgoValue": "{days} kun oldin",
+  "@relativeDaysAgoValue": { "placeholders": { "days": { "type": "int" } } },
+
+  "fabPostCargoLabel": "Yuk joylash",
+  "fabPublishRouteLabel": "Marshrut e'lon qilish",
+
+  "availabilitySheetTitle": "Onlayn bo'lish",
+  "availabilityOriginLabel": "Qayerdan",
+  "availabilityOriginKnown": "Joriy joylashuv",
+  "availabilityOriginUnknown": "Joylashuv aniqlanmadi",
+  "availabilityDepartsAtLabel": "Jo'nash vaqti",
+  "availabilityDepartsAtHint": "Vaqtni tanlang",
+  "availabilityPriceLabel": "Narx",
+  "availabilityNotesLabel": "Qo'shimcha izoh",
+  "comingSoonLabel": "Tez orada",
+  "availabilityGoOnlineButton": "Onlayn bo'lish"
 }

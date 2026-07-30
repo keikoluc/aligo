@@ -608,4 +608,277 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get logoutConfirmText => 'Hisobdan chiqishni xohlaysizmi?';
+
+  @override
+  String get navHome => 'Bosh sahifa';
+
+  @override
+  String get navLoads => 'Yuklar';
+
+  @override
+  String get navMessages => 'Xabarlar';
+
+  @override
+  String get navProfile => 'Profil';
+
+  @override
+  String get welcomeTitle => 'Xush kelibsiz!';
+
+  @override
+  String get welcomeSubtitle => 'Yukingiz uchun eng yaxshi haydovchini toping';
+
+  @override
+  String get greetingTitle => 'Assalomu alaykum!';
+
+  @override
+  String get greetingSubtitle => 'Sizga mos yuklarni topdik';
+
+  @override
+  String get nearbyDriversTitle => 'Bugun ketayotgan haydovchilar';
+
+  @override
+  String get nearbyCargoTitle => 'Yaqindagi yuklar';
+
+  @override
+  String get matchedCargoTitle => 'Sizga mos yuklar';
+
+  @override
+  String get urgentCargoTitle => 'Shoshilinch yuklar';
+
+  @override
+  String get trendingRoutesTitle => 'Yo\'nalishlar statistikasi';
+
+  @override
+  String get priceAnalyticsTitle => 'Narxlar qanday?';
+
+  @override
+  String get myRouteTitle => 'Sizning marshrutingiz';
+
+  @override
+  String get availableCapacityLabel => 'Bo\'sh joy';
+
+  @override
+  String get distanceLabel => 'Masofa';
+
+  @override
+  String get contactButton => 'Bog\'lanish';
+
+  @override
+  String get avgPriceLabel => 'O\'rtacha narx';
+
+  @override
+  String get lowestPriceLabel => 'Eng past';
+
+  @override
+  String get highestPriceLabel => 'Eng yuqori';
+
+  @override
+  String tonsValue(String tons) {
+    return '$tons tonna';
+  }
+
+  @override
+  String kmValue(String km) {
+    return '$km km';
+  }
+
+  @override
+  String priceValue(String price) {
+    return '$price so\'m';
+  }
+
+  @override
+  String cargoCountValue(int count) {
+    return '$count ta yuk';
+  }
+
+  @override
+  String driverCountValue(int count) {
+    return '$count ta haydovchi';
+  }
+
+  @override
+  String get availabilityOnlineTitle => 'Siz onlaynsiz';
+
+  @override
+  String get availabilityOfflineTitle =>
+      'Yaqin atrofdagi yuk jo\'natuvchilarga ko\'rinish uchun onlayn bo\'ling';
+
+  @override
+  String get notificationsTitle => 'Bildirishnomalar';
+
+  @override
+  String get noNotifications => 'Hozircha bildirishnoma yo\'q.';
+
+  @override
+  String get todayAroundYouLabel => 'Bugun atrofingizda';
+
+  @override
+  String get summaryDriversLabel => 'haydovchi';
+
+  @override
+  String get summaryCargoLabel => 'yuk so\'rovi';
+
+  @override
+  String get summaryUrgentLabel => 'shoshilinch';
+
+  @override
+  String greetingMorningValue(String name) {
+    return 'Xayrli tong, $name';
+  }
+
+  @override
+  String greetingAfternoonValue(String name) {
+    return 'Assalomu alaykum, $name';
+  }
+
+  @override
+  String greetingEveningValue(String name) {
+    return 'Xayrli kech, $name';
+  }
+
+  @override
+  String get smartSearchShipperHint => 'Yukingizni qayerga jo\'natmoqchisiz?';
+
+  @override
+  String get smartSearchDriverHint => 'Keyingi yukingizni toping';
+
+  @override
+  String get aiMatchLabel => 'AI moslik';
+
+  @override
+  String aiMatchPercentValue(int percent) {
+    return '$percent% mos';
+  }
+
+  @override
+  String get aiMatchNearby => 'Yaqin atrofda';
+
+  @override
+  String get aiMatchHighRating => 'Yuqori reyting';
+
+  @override
+  String get aiMatchRecommended => 'Tavsiya etilgan';
+
+  @override
+  String get onlineStatusLabel => 'Onlayn';
+
+  @override
+  String reviewsCountValue(int count) {
+    return '$count ta baho';
+  }
+
+  @override
+  String get etaLabel => 'Yetib borish vaqti';
+
+  @override
+  String etaHoursMinutesValue(int hours, int minutes) {
+    return '${hours}s ${minutes}daq';
+  }
+
+  @override
+  String etaMinutesOnlyValue(int minutes) {
+    return '${minutes}daq';
+  }
+
+  @override
+  String get countdownOverdue => 'Muddati o\'tdi';
+
+  @override
+  String countdownHoursMinutesValue(int hours, int minutes) {
+    return '${hours}s ${minutes}daq qoldi';
+  }
+
+  @override
+  String countdownMinutesOnlyValue(int minutes) {
+    return '${minutes}daq qoldi';
+  }
+
+  @override
+  String priceChangePercentValue(String percent) {
+    return '$percent% (bir haftada)';
+  }
+
+  @override
+  String get trendingRoutesMapHint => 'Yo\'nalishlar faolligi';
+
+  @override
+  String get marketOverviewTitle => 'Bugungi bozor';
+
+  @override
+  String get activeCargoLabel => 'Faol yuklar';
+
+  @override
+  String get activeDriversLabel => 'Faol haydovchilar';
+
+  @override
+  String get mostPopularRouteLabel => 'Eng ommabop yo\'nalish';
+
+  @override
+  String get emptyNearbyDrivers =>
+      'Hozircha yaqin atrofda onlayn haydovchi yo\'q. Birozdan so\'ng qayta tekshiring.';
+
+  @override
+  String get emptyNearbyCargo => 'Hozircha yaqin atrofda ochiq yuk yo\'q.';
+
+  @override
+  String get emptyMatchedCargo =>
+      'Hozircha sizga mos yuk yo\'q — paydo bo\'lganda xabar beramiz.';
+
+  @override
+  String get emptyUrgentCargo => 'Hozircha shoshilinch yuk yo\'q.';
+
+  @override
+  String get relativeJustNow => 'Hozirgina';
+
+  @override
+  String relativeMinutesAgoValue(int minutes) {
+    return '$minutes daqiqa oldin';
+  }
+
+  @override
+  String relativeHoursAgoValue(int hours) {
+    return '$hours soat oldin';
+  }
+
+  @override
+  String relativeDaysAgoValue(int days) {
+    return '$days kun oldin';
+  }
+
+  @override
+  String get fabPostCargoLabel => 'Yuk joylash';
+
+  @override
+  String get fabPublishRouteLabel => 'Marshrut e\'lon qilish';
+
+  @override
+  String get availabilitySheetTitle => 'Onlayn bo\'lish';
+
+  @override
+  String get availabilityOriginLabel => 'Qayerdan';
+
+  @override
+  String get availabilityOriginKnown => 'Joriy joylashuv';
+
+  @override
+  String get availabilityOriginUnknown => 'Joylashuv aniqlanmadi';
+
+  @override
+  String get availabilityDepartsAtLabel => 'Jo\'nash vaqti';
+
+  @override
+  String get availabilityDepartsAtHint => 'Vaqtni tanlang';
+
+  @override
+  String get availabilityPriceLabel => 'Narx';
+
+  @override
+  String get availabilityNotesLabel => 'Qo\'shimcha izoh';
+
+  @override
+  String get comingSoonLabel => 'Tez orada';
+
+  @override
+  String get availabilityGoOnlineButton => 'Onlayn bo\'lish';
 }

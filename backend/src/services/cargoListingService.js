@@ -3,6 +3,7 @@ const userService = require('./userService');
 const { emitListingUpdated, emitListingLocation } = require('../realtime');
 const { sendPush } = require('./pushService');
 const telegramClient = require('./telegramClient');
+const notificationService = require('./notificationService');
 
 // Fire-and-forget Telegram DM to whichever party has linked their chat —
 // a no-op if they haven't (see telegramLinkService). Mirrors sendPush's
@@ -65,7 +66,7 @@ function isValidPoint(point) {
   );
 }
 
-function validateListing({ cargoType, pickup, dropoff, price, weightTons }) {
+function validateListing({ cargoType, pickup, dropoff, price, weightTons, pickupDeadline }) {
   if (typeof cargoType !== 'string' || !cargoType.trim()) {
     return 'Cargo type is required.';
   }
@@ -84,6 +85,11 @@ function validateListing({ cargoType, pickup, dropoff, price, weightTons }) {
     (typeof weightTons !== 'number' || !Number.isFinite(weightTons) || weightTons <= 0 || weightTons > 200)
   ) {
     return 'Weight must be a positive number of tons (up to 200).';
+  }
+  // Pickup deadline is optional too — only listings that need to move fast
+  // ("Shoshilinch yuklar") set one.
+  if (pickupDeadline != null && Number.isNaN(new Date(pickupDeadline).getTime())) {
+    return 'Pickup deadline must be a valid date.';
   }
   return null;
 }
@@ -109,14 +115,22 @@ async function createListing(shipperId, payload) {
     return { ok: false, error };
   }
 
-  const { cargoType, description, pickup, dropoff, price, weightTons = null, requiredFeatures = {} } =
-    payload;
+  const {
+    cargoType,
+    description,
+    pickup,
+    dropoff,
+    price,
+    weightTons = null,
+    pickupDeadline = null,
+    requiredFeatures = {},
+  } = payload;
   const info = await db.run(
     `INSERT INTO cargo_listings
        (shipper_id, cargo_type, description, pickup_label, pickup_lat, pickup_lng,
-        dropoff_label, dropoff_lat, dropoff_lng, price, weight_tons,
+        dropoff_label, dropoff_lat, dropoff_lng, price, weight_tons, pickup_deadline,
         requires_refrigeration, requires_side_rear_tent, requires_lift, requires_tie_down_straps)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       shipperId,
       cargoType.trim(),
@@ -129,6 +143,7 @@ async function createListing(shipperId, payload) {
       dropoff.lng,
       price,
       weightTons,
+      pickupDeadline ? new Date(pickupDeadline).toISOString() : null,
       requiredFeatures.refrigerated ? 1 : 0,
       requiredFeatures.sideRearTent ? 1 : 0,
       requiredFeatures.lift ? 1 : 0,
@@ -149,12 +164,20 @@ async function updateListing(shipperId, listingId, payload) {
     return { ok: false, error };
   }
 
-  const { cargoType, description, pickup, dropoff, price, weightTons = null, requiredFeatures = {} } =
-    payload;
+  const {
+    cargoType,
+    description,
+    pickup,
+    dropoff,
+    price,
+    weightTons = null,
+    pickupDeadline = null,
+    requiredFeatures = {},
+  } = payload;
   const result = await db.run(
     `UPDATE cargo_listings
      SET cargo_type = ?, description = ?, pickup_label = ?, pickup_lat = ?, pickup_lng = ?,
-         dropoff_label = ?, dropoff_lat = ?, dropoff_lng = ?, price = ?, weight_tons = ?,
+         dropoff_label = ?, dropoff_lat = ?, dropoff_lng = ?, price = ?, weight_tons = ?, pickup_deadline = ?,
          requires_refrigeration = ?, requires_side_rear_tent = ?, requires_lift = ?, requires_tie_down_straps = ?
      WHERE id = ? AND shipper_id = ? AND status = 'open'`,
     [
@@ -168,6 +191,7 @@ async function updateListing(shipperId, listingId, payload) {
       dropoff.lng,
       price,
       weightTons,
+      pickupDeadline ? new Date(pickupDeadline).toISOString() : null,
       requiredFeatures.refrigerated ? 1 : 0,
       requiredFeatures.sideRearTent ? 1 : 0,
       requiredFeatures.lift ? 1 : 0,
@@ -271,15 +295,17 @@ async function acceptListing(driverId, listingId) {
 
   const listing = await findById(listingId);
   broadcastListing(listing);
+  const acceptedTitle = 'Haydovchi topildi!';
+  const acceptedBody = `${listing.driver_full_name || 'Haydovchi'} yukingizni qabul qildi.`;
   sendPush(listing.shipper_fcm_token, {
-    title: 'Haydovchi topildi!',
-    body: `${listing.driver_full_name || 'Haydovchi'} yukingizni qabul qildi.`,
+    title: acceptedTitle,
+    body: acceptedBody,
     data: { listingId: String(listingId), type: 'accepted' },
   });
-  notifyTelegram(
-    listing.shipper_telegram_chat_id,
-    `🚚 Haydovchi topildi!\n${listing.driver_full_name || 'Haydovchi'} yukingizni qabul qildi.`
-  );
+  notifyTelegram(listing.shipper_telegram_chat_id, `🚚 ${acceptedTitle}\n${acceptedBody}`);
+  notificationService.create(listing.shipper_id, 'accepted', acceptedTitle, acceptedBody, {
+    listingId,
+  });
   return { ok: true, listing };
 }
 
@@ -298,15 +324,17 @@ async function pickupListing(driverId, listingId) {
 
   const listing = await findById(listingId);
   broadcastListing(listing);
+  const pickupTitle = 'Yuk olib ketildi';
+  const pickupBody = "Haydovchi yukingizni yuklab oldi va yo'lda.";
   sendPush(listing.shipper_fcm_token, {
-    title: 'Yuk olib ketildi',
-    body: 'Haydovchi yukingizni yuklab oldi va yo\'lda.',
+    title: pickupTitle,
+    body: pickupBody,
     data: { listingId: String(listingId), type: 'in_transit' },
   });
-  notifyTelegram(
-    listing.shipper_telegram_chat_id,
-    "🚛 Yukingiz olib ketildi va yo'lda."
-  );
+  notifyTelegram(listing.shipper_telegram_chat_id, `🚛 ${pickupBody}`);
+  notificationService.create(listing.shipper_id, 'in_transit', pickupTitle, pickupBody, {
+    listingId,
+  });
   return { ok: true, listing };
 }
 
@@ -325,12 +353,17 @@ async function completeListing(driverId, listingId) {
 
   const listing = await findById(listingId);
   broadcastListing(listing);
+  const completeTitle = 'Yetkazib berildi!';
+  const completeBody = 'Yukingiz muvaffaqiyatli yetkazildi.';
   sendPush(listing.shipper_fcm_token, {
-    title: 'Yetkazib berildi!',
-    body: 'Yukingiz muvaffaqiyatli yetkazildi.',
+    title: completeTitle,
+    body: completeBody,
     data: { listingId: String(listingId), type: 'completed' },
   });
-  notifyTelegram(listing.shipper_telegram_chat_id, '✅ Yukingiz muvaffaqiyatli yetkazildi!');
+  notifyTelegram(listing.shipper_telegram_chat_id, `✅ ${completeBody}`);
+  notificationService.create(listing.shipper_id, 'completed', completeTitle, completeBody, {
+    listingId,
+  });
   return { ok: true, listing };
 }
 
@@ -373,15 +406,17 @@ async function releaseListing(driverId, listingId) {
 
   const listing = await findById(listingId);
   broadcastListing(listing);
+  const releaseTitle = 'Haydovchi voz kechdi';
+  const releaseBody = "Yukingiz yana ochiq e'lonlar ro'yxatiga qaytdi.";
   sendPush(listing.shipper_fcm_token, {
-    title: 'Haydovchi voz kechdi',
-    body: 'Yukingiz yana ochiq e\'lonlar ro\'yxatiga qaytdi.',
+    title: releaseTitle,
+    body: releaseBody,
     data: { listingId: String(listingId), type: 'open' },
   });
-  notifyTelegram(
-    listing.shipper_telegram_chat_id,
-    "↩️ Haydovchi voz kechdi. Yukingiz yana ochiq e'lonlar ro'yxatiga qaytdi."
-  );
+  notifyTelegram(listing.shipper_telegram_chat_id, `↩️ ${releaseTitle}. ${releaseBody}`);
+  notificationService.create(listing.shipper_id, 'open', releaseTitle, releaseBody, {
+    listingId,
+  });
   return { ok: true, listing };
 }
 
@@ -445,12 +480,15 @@ async function rateListing(raterId, listingId, { stars, comment }) {
     [listingId, raterId, rateeId, stars, comment ? String(comment).trim() : null]
   );
 
+  const rateTitle = 'Yangi baho';
+  const rateBody = `Sizga ${stars}★ baho berildi.`;
   sendPush(rateeToken, {
-    title: 'Yangi baho',
-    body: `Sizga ${stars}★ baho berildi.`,
+    title: rateTitle,
+    body: rateBody,
     data: { listingId: String(listingId), type: 'rated' },
   });
-  notifyTelegram(rateeChatId, `⭐ Sizga ${stars}★ baho berildi.`);
+  notifyTelegram(rateeChatId, `⭐ ${rateBody}`);
+  notificationService.create(rateeId, 'rated', rateTitle, rateBody, { listingId });
 
   const updatedListing = await findById(listingId);
   const [withRating] = await attachMyRatings([updatedListing], raterId);
@@ -518,6 +556,7 @@ function toPublicListing(row) {
     dropoff: { label: row.dropoff_label, lat: row.dropoff_lat, lng: row.dropoff_lng },
     price: row.price,
     weightTons: row.weight_tons ?? null,
+    pickupDeadline: row.pickup_deadline ?? null,
     status: row.status,
     driverId: row.driver_id,
     distanceKm: row.distanceKm ?? null,

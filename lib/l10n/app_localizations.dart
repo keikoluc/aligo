@@ -1221,6 +1221,474 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to log out?'**
   String get logoutConfirmText;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navLoads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loads'**
+  String get navLoads;
+
+  /// No description provided for @navMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get navMessages;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome!'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the best driver for your cargo'**
+  String get welcomeSubtitle;
+
+  /// No description provided for @greetingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello!'**
+  String get greetingTitle;
+
+  /// No description provided for @greetingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We found loads matching you'**
+  String get greetingSubtitle;
+
+  /// No description provided for @nearbyDriversTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers near you today'**
+  String get nearbyDriversTitle;
+
+  /// No description provided for @nearbyCargoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby loads'**
+  String get nearbyCargoTitle;
+
+  /// No description provided for @matchedCargoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loads matching you'**
+  String get matchedCargoTitle;
+
+  /// No description provided for @urgentCargoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent cargo'**
+  String get urgentCargoTitle;
+
+  /// No description provided for @trendingRoutesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending routes'**
+  String get trendingRoutesTitle;
+
+  /// No description provided for @priceAnalyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Market prices'**
+  String get priceAnalyticsTitle;
+
+  /// No description provided for @myRouteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your route'**
+  String get myRouteTitle;
+
+  /// No description provided for @availableCapacityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Available capacity'**
+  String get availableCapacityLabel;
+
+  /// No description provided for @distanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get distanceLabel;
+
+  /// No description provided for @contactButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get contactButton;
+
+  /// No description provided for @avgPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Average price'**
+  String get avgPriceLabel;
+
+  /// No description provided for @lowestPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get lowestPriceLabel;
+
+  /// No description provided for @highestPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get highestPriceLabel;
+
+  /// No description provided for @tonsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{tons} t'**
+  String tonsValue(String tons);
+
+  /// No description provided for @kmValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String kmValue(String km);
+
+  /// No description provided for @priceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} UZS'**
+  String priceValue(String price);
+
+  /// No description provided for @cargoCountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} loads'**
+  String cargoCountValue(int count);
+
+  /// No description provided for @driverCountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drivers'**
+  String driverCountValue(int count);
+
+  /// No description provided for @availabilityOnlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re online'**
+  String get availabilityOnlineTitle;
+
+  /// No description provided for @availabilityOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online to appear to nearby shippers'**
+  String get availabilityOfflineTitle;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet.'**
+  String get noNotifications;
+
+  /// No description provided for @todayAroundYouLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today around you'**
+  String get todayAroundYouLabel;
+
+  /// No description provided for @summaryDriversLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'drivers'**
+  String get summaryDriversLabel;
+
+  /// No description provided for @summaryCargoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'cargo requests'**
+  String get summaryCargoLabel;
+
+  /// No description provided for @summaryUrgentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'urgent'**
+  String get summaryUrgentLabel;
+
+  /// No description provided for @greetingMorningValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {name}'**
+  String greetingMorningValue(String name);
+
+  /// No description provided for @greetingAfternoonValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {name}'**
+  String greetingAfternoonValue(String name);
+
+  /// No description provided for @greetingEveningValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {name}'**
+  String greetingEveningValue(String name);
+
+  /// No description provided for @smartSearchShipperHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you want to send cargo?'**
+  String get smartSearchShipperHint;
+
+  /// No description provided for @smartSearchDriverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your next load'**
+  String get smartSearchDriverHint;
+
+  /// No description provided for @aiMatchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Match'**
+  String get aiMatchLabel;
+
+  /// No description provided for @aiMatchPercentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% match'**
+  String aiMatchPercentValue(int percent);
+
+  /// No description provided for @aiMatchNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby'**
+  String get aiMatchNearby;
+
+  /// No description provided for @aiMatchHighRating.
+  ///
+  /// In en, this message translates to:
+  /// **'High rating'**
+  String get aiMatchHighRating;
+
+  /// No description provided for @aiMatchRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get aiMatchRecommended;
+
+  /// No description provided for @onlineStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get onlineStatusLabel;
+
+  /// No description provided for @reviewsCountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reviews'**
+  String reviewsCountValue(int count);
+
+  /// No description provided for @etaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA'**
+  String get etaLabel;
+
+  /// No description provided for @etaHoursMinutesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String etaHoursMinutesValue(int hours, int minutes);
+
+  /// No description provided for @etaMinutesOnlyValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String etaMinutesOnlyValue(int minutes);
+
+  /// No description provided for @countdownOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline passed'**
+  String get countdownOverdue;
+
+  /// No description provided for @countdownHoursMinutesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m left'**
+  String countdownHoursMinutesValue(int hours, int minutes);
+
+  /// No description provided for @countdownMinutesOnlyValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m left'**
+  String countdownMinutesOnlyValue(int minutes);
+
+  /// No description provided for @priceChangePercentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% vs last week'**
+  String priceChangePercentValue(String percent);
+
+  /// No description provided for @trendingRoutesMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Route activity'**
+  String get trendingRoutesMapHint;
+
+  /// No description provided for @marketOverviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Market'**
+  String get marketOverviewTitle;
+
+  /// No description provided for @activeCargoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Cargo'**
+  String get activeCargoLabel;
+
+  /// No description provided for @activeDriversLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Drivers'**
+  String get activeDriversLabel;
+
+  /// No description provided for @mostPopularRouteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Most Popular Route'**
+  String get mostPopularRouteLabel;
+
+  /// No description provided for @emptyNearbyDrivers.
+  ///
+  /// In en, this message translates to:
+  /// **'No drivers online near you yet. Check back shortly.'**
+  String get emptyNearbyDrivers;
+
+  /// No description provided for @emptyNearbyCargo.
+  ///
+  /// In en, this message translates to:
+  /// **'No open loads near you right now.'**
+  String get emptyNearbyCargo;
+
+  /// No description provided for @emptyMatchedCargo.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching loads right now — we\'ll notify you when one appears.'**
+  String get emptyMatchedCargo;
+
+  /// No description provided for @emptyUrgentCargo.
+  ///
+  /// In en, this message translates to:
+  /// **'No urgent pickups right now.'**
+  String get emptyUrgentCargo;
+
+  /// No description provided for @relativeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get relativeJustNow;
+
+  /// No description provided for @relativeMinutesAgoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min ago'**
+  String relativeMinutesAgoValue(int minutes);
+
+  /// No description provided for @relativeHoursAgoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h ago'**
+  String relativeHoursAgoValue(int hours);
+
+  /// No description provided for @relativeDaysAgoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d ago'**
+  String relativeDaysAgoValue(int days);
+
+  /// No description provided for @fabPostCargoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Cargo'**
+  String get fabPostCargoLabel;
+
+  /// No description provided for @fabPublishRouteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish Route'**
+  String get fabPublishRouteLabel;
+
+  /// No description provided for @availabilitySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online'**
+  String get availabilitySheetTitle;
+
+  /// No description provided for @availabilityOriginLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin'**
+  String get availabilityOriginLabel;
+
+  /// No description provided for @availabilityOriginKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location'**
+  String get availabilityOriginKnown;
+
+  /// No description provided for @availabilityOriginUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Location unavailable'**
+  String get availabilityOriginUnknown;
+
+  /// No description provided for @availabilityDepartsAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure time'**
+  String get availabilityDepartsAtLabel;
+
+  /// No description provided for @availabilityDepartsAtHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time'**
+  String get availabilityDepartsAtHint;
+
+  /// No description provided for @availabilityPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get availabilityPriceLabel;
+
+  /// No description provided for @availabilityNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional notes'**
+  String get availabilityNotesLabel;
+
+  /// No description provided for @comingSoonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoonLabel;
+
+  /// No description provided for @availabilityGoOnlineButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online'**
+  String get availabilityGoOnlineButton;
 }
 
 class _AppLocalizationsDelegate

@@ -2,30 +2,26 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/app_config.dart';
-import '../../core/current_locale.dart';
 import '../../core/network/app_version_api.dart';
 import '../../core/network/push_service.dart';
-import '../../core/storage/locale_storage.dart';
-import '../../core/storage/session_storage.dart';
-import '../../core/storage/theme_storage.dart';
+import '../../core/network/support_api.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
-import '../../main.dart';
 import '../../models/user_model.dart';
-import '../../widgets/aligo_map_view.dart';
-import '../../widgets/destination_search_bar.dart';
-import '../auth/login_screen.dart';
+import '../../widgets/aligo_bottom_nav.dart';
 import '../cargo/my_deliveries_screen.dart';
 import '../cargo/my_shipments_screen.dart';
 import '../cargo/nearby_loads_screen.dart';
 import '../cargo/post_listing_screen.dart';
-import '../settings/telegram_link_screen.dart';
+import '../profile/profile_screen.dart';
 import '../support/support_chat_screen.dart';
+import 'dashboard_home_body.dart';
 
-/// Hub screen of the Aligo app: a live tracking map with a floating
-/// entry point into the current user's role-specific cargo flow
-/// (posting a shipment for shippers, browsing nearby loads for drivers).
+/// Hub screen of the Aligo app: a card-based, role-aware Home dashboard
+/// behind a bottom nav (rail on wide/web layouts) with 4 tabs plus a
+/// floating "+" action for the role's primary flow (post a shipment /
+/// find a nearby load).
 class HomeScreen extends StatefulWidget {
   final String token;
   final UserModel user;
@@ -39,14 +35,29 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   bool get _isShipper => widget.user.role == UserRole.shipper;
 
+  int _tabIndex = 0;
   AppVersionInfo? _updateInfo;
   bool _updateBannerDismissed = false;
+  late final List<Widget> _tabBodies;
 
   @override
   void initState() {
     super.initState();
     registerForPushNotifications(widget.token);
     _checkForUpdate();
+    _tabBodies = [
+      DashboardHomeBody(
+        token: widget.token,
+        user: widget.user,
+        onOpenMessages: () => _selectTab(2),
+        onSearchTap: _openRoleAction,
+      ),
+      _isShipper
+          ? MyShipmentsScreen(token: widget.token, user: widget.user)
+          : MyDeliveriesScreen(token: widget.token, user: widget.user),
+      SupportChatScreen(token: widget.token),
+      ProfileScreen(token: widget.token, user: widget.user),
+    ];
   }
 
   Future<void> _checkForUpdate() async {
@@ -60,6 +71,15 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void _selectTab(int index) {
+    setState(() => _tabIndex = index);
+    if (index == 2) {
+      // Fire-and-forget: clears the chat unread badge shown on the
+      // dashboard header as soon as the user opens the tab.
+      SupportApi().markRead(widget.token);
+    }
+  }
+
   void _openRoleAction() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -70,79 +90,92 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  List<NavItemData> _navItems(AppLocalizations l10n) => [
+    NavItemData(icon: Icons.home_outlined, selectedIcon: Icons.home, label: l10n.navHome),
+    NavItemData(
+      icon: Icons.local_shipping_outlined,
+      selectedIcon: Icons.local_shipping,
+      label: l10n.navLoads,
+    ),
+    NavItemData(
+      icon: Icons.chat_bubble_outline,
+      selectedIcon: Icons.chat_bubble,
+      label: l10n.navMessages,
+    ),
+    NavItemData(icon: Icons.person_outline, selectedIcon: Icons.person, label: l10n.navProfile),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      drawer: _AligoDrawer(token: widget.token, user: widget.user),
-      body: Builder(
-        builder: (scaffoldContext) {
-          return Stack(
-            children: [
-              const Positioned.fill(child: AligoMapView()),
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.sm,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: DestinationSearchBar(
-                          onTap: _openRoleAction,
-                          onMenuTap: () =>
-                              Scaffold.of(scaffoldContext).openDrawer(),
-                          hintText: _isShipper
-                              ? AppLocalizations.of(context)!.whereToSendCargo
-                              : AppLocalizations.of(context)!.findNearbyLoads,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      const _ThemeQuickToggle(),
-                      const SizedBox(width: AppSpacing.sm),
-                      const _LanguageQuickToggle(),
-                    ],
-                  ),
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final items = _navItems(l10n);
+    final IconData actionIcon = _isShipper ? Icons.add : Icons.search;
+    final String actionLabel = _isShipper ? l10n.fabPostCargoLabel : l10n.fabPublishRouteLabel;
+
+    final Widget content = Stack(
+      children: [
+        IndexedStack(index: _tabIndex, children: _tabBodies),
+        if (_updateInfo != null && !_updateBannerDismissed)
+          Positioned(
+            left: AppSpacing.md,
+            right: AppSpacing.md,
+            bottom: AppSpacing.md,
+            child: SafeArea(
+              top: false,
+              child: _UpdateBanner(
+                versionName: _updateInfo!.latestVersionName,
+                onDownload: () => launchUrl(
+                  Uri.parse(_updateInfo!.downloadUrl),
+                  mode: LaunchMode.externalApplication,
                 ),
+                onDismiss: () => setState(() => _updateBannerDismissed = true),
               ),
-              Positioned(
-                right: AppSpacing.md,
-                bottom:
-                    MediaQuery.of(context).size.height * 0.42 + AppSpacing.md,
-                child: FloatingActionButton(
-                  heroTag: 'locate-me',
-                  backgroundColor:
-                      Theme.of(context).brightness == Brightness.dark
-                      ? AppColors.surfaceDark
-                      : AppColors.white,
-                  foregroundColor: Theme.of(context).colorScheme.onSurface,
-                  elevation: 4,
-                  onPressed: () {},
-                  child: const Icon(Icons.my_location),
+            ),
+          ),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isWide = constraints.maxWidth >= AppBreakpoints.web;
+        if (isWide) {
+          return Scaffold(
+            body: Row(
+              children: [
+                AligoNavigationRail(
+                  items: items,
+                  selectedIndex: _tabIndex,
+                  onSelect: _selectTab,
+                  onAction: _openRoleAction,
+                  actionIcon: actionIcon,
+                  actionLabel: actionLabel,
                 ),
-              ),
-              if (_updateInfo != null && !_updateBannerDismissed)
-                Positioned(
-                  left: AppSpacing.md,
-                  right: AppSpacing.md,
-                  bottom: AppSpacing.md,
+                Expanded(
                   child: SafeArea(
-                    top: false,
-                    child: _UpdateBanner(
-                      versionName: _updateInfo!.latestVersionName,
-                      onDownload: () => launchUrl(
-                        Uri.parse(_updateInfo!.downloadUrl),
-                        mode: LaunchMode.externalApplication,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 960),
+                        child: content,
                       ),
-                      onDismiss: () =>
-                          setState(() => _updateBannerDismissed = true),
                     ),
                   ),
                 ),
-            ],
+              ],
+            ),
           );
-        },
-      ),
+        }
+        return Scaffold(
+          body: content,
+          bottomNavigationBar: AligoBottomNav(
+            items: items,
+            selectedIndex: _tabIndex,
+            onSelect: _selectTab,
+            onAction: _openRoleAction,
+            actionIcon: actionIcon,
+            actionLabel: actionLabel,
+          ),
+        );
+      },
     );
   }
 }
@@ -212,248 +245,6 @@ class _UpdateBanner extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _AligoDrawer extends StatelessWidget {
-  final String token;
-  final UserModel user;
-
-  const _AligoDrawer({required this.token, required this.user});
-
-  @override
-  Widget build(BuildContext context) {
-    final bool isShipper = user.role == UserRole.shipper;
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-
-    return Drawer(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            CircleAvatar(
-              radius: 32,
-              backgroundColor: AppColors.slate,
-              child: const Icon(Icons.person, color: AppColors.amber, size: 32),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              user.fullName ?? l10n.aligoCargo,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            Text(
-              l10n.premiumLogisticsAccount,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const Divider(height: AppSpacing.xl),
-            if (isShipper)
-              ListTile(
-                leading: const Icon(Icons.local_shipping_outlined),
-                title: Text(l10n.myShipments),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          MyShipmentsScreen(token: token, user: user),
-                    ),
-                  );
-                },
-              )
-            else
-              ListTile(
-                leading: const Icon(Icons.local_shipping_outlined),
-                title: Text(l10n.myDeliveries),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          MyDeliveriesScreen(token: token, user: user),
-                    ),
-                  );
-                },
-              ),
-            ListTile(
-              leading: const Icon(Icons.receipt_long_outlined),
-              title: Text(l10n.paymentsInvoices),
-            ),
-            ListTile(
-              leading: const Icon(Icons.support_agent_outlined),
-              title: Text(l10n.support),
-              onTap: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => SupportChatScreen(token: token),
-                  ),
-                );
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.send),
-              title: Text(l10n.telegramTitle),
-              onTap: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        TelegramLinkScreen(token: token, user: user),
-                  ),
-                );
-              },
-            ),
-            const Divider(height: AppSpacing.xl),
-            ListTile(
-              leading: Icon(Icons.logout, color: Theme.of(context).colorScheme.error),
-              title: Text(
-                l10n.logout,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-              onTap: () => _confirmLogout(context, l10n),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _confirmLogout(BuildContext context, AppLocalizations l10n) async {
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.logout),
-        content: Text(l10n.logoutConfirmText),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(MaterialLocalizations.of(dialogContext).cancelButtonLabel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              l10n.logout,
-              style: TextStyle(color: Theme.of(dialogContext).colorScheme.error),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-
-    await SessionStorage().clear();
-    if (!context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
-  }
-}
-
-/// Small circular button on the home top bar that switches the app's
-/// appearance between light and dark in a single tap, instead of
-/// sending the user to a dedicated settings screen for it.
-///
-/// Only two states, not three: a fresh install still opens in whatever
-/// [ThemeMode.system] resolves to (set once at boot in main.dart), but
-/// this button itself only ever toggles between explicit light and
-/// dark — tapping it while still on the system default switches to
-/// whichever of the two isn't currently showing.
-class _ThemeQuickToggle extends StatelessWidget {
-  const _ThemeQuickToggle();
-
-  Future<void> _toggleTheme(BuildContext context, bool isDark) async {
-    final ThemeMode next = isDark ? ThemeMode.light : ThemeMode.dark;
-    await ThemeStorage().saveThemeMode(next.name);
-    if (!context.mounted) return;
-    AligoApp.setThemeMode(context, next);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color surface = isDark ? AppColors.surfaceDark : AppColors.white;
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final String label = isDark ? l10n.themeDarkLabel : l10n.themeLightLabel;
-
-    // A plain icon button says nothing to a screen reader — announce
-    // both what this control is and which of the two states it's in.
-    return Semantics(
-      button: true,
-      label: '${l10n.themeToggleLabel}: $label',
-      child: Tooltip(
-        message: label,
-        child: Material(
-          color: surface,
-          shape: const CircleBorder(),
-          elevation: 6,
-          shadowColor: Colors.black.withValues(alpha: 0.15),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () => _toggleTheme(context, isDark),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: ExcludeSemantics(
-                child: Icon(
-                  isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Small circular button on the home top bar that cycles the app's
-/// language (uz → ru → en → …) in a single tap, instead of sending the
-/// user to a dedicated language picker screen for it.
-class _LanguageQuickToggle extends StatelessWidget {
-  const _LanguageQuickToggle();
-
-  static const List<String> _cycle = ['uz', 'ru', 'en'];
-
-  Future<void> _cycleLanguage(BuildContext context, Locale current) async {
-    final int index = _cycle.indexOf(current.languageCode);
-    final String next = _cycle[(index + 1) % _cycle.length];
-    await LocaleStorage().saveLanguageCode(next);
-    if (!context.mounted) return;
-    AligoApp.setLocale(context, Locale(next));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color surface = isDark ? AppColors.surfaceDark : AppColors.white;
-
-    return ValueListenableBuilder<Locale>(
-      valueListenable: currentLocaleNotifier,
-      builder: (context, locale, _) {
-        return Material(
-          color: surface,
-          shape: const CircleBorder(),
-          elevation: 6,
-          shadowColor: Colors.black.withValues(alpha: 0.15),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () => _cycleLanguage(context, locale),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Text(
-                locale.languageCode.toUpperCase(),
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }

@@ -50,6 +50,21 @@ router.put('/push-token', requireAuth, async (req, res) => {
   return res.json({ ok: true });
 });
 
+router.put('/availability', requireAuth, async (req, res) => {
+  const { isAvailable, lat, lng, dropoff, departsAt } = req.body || {};
+  const result = await profileService.setAvailability(req.userId, {
+    isAvailable,
+    lat,
+    lng,
+    dropoff,
+    departsAt,
+  });
+  if (!result.ok) {
+    return res.status(400).json({ error: t(result.error, req.locale) });
+  }
+  return res.json({ user: userService.toPublicUser(result.user) });
+});
+
 router.get('/telegram/status', requireAuth, async (req, res) => {
   const user = await userService.findById(req.userId);
   return res.json({ linked: !!user.telegram_chat_id });
