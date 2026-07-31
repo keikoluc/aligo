@@ -7,8 +7,17 @@ class SessionStorage {
 
   final FlutterSecureStorage _storage;
 
+  // resetOnError defaults to true in flutter_secure_storage, which wipes
+  // the token permanently on any transient Android Keystore read error —
+  // silently signing the user out for good on their next normal app
+  // launch. A read failure should just mean "try again later", not
+  // "delete the session".
   SessionStorage({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+    : _storage =
+          storage ??
+          const FlutterSecureStorage(
+            aOptions: AndroidOptions(resetOnError: false),
+          );
 
   Future<void> saveToken(String token) =>
       _storage.write(key: _tokenKey, value: token);

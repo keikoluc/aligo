@@ -136,12 +136,13 @@ class _AligoAppState extends State<AligoApp> {
 
     // Only a backend-confirmed invalid/expired token (401) should sign
     // the user out. Anything else — a flaky connection, or the backend
-    // free-tier instance still waking up right after the user just
-    // finished OTP verification — used to be treated the same way,
-    // silently discarding an otherwise valid session and bouncing a
-    // brand-new user straight back to the login screen. Retry those
-    // instead of giving up on the first hiccup.
-    const int maxAttempts = 3;
+    // free-tier Render instance waking up from an idle sleep (can take
+    // ~50s) — used to be treated the same way, silently discarding an
+    // otherwise valid session and bouncing a brand-new user straight
+    // back to the login screen. Retry those instead of giving up on the
+    // first hiccup; the backoff below adds up to ~65s across 6 attempts
+    // to comfortably outlast a cold start.
+    const int maxAttempts = 6;
     for (int attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         final UserModel user = await ProfileApi().getMe(token: token);
@@ -156,7 +157,7 @@ class _AligoAppState extends State<AligoApp> {
         if (attempt == maxAttempts) {
           return _SessionResumeErrorScreen(onRetry: _retryResumeSession);
         }
-        await Future.delayed(Duration(seconds: attempt * 2));
+        await Future.delayed(Duration(seconds: attempt * 5));
       }
     }
     return const LoginScreen();
@@ -190,7 +191,9 @@ class _AligoAppState extends State<AligoApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: !_checkedStoredLocale
-          ? const Scaffold(body: SizedBox.shrink())
+          ? const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            )
           : _initialHome,
     );
   }
