@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/storage/theme_storage.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../../main.dart';
 import '../../models/dashboard_model.dart';
 import '../../models/user_model.dart';
 
@@ -18,6 +20,7 @@ class HeroSection extends StatelessWidget {
   final DashboardBadges badges;
   final VoidCallback onOpenNotifications;
   final VoidCallback onOpenMessages;
+  final VoidCallback onOpenProfile;
 
   const HeroSection({
     super.key,
@@ -28,6 +31,7 @@ class HeroSection extends StatelessWidget {
     required this.badges,
     required this.onOpenNotifications,
     required this.onOpenMessages,
+    required this.onOpenProfile,
   });
 
   String _greeting(AppLocalizations l10n) {
@@ -78,6 +82,10 @@ class HeroSection extends StatelessWidget {
               count: badges.unreadMessages,
               onTap: onOpenMessages,
             ),
+            const SizedBox(width: AppSpacing.sm),
+            const _ThemeToggleButton(),
+            const SizedBox(width: AppSpacing.sm),
+            _AvatarButton(user: user, onTap: onOpenProfile),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -210,6 +218,69 @@ class _BadgeIcon extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Same toggle as the Profile tab's theme tile — reuses the exact same
+/// persist-then-apply calls (`ThemeStorage` + `AligoApp.setThemeMode`) so
+/// the header shortcut and the Profile settings stay in sync.
+class _ThemeToggleButton extends StatelessWidget {
+  const _ThemeToggleButton();
+
+  Future<void> _toggleTheme(BuildContext context, bool isDark) async {
+    final ThemeMode next = isDark ? ThemeMode.light : ThemeMode.dark;
+    await ThemeStorage().saveThemeMode(next.name);
+    if (!context.mounted) return;
+    AligoApp.setThemeMode(context, next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    return IconButton(
+      onPressed: () => _toggleTheme(context, isDark),
+      icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+    );
+  }
+}
+
+/// Compact avatar shown in the dashboard header — the user's initials on
+/// a brand-blue circle, tapping it opens the Profile tab.
+class _AvatarButton extends StatelessWidget {
+  final UserModel user;
+  final VoidCallback onTap;
+
+  const _AvatarButton({required this.user, required this.onTap});
+
+  String get _initials {
+    final String? name = user.fullName?.trim();
+    if (name == null || name.isEmpty) return '?';
+    final List<String> parts = name.split(RegExp(r'\s+'));
+    final String first = parts[0].substring(0, 1);
+    final String second = parts.length > 1 ? parts[1].substring(0, 1) : '';
+    return (first + second).toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: user.fullName,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: 36,
+          height: 36,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(color: AppColors.primaryBlue, shape: BoxShape.circle),
+          child: Text(
+            _initials,
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+          ),
+        ),
+      ),
     );
   }
 }

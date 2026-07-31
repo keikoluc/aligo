@@ -31,6 +31,7 @@ class DashboardHomeBody extends StatefulWidget {
   final String token;
   final UserModel user;
   final VoidCallback onOpenMessages;
+  final VoidCallback onOpenProfile;
   final VoidCallback onSearchTap;
 
   const DashboardHomeBody({
@@ -38,6 +39,7 @@ class DashboardHomeBody extends StatefulWidget {
     required this.token,
     required this.user,
     required this.onOpenMessages,
+    required this.onOpenProfile,
     required this.onSearchTap,
   });
 
@@ -144,6 +146,7 @@ class _DashboardHomeBodyState extends State<DashboardHomeBody> {
                     ),
                   ),
                   onOpenMessages: widget.onOpenMessages,
+                  onOpenProfile: widget.onOpenProfile,
                 ),
               ),
               if (data.latestNotification != null) ...[
@@ -296,12 +299,14 @@ class _SearchPill extends StatelessWidget {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 18),
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       decoration: BoxDecoration(
         color: isDark ? AppColors.surfaceDark : AppColors.white,
         borderRadius: BorderRadius.circular(AppRadius.pill),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, 4)),
+          BoxShadow(color: AppColors.primaryBlue.withValues(alpha: 0.14), blurRadius: 24, offset: const Offset(0, 8)),
         ],
       ),
       child: Row(

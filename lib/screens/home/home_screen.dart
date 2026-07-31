@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../core/auth/logout_flow.dart';
 import '../../core/config/app_config.dart';
 import '../../core/network/app_version_api.dart';
 import '../../core/network/push_service.dart';
@@ -36,6 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool get _isShipper => widget.user.role == UserRole.shipper;
 
   int _tabIndex = 0;
+  bool _railCollapsed = false;
   AppVersionInfo? _updateInfo;
   bool _updateBannerDismissed = false;
   late final List<Widget> _tabBodies;
@@ -50,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
         token: widget.token,
         user: widget.user,
         onOpenMessages: () => _selectTab(2),
+        onOpenProfile: () => _selectTab(3),
         onSearchTap: _openRoleAction,
       ),
       _isShipper
@@ -149,6 +152,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   onAction: _openRoleAction,
                   actionIcon: actionIcon,
                   actionLabel: actionLabel,
+                  collapsed: _railCollapsed,
+                  onToggleCollapse: () => setState(() => _railCollapsed = !_railCollapsed),
+                  onLogout: () => confirmLogout(context, l10n),
+                  logoutLabel: l10n.logout,
                 ),
                 Expanded(
                   child: SafeArea(

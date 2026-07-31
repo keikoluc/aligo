@@ -100,7 +100,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           side: BorderSide(color: scheme.outline.withValues(alpha: 0.5)),
         ),
       ),
@@ -226,7 +226,7 @@ class AppTheme {
       ),
       displayMedium: TextStyle(
         fontSize: 32,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
         color: primaryText,
         letterSpacing: -0.5,
         height: 1.15,
@@ -243,7 +243,7 @@ class AppTheme {
         color: primaryText,
       ),
       titleLarge: TextStyle(
-        fontSize: 20,
+        fontSize: 22,
         fontWeight: FontWeight.w700,
         color: primaryText,
       ),
@@ -318,6 +318,33 @@ class AppRadius {
   static const double xl = 20;
   static const double xxl = 28;
   static const double pill = 999;
+}
+
+/// Reusable soft-shadow presets for the "floating card" look — consumed
+/// by the dashboard card redesign so every card gets the same elevation
+/// feel instead of one-off `BoxShadow` literals per widget.
+class AppShadows {
+  AppShadows._();
+
+  static List<BoxShadow> get card => [
+    BoxShadow(
+      color: Colors.black.withValues(alpha: 0.06),
+      blurRadius: 16,
+      offset: const Offset(0, 4),
+    ),
+  ];
+
+  static List<BoxShadow> get floating => [
+    BoxShadow(
+      color: Colors.black.withValues(alpha: 0.08),
+      blurRadius: 24,
+      offset: const Offset(0, 8),
+    ),
+  ];
+
+  static List<BoxShadow> glow(Color color) => [
+    BoxShadow(color: color.withValues(alpha: 0.18), blurRadius: 20, offset: const Offset(0, 6)),
+  ];
 }
 
 /// Width thresholds for switching between a phone-style single-column

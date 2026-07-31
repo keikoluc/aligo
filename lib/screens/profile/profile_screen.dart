@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../core/auth/logout_flow.dart';
 import '../../core/current_locale.dart';
 import '../../core/storage/locale_storage.dart';
-import '../../core/storage/session_storage.dart';
 import '../../core/storage/theme_storage.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main.dart';
 import '../../models/user_model.dart';
-import '../auth/login_screen.dart';
 import '../settings/telegram_link_screen.dart';
 
 /// "Profil" tab of the Home dashboard — absorbs what used to live in the
@@ -70,7 +69,7 @@ class ProfileScreen extends StatelessWidget {
                 l10n.logout,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
-              onTap: () => _confirmLogout(context, l10n),
+              onTap: () => confirmLogout(context, l10n),
             ),
           ),
         ],
@@ -78,36 +77,6 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _confirmLogout(BuildContext context, AppLocalizations l10n) async {
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.logout),
-        content: Text(l10n.logoutConfirmText),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(MaterialLocalizations.of(dialogContext).cancelButtonLabel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              l10n.logout,
-              style: TextStyle(color: Theme.of(dialogContext).colorScheme.error),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-
-    await SessionStorage().clear();
-    if (!context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
-  }
 }
 
 class _AccountHeader extends StatelessWidget {

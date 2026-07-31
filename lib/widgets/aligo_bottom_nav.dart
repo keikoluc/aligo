@@ -81,12 +81,26 @@ class AligoNavigationRail extends StatelessWidget {
   final IconData actionIcon;
   final String? actionLabel;
 
+  /// Whether the rail is pinned to its narrow, icon-only width.
+  final bool collapsed;
+  final VoidCallback onToggleCollapse;
+
+  /// Bottom-of-rail "Chiqish" shortcut — the one account action not
+  /// already reachable via [items] (Profile/Support are already tabs in
+  /// the list above, so they aren't duplicated here).
+  final VoidCallback onLogout;
+  final String logoutLabel;
+
   const AligoNavigationRail({
     super.key,
     required this.items,
     required this.selectedIndex,
     required this.onSelect,
     required this.onAction,
+    required this.collapsed,
+    required this.onToggleCollapse,
+    required this.onLogout,
+    required this.logoutLabel,
     this.actionIcon = Icons.add,
     this.actionLabel,
   }) : assert(items.length == 4);
@@ -95,20 +109,33 @@ class AligoNavigationRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color surface = isDark ? AppColors.surfaceDark : AppColors.white;
+    final bool showLabels = !collapsed;
+    final String? effectiveActionLabel = showLabels ? actionLabel : null;
 
     return Material(
       color: surface,
       elevation: 4,
       child: SafeArea(
-        child: SizedBox(
-          width: actionLabel != null ? 200 : 88,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          width: collapsed ? 88 : 200,
           child: Column(
             children: [
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.sm),
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  icon: Icon(collapsed ? Icons.chevron_right : Icons.chevron_left),
+                  tooltip: collapsed ? 'Expand' : 'Collapse',
+                  onPressed: onToggleCollapse,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                child: actionLabel != null
-                    ? _ExtendedActionButton(icon: actionIcon, label: actionLabel!, onTap: onAction)
+                child: effectiveActionLabel != null
+                    ? _ExtendedActionButton(icon: actionIcon, label: effectiveActionLabel, onTap: onAction)
                     : _ActionButton(icon: actionIcon, onTap: onAction),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -120,8 +147,42 @@ class AligoNavigationRail extends StatelessWidget {
                     selected: selectedIndex == i,
                     onTap: () => onSelect(i),
                     vertical: true,
+                    showLabel: showLabels,
                   ),
                 ),
+              const Spacer(),
+              const Divider(height: 1, indent: AppSpacing.md, endIndent: AppSpacing.md),
+              const SizedBox(height: AppSpacing.xs),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  onTap: onLogout,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                    child: Row(
+                      mainAxisAlignment: showLabels ? MainAxisAlignment.start : MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.logout, color: Theme.of(context).colorScheme.error, size: 22),
+                        if (showLabels) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              logoutLabel,
+                              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
             ],
           ),
         ),
@@ -216,49 +277,117 @@ class _ExtendedActionButton extends StatelessWidget {
   }
 }
 
-class _NavItem extends StatelessWidget {
+class _NavItem extends StatefulWidget {
   final NavItemData data;
   final bool selected;
   final VoidCallback onTap;
   final bool vertical;
+
+  /// Whether to show the text label under the icon. Only meaningful when
+  /// [vertical] is true (the collapsed rail hides labels); the bottom nav
+  /// always shows its label regardless of this flag.
+  final bool showLabel;
 
   const _NavItem({
     required this.data,
     required this.selected,
     required this.onTap,
     this.vertical = false,
+    this.showLabel = true,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final Color color = selected
-        ? AppColors.primaryBlue
-        : Theme.of(context).colorScheme.onSurfaceVariant;
+  State<_NavItem> createState() => _NavItemState();
+}
 
-    return Semantics(
+class _NavItemState extends State<_NavItem> {
+  bool _hovering = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool selected = widget.selected;
+    final NavItemData data = widget.data;
+    final Color unselectedColor = Theme.of(context).colorScheme.onSurfaceVariant;
+    final Color iconColor = selected ? Colors.white : unselectedColor;
+    final Color labelColor = selected ? AppColors.primaryBlue : unselectedColor;
+
+    // The rail (vertical) gets the "premium sidebar" treatment — a filled
+    // pill behind the selected icon plus a left indicator bar. The bottom
+    // nav (horizontal, phone-width) is left exactly as it was: a plain
+    // icon-swap + color change, no background/hover chip.
+    final Widget iconBadge = widget.vertical
+        ? AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: selected
+                  ? AppColors.primaryBlue
+                  : (_hovering ? AppColors.primaryBlue.withValues(alpha: 0.08) : Colors.transparent),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
+            alignment: Alignment.center,
+            child: Icon(selected ? data.selectedIcon : data.icon, color: iconColor, size: 24),
+          )
+        : Icon(selected ? data.selectedIcon : data.icon, color: labelColor, size: 24);
+
+    final bool showLabel = !widget.vertical || widget.showLabel;
+
+    final Widget content = Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        iconBadge,
+        if (showLabel) ...[
+          const SizedBox(height: 2),
+          Text(
+            data.label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: labelColor),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ],
+    );
+
+    final Widget tappable = Semantics(
       button: true,
       selected: selected,
       label: data.label,
       child: InkWell(
-        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        onTap: widget.onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: vertical ? AppSpacing.sm : 0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(selected ? data.selectedIcon : data.icon, color: color, size: 24),
-              const SizedBox(height: 2),
-              Text(
-                data.label,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+          padding: EdgeInsets.symmetric(vertical: widget.vertical ? AppSpacing.sm : 0),
+          child: content,
         ),
       ),
+    );
+
+    final Widget hoverable = MouseRegion(
+      onEnter: (_) => setState(() => _hovering = true),
+      onExit: (_) => setState(() => _hovering = false),
+      child: tappable,
+    );
+
+    if (!widget.vertical) return hoverable;
+
+    return Row(
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          width: 3,
+          height: 24,
+          margin: const EdgeInsets.only(right: 4),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primaryBlue : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+        ),
+        Expanded(child: hoverable),
+      ],
     );
   }
 }
