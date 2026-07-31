@@ -135,13 +135,19 @@ class _AligoAppState extends State<AligoApp> {
     if (token == null) return const LoginScreen();
 
     // Only a backend-confirmed invalid/expired token (401) should sign
-    // the user out. Anything else — a flaky connection, or the backend
-    // free-tier Render instance waking up from an idle sleep (can take
-    // ~50s) — used to be treated the same way, silently discarding an
-    // otherwise valid session and bouncing a brand-new user straight
-    // back to the login screen. Retry those instead of giving up on the
-    // first hiccup; the backoff below adds up to ~65s across 6 attempts
-    // to comfortably outlast a cold start.
+    // the user out. A flaky connection, or the backend free-tier Render
+    // instance waking up from an idle sleep (can take ~50s), used to be
+    // treated the same way, silently discarding an otherwise valid
+    // session and bouncing a brand-new user straight back to the login
+    // screen. Retry those instead of giving up on the first hiccup; the
+    // backoff below adds up to ~65s across 6 attempts to comfortably
+    // outlast a cold start.
+    //
+    // Any other *confirmed* HTTP response (statusCode != null — e.g. a
+    // 403 for a blocked account) is not a connectivity problem and will
+    // never succeed no matter how long we retry, so surface its real
+    // message immediately instead of burning through the backoff and
+    // then lying with "couldn't reach server".
     const int maxAttempts = 6;
     for (int attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
@@ -153,6 +159,12 @@ class _AligoAppState extends State<AligoApp> {
         if (err is ApiException && err.statusCode == 401) {
           await _sessionStorage.clear();
           return const LoginScreen();
+        }
+        if (err is ApiException && err.statusCode != null) {
+          return _SessionResumeErrorScreen(
+            message: err.message,
+            onRetry: _retryResumeSession,
+          );
         }
         if (attempt == maxAttempts) {
           return _SessionResumeErrorScreen(onRetry: _retryResumeSession);
@@ -206,7 +218,11 @@ class _AligoAppState extends State<AligoApp> {
 class _SessionResumeErrorScreen extends StatefulWidget {
   final Future<void> Function() onRetry;
 
-  const _SessionResumeErrorScreen({required this.onRetry});
+  /// Overrides the generic "couldn't reach server" copy when the backend
+  /// actually responded with a specific reason (e.g. a blocked account).
+  final String? message;
+
+  const _SessionResumeErrorScreen({required this.onRetry, this.message});
 
   @override
   State<_SessionResumeErrorScreen> createState() =>
@@ -235,7 +251,10 @@ class _SessionResumeErrorScreenState extends State<_SessionResumeErrorScreen> {
               children: [
                 const Icon(Icons.wifi_off_rounded, size: 48),
                 const SizedBox(height: AppSpacing.md),
-                Text(l10n.couldNotReachServer, textAlign: TextAlign.center),
+                Text(
+                  widget.message ?? l10n.couldNotReachServer,
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 PrimaryButton(
                   label: l10n.retryButton,
