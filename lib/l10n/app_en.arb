@@ -380,5 +380,11 @@
   "availabilityPriceLabel": "Price",
   "availabilityNotesLabel": "Additional notes",
   "comingSoonLabel": "Coming soon",
-  "availabilityGoOnlineButton": "Go online"
+  "availabilityGoOnlineButton": "Go online",
+
+  "detailsButton": "Details",
+  "searchHeroTitle": "Where are you sending your cargo?",
+  "destinationLabel": "Destination",
+  "weightLabel": "Weight",
+  "searchButton": "Search"
 }

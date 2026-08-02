@@ -161,7 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: SafeArea(
                     child: Center(
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 960),
+                        constraints: const BoxConstraints(maxWidth: 1400),
                         child: content,
                       ),
                     ),

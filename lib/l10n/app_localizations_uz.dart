@@ -881,4 +881,19 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get availabilityGoOnlineButton => 'Onlayn bo\'lish';
+
+  @override
+  String get detailsButton => 'Batafsil';
+
+  @override
+  String get searchHeroTitle => 'Yukingizni qayerga yubormoqchisiz?';
+
+  @override
+  String get destinationLabel => 'Qayerga';
+
+  @override
+  String get weightLabel => 'Og\'irligi';
+
+  @override
+  String get searchButton => 'Qidirish';
 }

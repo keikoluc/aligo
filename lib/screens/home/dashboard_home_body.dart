@@ -4,7 +4,6 @@ import '../../core/network/api_exception.dart';
 import '../../core/network/cargo_api.dart';
 import '../../core/network/dashboard_api.dart';
 import '../../core/network/notifications_api.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cargo_listing_model.dart';
@@ -19,9 +18,9 @@ import '../../widgets/dashboard/hero_section.dart';
 import '../../widgets/dashboard/market_overview_card.dart';
 import '../../widgets/dashboard/nearby_driver_card.dart';
 import '../../widgets/dashboard/notification_preview_tile.dart';
-import '../../widgets/dashboard/pressable_scale.dart';
 import '../../widgets/dashboard/price_analytics_card.dart';
 import '../../widgets/dashboard/route_timeline_card.dart';
+import '../../widgets/dashboard/search_hero.dart';
 import '../../widgets/dashboard/trending_route_card.dart';
 import '../../widgets/dashboard/trending_routes_map.dart';
 import 'notifications_screen.dart';
@@ -166,10 +165,7 @@ class _DashboardHomeBodyState extends State<DashboardHomeBody> {
               const SizedBox(height: AppSpacing.lg),
               FadeSlideIn(
                 index: nextIndex(),
-                child: PressableScale(
-                  onTap: widget.onSearchTap,
-                  child: _SearchPill(isShipper: _isShipper),
-                ),
+                child: SearchHero(isShipper: _isShipper, onSearchTap: widget.onSearchTap),
               ),
               const SizedBox(height: AppSpacing.lg),
               if (!_isShipper) ...[
@@ -288,44 +284,6 @@ class _HomeData {
   const _HomeData({required this.home, required this.myRoute, this.latestNotification});
 }
 
-class _SearchPill extends StatelessWidget {
-  final bool isShipper;
-
-  const _SearchPill({required this.isShipper});
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDark : AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, 4)),
-          BoxShadow(color: AppColors.primaryBlue.withValues(alpha: 0.14), blurRadius: 24, offset: const Offset(0, 8)),
-        ],
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.search, color: AppColors.primaryBlue),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              isShipper ? l10n.smartSearchShipperHint : l10n.smartSearchDriverHint,
-              style: Theme.of(context).textTheme.bodyLarge,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _SectionTitle extends StatelessWidget {
   final String title;
 
@@ -340,6 +298,9 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
+/// Horizontal scroller on phone widths; on wide/desktop layouts the cards
+/// wrap into a dense multi-column grid instead, since a desktop dashboard
+/// has the width to show several cards at once without scrolling.
 class _HorizontalList extends StatelessWidget {
   final double height;
   final List<Widget> children;
@@ -348,14 +309,26 @@ class _HorizontalList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: height,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: children.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-        itemBuilder: (context, index) => children[index],
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isWide = constraints.maxWidth >= AppBreakpoints.web;
+        if (isWide) {
+          return Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: children,
+          );
+        }
+        return SizedBox(
+          height: height,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: children.length,
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+            itemBuilder: (context, index) => children[index],
+          ),
+        );
+      },
     );
   }
 }

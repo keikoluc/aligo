@@ -343,5 +343,11 @@
   "availabilityPriceLabel": "Цена",
   "availabilityNotesLabel": "Дополнительные заметки",
   "comingSoonLabel": "Скоро",
-  "availabilityGoOnlineButton": "Выйти на линию"
+  "availabilityGoOnlineButton": "Выйти на линию",
+
+  "detailsButton": "Подробнее",
+  "searchHeroTitle": "Куда вы отправляете груз?",
+  "destinationLabel": "Куда",
+  "weightLabel": "Вес",
+  "searchButton": "Искать"
 }

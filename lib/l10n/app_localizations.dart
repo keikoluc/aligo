@@ -1689,6 +1689,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go online'**
   String get availabilityGoOnlineButton;
+
+  /// No description provided for @detailsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get detailsButton;
+
+  /// No description provided for @searchHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are you sending your cargo?'**
+  String get searchHeroTitle;
+
+  /// No description provided for @destinationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get destinationLabel;
+
+  /// No description provided for @weightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get weightLabel;
+
+  /// No description provided for @searchButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchButton;
 }
 
 class _AppLocalizationsDelegate

@@ -876,4 +876,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get availabilityGoOnlineButton => 'Выйти на линию';
+
+  @override
+  String get detailsButton => 'Подробнее';
+
+  @override
+  String get searchHeroTitle => 'Куда вы отправляете груз?';
+
+  @override
+  String get destinationLabel => 'Куда';
+
+  @override
+  String get weightLabel => 'Вес';
+
+  @override
+  String get searchButton => 'Искать';
 }

@@ -343,5 +343,11 @@
   "availabilityPriceLabel": "Narx",
   "availabilityNotesLabel": "Qo'shimcha izoh",
   "comingSoonLabel": "Tez orada",
-  "availabilityGoOnlineButton": "Onlayn bo'lish"
+  "availabilityGoOnlineButton": "Onlayn bo'lish",
+
+  "detailsButton": "Batafsil",
+  "searchHeroTitle": "Yukingizni qayerga yubormoqchisiz?",
+  "destinationLabel": "Qayerga",
+  "weightLabel": "Og'irligi",
+  "searchButton": "Qidirish"
 }

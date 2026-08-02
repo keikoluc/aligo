@@ -876,4 +876,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get availabilityGoOnlineButton => 'Go online';
+
+  @override
+  String get detailsButton => 'Details';
+
+  @override
+  String get searchHeroTitle => 'Where are you sending your cargo?';
+
+  @override
+  String get destinationLabel => 'Destination';
+
+  @override
+  String get weightLabel => 'Weight';
+
+  @override
+  String get searchButton => 'Search';
 }

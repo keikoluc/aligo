@@ -9,12 +9,14 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cargo_listing_model.dart';
 import 'ai_match_badge.dart';
+import 'cargo_details_sheet.dart';
 import 'pressable_scale.dart';
 
 /// Compact summary card for a cargo listing on the Home dashboard — used
 /// for both the "nearby cargo" and "urgent cargo" sections. Urgent cards
 /// get a red gradient and a live countdown to the real `pickupDeadline`
-/// field the API already returns.
+/// field the API already returns. Tapping the card (or its "Batafsil"
+/// button) opens the full-detail bottom sheet.
 class CargoListingCard extends StatefulWidget {
   final CargoListingModel listing;
   final bool urgent;
@@ -44,6 +46,8 @@ class _CargoListingCardState extends State<CargoListingCard> {
     super.dispose();
   }
 
+  void _openDetails() => showCargoDetailsSheet(context, widget.listing);
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -61,8 +65,9 @@ class _CargoListingCardState extends State<CargoListingCard> {
     );
 
     return PressableScale(
+      onTap: _openDetails,
       child: Container(
-        width: 220,
+        width: 240,
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           gradient: urgent
@@ -75,6 +80,7 @@ class _CargoListingCardState extends State<CargoListingCard> {
           color: urgent ? null : Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(color: accent.withValues(alpha: urgent ? 1 : 0.5)),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,33 +88,41 @@ class _CargoListingCardState extends State<CargoListingCard> {
             Row(
               children: [
                 if (urgent)
-                  const Padding(
-                    padding: EdgeInsets.only(right: 4),
-                    child: Icon(Icons.bolt, size: 16, color: Colors.red),
+                  Container(
+                    margin: const EdgeInsets.only(right: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: scheme.error,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.bolt, size: 12, color: Colors.white),
+                      ],
+                    ),
                   ),
                 Expanded(
                   child: Text(
-                    '${listing.pickup.label} → ${listing.dropoff.label}',
-                    style: textTheme.titleSmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    l10n.priceValue(listing.price.round().toString()),
+                    style: textTheme.titleMedium?.copyWith(color: AppColors.primaryBlue),
                   ),
                 ),
                 if (listing.recommended) AiMatchBadge(percent: match, compact: true),
               ],
             ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.priceValue(listing.price.round().toString()),
-              style: textTheme.titleMedium?.copyWith(color: AppColors.primaryBlue),
-            ),
-            const SizedBox(height: 4),
-            if (listing.weightTons != null)
-              Text(l10n.tonsValue(listing.weightTons!.toStringAsFixed(1)), style: textTheme.bodySmall),
-            const SizedBox(height: 4),
-            if (listing.distanceKm != null)
-              Row(
-                children: [
+            const SizedBox(height: AppSpacing.sm),
+            _RouteIndicator(pickup: listing.pickup.label, dropoff: listing.dropoff.label),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                if (listing.weightTons != null) ...[
+                  Text(l10n.tonsValue(listing.weightTons!.toStringAsFixed(1)), style: textTheme.bodySmall),
+                  const SizedBox(width: 6),
+                  Text('·', style: textTheme.bodySmall),
+                  const SizedBox(width: 6),
+                ],
+                if (listing.distanceKm != null) ...[
                   const Icon(Icons.location_on_outlined, size: 14),
                   const SizedBox(width: 2),
                   Text(l10n.kmValue(listing.distanceKm!.toStringAsFixed(1)), style: textTheme.bodySmall),
@@ -117,11 +131,26 @@ class _CargoListingCardState extends State<CargoListingCard> {
                   const SizedBox(width: 2),
                   Text(_etaText(l10n, eta!), style: textTheme.bodySmall),
                 ],
-              ),
+              ],
+            ),
             if (urgent && listing.pickupDeadline != null) ...[
               const SizedBox(height: 6),
               _CountdownChip(deadline: DateTime.parse(listing.pickupDeadline!)),
             ],
+            const SizedBox(height: AppSpacing.sm),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(36),
+                  foregroundColor: AppColors.primaryBlue,
+                  side: BorderSide(color: AppColors.primaryBlue.withValues(alpha: 0.4)),
+                  textStyle: textTheme.labelMedium,
+                ),
+                onPressed: _openDetails,
+                child: Text(l10n.detailsButton),
+              ),
+            ),
           ],
         ),
       ),
@@ -132,6 +161,58 @@ class _CargoListingCardState extends State<CargoListingCard> {
     final int hours = eta.inHours;
     final int minutes = eta.inMinutes.remainder(60);
     return hours > 0 ? l10n.etaHoursMinutesValue(hours, minutes) : l10n.etaMinutesOnlyValue(minutes);
+  }
+}
+
+/// Origin → destination line with a dotted route track between two pin
+/// icons, replacing the old plain "A → B" text truncated on one line.
+class _RouteIndicator extends StatelessWidget {
+  final String pickup;
+  final String dropoff;
+
+  const _RouteIndicator({required this.pickup, required this.dropoff});
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const Icon(Icons.trip_origin, size: 10, color: AppColors.primaryBlue),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Container(height: 2, color: AppColors.primaryBlue.withValues(alpha: 0.25)),
+              ),
+            ),
+            const Icon(Icons.location_on, size: 14, color: AppColors.primaryBlue),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            Expanded(
+              child: Text(pickup, style: textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+            const SizedBox(width: 4),
+            const Icon(Icons.arrow_forward, size: 10, color: AppColors.primaryBlue),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                dropoff,
+                style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }
 
