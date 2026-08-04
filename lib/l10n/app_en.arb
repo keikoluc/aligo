@@ -257,6 +257,12 @@
   "navMessages": "Messages",
   "navProfile": "Profile",
 
+  "navMovePosition": "Move menu",
+  "navPositionLeft": "Left",
+  "navPositionRight": "Right",
+  "navPositionTop": "Top",
+  "navPositionBottom": "Bottom",
+
   "welcomeTitle": "Welcome!",
   "welcomeSubtitle": "Find the best driver for your cargo",
   "greetingTitle": "Hello!",

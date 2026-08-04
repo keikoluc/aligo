@@ -220,6 +220,12 @@
   "navMessages": "Xabarlar",
   "navProfile": "Profil",
 
+  "navMovePosition": "Menyuni ko'chirish",
+  "navPositionLeft": "Chapga",
+  "navPositionRight": "O'ngga",
+  "navPositionTop": "Yuqoriga",
+  "navPositionBottom": "Pastga",
+
   "welcomeTitle": "Xush kelibsiz!",
   "welcomeSubtitle": "Yukingiz uchun eng yaxshi haydovchini toping",
   "greetingTitle": "Assalomu alaykum!",

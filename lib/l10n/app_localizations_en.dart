@@ -617,6 +617,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navProfile => 'Profile';
 
   @override
+  String get navMovePosition => 'Move menu';
+
+  @override
+  String get navPositionLeft => 'Left';
+
+  @override
+  String get navPositionRight => 'Right';
+
+  @override
+  String get navPositionTop => 'Top';
+
+  @override
+  String get navPositionBottom => 'Bottom';
+
+  @override
   String get welcomeTitle => 'Welcome!';
 
   @override

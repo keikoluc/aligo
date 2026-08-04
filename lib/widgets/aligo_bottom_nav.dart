@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../core/nav_rail_position.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
+import '../l10n/app_localizations.dart';
 
 /// One selectable destination in [AligoBottomNav]/[AligoNavigationRail].
 class NavItemData {
@@ -71,8 +73,10 @@ class AligoBottomNav extends StatelessWidget {
   }
 }
 
-/// Wide/web layout counterpart of [AligoBottomNav] — a vertical rail
-/// instead of stretching a phone-style bar across a desktop-width window.
+/// Wide/web layout counterpart of [AligoBottomNav] — a rail placed on
+/// whichever edge of the screen [position] names. Left/right render as a
+/// vertical sidebar (the original design); top/bottom render the same
+/// destinations in a horizontal bar instead.
 class AligoNavigationRail extends StatelessWidget {
   final List<NavItemData> items;
   final int selectedIndex;
@@ -81,7 +85,9 @@ class AligoNavigationRail extends StatelessWidget {
   final IconData actionIcon;
   final String? actionLabel;
 
-  /// Whether the rail is pinned to its narrow, icon-only width.
+  /// Whether the rail is pinned to its narrow, icon-only width. Ignored
+  /// when [position] is top/bottom — a horizontal bar has no "collapsed"
+  /// state since it doesn't compete with page width the way a sidebar does.
   final bool collapsed;
   final VoidCallback onToggleCollapse;
 
@@ -90,6 +96,12 @@ class AligoNavigationRail extends StatelessWidget {
   /// the list above, so they aren't duplicated here).
   final VoidCallback onLogout;
   final String logoutLabel;
+
+  /// Which screen edge the rail sits on, and the callback to change it —
+  /// wired to the rail's own position-switcher button so the user can
+  /// relocate it without a separate settings screen.
+  final NavRailPosition position;
+  final ValueChanged<NavRailPosition> onChangePosition;
 
   const AligoNavigationRail({
     super.key,
@@ -101,12 +113,65 @@ class AligoNavigationRail extends StatelessWidget {
     required this.onToggleCollapse,
     required this.onLogout,
     required this.logoutLabel,
+    required this.position,
+    required this.onChangePosition,
     this.actionIcon = Icons.add,
     this.actionLabel,
   }) : assert(items.length == 4);
 
+  bool get _horizontal => position == NavRailPosition.top || position == NavRailPosition.bottom;
+
   @override
   Widget build(BuildContext context) {
+    return _horizontal ? _buildHorizontal(context) : _buildVertical(context);
+  }
+
+  Widget _buildHorizontal(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color surface = isDark ? AppColors.surfaceDark : AppColors.white;
+
+    return Material(
+      color: surface,
+      elevation: 4,
+      child: SafeArea(
+        top: position == NavRailPosition.top,
+        bottom: position == NavRailPosition.bottom,
+        child: SizedBox(
+          height: 84,
+          child: Row(
+            children: [
+              const SizedBox(width: AppSpacing.sm),
+              _PositionSwitcherButton(position: position, onChanged: onChangePosition),
+              const SizedBox(width: AppSpacing.md),
+              actionLabel != null
+                  ? _ExtendedActionButton(icon: actionIcon, label: actionLabel!, onTap: onAction)
+                  : _ActionButton(icon: actionIcon, onTap: onAction),
+              const SizedBox(width: AppSpacing.lg),
+              for (int i = 0; i < items.length; i++)
+                Expanded(
+                  child: _NavItem(
+                    data: items[i],
+                    selected: selectedIndex == i,
+                    onTap: () => onSelect(i),
+                    vertical: true,
+                  ),
+                ),
+              const SizedBox(width: AppSpacing.md),
+              const VerticalDivider(width: 1, indent: AppSpacing.md, endIndent: AppSpacing.md),
+              IconButton(
+                icon: Icon(Icons.logout, color: Theme.of(context).colorScheme.error),
+                tooltip: logoutLabel,
+                onPressed: onLogout,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVertical(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color surface = isDark ? AppColors.surfaceDark : AppColors.white;
     final bool showLabels = !collapsed;
@@ -123,13 +188,16 @@ class AligoNavigationRail extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: AppSpacing.sm),
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
-                  icon: Icon(collapsed ? Icons.chevron_right : Icons.chevron_left),
-                  tooltip: collapsed ? 'Expand' : 'Collapse',
-                  onPressed: onToggleCollapse,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _PositionSwitcherButton(position: position, onChanged: onChangePosition),
+                  IconButton(
+                    icon: Icon(collapsed ? Icons.chevron_right : Icons.chevron_left),
+                    tooltip: collapsed ? 'Expand' : 'Collapse',
+                    onPressed: onToggleCollapse,
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.sm),
               Padding(
@@ -187,6 +255,50 @@ class AligoNavigationRail extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Icon button that opens a menu of the four [NavRailPosition] choices —
+/// the rail's self-contained way to let the user relocate it, without a
+/// dedicated settings screen.
+class _PositionSwitcherButton extends StatelessWidget {
+  final NavRailPosition position;
+  final ValueChanged<NavRailPosition> onChanged;
+
+  const _PositionSwitcherButton({required this.position, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final Map<NavRailPosition, String> labels = {
+      NavRailPosition.left: l10n.navPositionLeft,
+      NavRailPosition.right: l10n.navPositionRight,
+      NavRailPosition.top: l10n.navPositionTop,
+      NavRailPosition.bottom: l10n.navPositionBottom,
+    };
+
+    return PopupMenuButton<NavRailPosition>(
+      icon: const Icon(Icons.open_with, size: 20),
+      tooltip: l10n.navMovePosition,
+      onSelected: onChanged,
+      itemBuilder: (context) => NavRailPosition.values
+          .map(
+            (value) => PopupMenuItem<NavRailPosition>(
+              value: value,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 20,
+                    child: value == position ? const Icon(Icons.check, size: 18) : null,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(labels[value]!),
+                ],
+              ),
+            ),
+          )
+          .toList(),
     );
   }
 }

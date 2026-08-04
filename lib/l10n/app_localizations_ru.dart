@@ -617,6 +617,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navProfile => 'Профиль';
 
   @override
+  String get navMovePosition => 'Переместить меню';
+
+  @override
+  String get navPositionLeft => 'Влево';
+
+  @override
+  String get navPositionRight => 'Вправо';
+
+  @override
+  String get navPositionTop => 'Вверх';
+
+  @override
+  String get navPositionBottom => 'Вниз';
+
+  @override
   String get welcomeTitle => 'Добро пожаловать!';
 
   @override

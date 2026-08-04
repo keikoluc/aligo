@@ -622,6 +622,21 @@ class AppLocalizationsUz extends AppLocalizations {
   String get navProfile => 'Profil';
 
   @override
+  String get navMovePosition => 'Menyuni ko\'chirish';
+
+  @override
+  String get navPositionLeft => 'Chapga';
+
+  @override
+  String get navPositionRight => 'O\'ngga';
+
+  @override
+  String get navPositionTop => 'Yuqoriga';
+
+  @override
+  String get navPositionBottom => 'Pastga';
+
+  @override
   String get welcomeTitle => 'Xush kelibsiz!';
 
   @override

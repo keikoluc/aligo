@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/auth/logout_flow.dart';
 import '../../core/config/app_config.dart';
+import '../../core/nav_rail_position.dart';
 import '../../core/network/app_version_api.dart';
 import '../../core/network/push_service.dart';
 import '../../core/network/support_api.dart';
+import '../../core/storage/nav_position_storage.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -38,6 +40,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int _tabIndex = 0;
   bool _railCollapsed = false;
+  NavRailPosition _navPosition = NavRailPosition.left;
+  final _navPositionStorage = NavPositionStorage();
   AppVersionInfo? _updateInfo;
   bool _updateBannerDismissed = false;
   late final List<Widget> _tabBodies;
@@ -47,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     registerForPushNotifications(widget.token);
     _checkForUpdate();
+    _loadNavPosition();
     _tabBodies = [
       DashboardHomeBody(
         token: widget.token,
@@ -61,6 +66,22 @@ class _HomeScreenState extends State<HomeScreen> {
       SupportChatScreen(token: widget.token),
       ProfileScreen(token: widget.token, user: widget.user),
     ];
+  }
+
+  Future<void> _loadNavPosition() async {
+    String? name;
+    try {
+      name = await _navPositionStorage.readPosition();
+    } catch (_) {
+      name = null;
+    }
+    if (!mounted || name == null) return;
+    setState(() => _navPosition = NavRailPosition.fromName(name));
+  }
+
+  void _changeNavPosition(NavRailPosition position) {
+    setState(() => _navPosition = position);
+    _navPositionStorage.savePosition(position.name);
   }
 
   Future<void> _checkForUpdate() async {
@@ -142,34 +163,38 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, constraints) {
         final bool isWide = constraints.maxWidth >= AppBreakpoints.web;
         if (isWide) {
-          return Scaffold(
-            body: Row(
-              children: [
-                AligoNavigationRail(
-                  items: items,
-                  selectedIndex: _tabIndex,
-                  onSelect: _selectTab,
-                  onAction: _openRoleAction,
-                  actionIcon: actionIcon,
-                  actionLabel: actionLabel,
-                  collapsed: _railCollapsed,
-                  onToggleCollapse: () => setState(() => _railCollapsed = !_railCollapsed),
-                  onLogout: () => confirmLogout(context, l10n),
-                  logoutLabel: l10n.logout,
+          final Widget rail = AligoNavigationRail(
+            items: items,
+            selectedIndex: _tabIndex,
+            onSelect: _selectTab,
+            onAction: _openRoleAction,
+            actionIcon: actionIcon,
+            actionLabel: actionLabel,
+            collapsed: _railCollapsed,
+            onToggleCollapse: () => setState(() => _railCollapsed = !_railCollapsed),
+            onLogout: () => confirmLogout(context, l10n),
+            logoutLabel: l10n.logout,
+            position: _navPosition,
+            onChangePosition: _changeNavPosition,
+          );
+          final Widget page = Expanded(
+            child: SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1400),
+                  child: content,
                 ),
-                Expanded(
-                  child: SafeArea(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1400),
-                        child: content,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           );
+
+          final Widget body = switch (_navPosition) {
+            NavRailPosition.left => Row(children: [rail, page]),
+            NavRailPosition.right => Row(children: [page, rail]),
+            NavRailPosition.top => Column(children: [rail, page]),
+            NavRailPosition.bottom => Column(children: [page, rail]),
+          };
+          return Scaffold(body: body);
         }
         return Scaffold(
           body: content,

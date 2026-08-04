@@ -1246,6 +1246,36 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get navProfile;
 
+  /// No description provided for @navMovePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Move menu'**
+  String get navMovePosition;
+
+  /// No description provided for @navPositionLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get navPositionLeft;
+
+  /// No description provided for @navPositionRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get navPositionRight;
+
+  /// No description provided for @navPositionTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get navPositionTop;
+
+  /// No description provided for @navPositionBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get navPositionBottom;
+
   /// No description provided for @welcomeTitle.
   ///
   /// In en, this message translates to:

@@ -8,11 +8,27 @@ import '../../l10n/app_localizations.dart';
 import '../../models/cargo_listing_model.dart';
 import '../required_features_row.dart';
 
-/// Full-detail bottom sheet for a cargo listing shown on the dashboard —
-/// the "Batafsil" CTA on [CargoListingCard] opens this rather than the
+/// Full-detail view for a cargo listing shown on the dashboard — the
+/// "Batafsil" CTA on [CargoListingCard] opens this rather than the
 /// shipper-only [ShipmentDetailScreen] flow (edit/cancel/track), since
 /// dashboard previews cover listings the current user doesn't own.
+///
+/// On phone widths it's a bottom sheet; on wide/web layouts a bottom
+/// sheet reads as clipped off-screen, so it opens as a centered dialog
+/// instead.
 Future<void> showCargoDetailsSheet(BuildContext context, CargoListingModel listing) {
+  final Size screenSize = MediaQuery.of(context).size;
+  if (screenSize.width >= AppBreakpoints.web) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 480, maxHeight: screenSize.height * 0.85),
+          child: _CargoDetailsSheet(listing: listing, showDragHandle: false),
+        ),
+      ),
+    );
+  }
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -22,8 +38,9 @@ Future<void> showCargoDetailsSheet(BuildContext context, CargoListingModel listi
 
 class _CargoDetailsSheet extends StatelessWidget {
   final CargoListingModel listing;
+  final bool showDragHandle;
 
-  const _CargoDetailsSheet({required this.listing});
+  const _CargoDetailsSheet({required this.listing, this.showDragHandle = true});
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +49,7 @@ class _CargoDetailsSheet extends StatelessWidget {
     final Duration? eta = listing.distanceKm != null ? estimateTravelTime(listing.distanceKm!) : null;
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: EdgeInsets.only(
           left: AppSpacing.lg,
           right: AppSpacing.lg,
@@ -43,17 +60,19 @@ class _CargoDetailsSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.outline,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
+            if (showDragHandle) ...[
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.outline,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.lg),
+            ],
             Text(l10n.shipmentDetailsTitle, style: textTheme.titleLarge),
             const SizedBox(height: AppSpacing.md),
             _RouteRow(pickup: listing.pickup.label, dropoff: listing.dropoff.label),

@@ -42,11 +42,6 @@ class HeroSection extends StatelessWidget {
     return l10n.greetingEveningValue(name);
   }
 
-  IconData _daypartIcon() {
-    final int hour = DateTime.now().hour;
-    return (hour >= 6 && hour < 19) ? Icons.wb_sunny_outlined : Icons.dark_mode_outlined;
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -89,14 +84,7 @@ class HeroSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        Row(
-          children: [
-            Expanded(
-              child: Text(_greeting(l10n), style: Theme.of(context).textTheme.headlineMedium),
-            ),
-            Icon(_daypartIcon(), size: 28, color: AppColors.amber),
-          ],
-        ),
+        Text(_greeting(l10n), style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: AppSpacing.md),
         _TodaySummary(nearbyDriverCount: nearbyDriverCount, cargoCount: cargoCount, urgentCount: urgentCount),
       ],
