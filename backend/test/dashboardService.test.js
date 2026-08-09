@@ -162,3 +162,74 @@ test('getPriceAnalytics returns null for a route with no listings', async () => 
   const analytics = await dashboardService.getPriceAnalytics('Nowhere', 'Nowhere Else');
   assert.equal(analytics, null);
 });
+
+async function makeCompletedDelivery(shipperId, driverId, price) {
+  const created = await cargoListingService.createListing(shipperId, {
+    cargoType: 'general',
+    price,
+    ...ROUTE,
+  });
+  await cargoListingService.acceptListing(driverId, created.listing.id);
+  await cargoListingService.pickupListing(driverId, created.listing.id);
+  return cargoListingService.completeListing(driverId, created.listing.id);
+}
+
+test('getMonthlyStats sums a driver\'s completed deliveries this month', async () => {
+  const shipper = await makeUser('shipper');
+  const driver = await makeUser('driver');
+  await makeCompletedDelivery(shipper.id, driver.id, 100000);
+  await makeCompletedDelivery(shipper.id, driver.id, 50000);
+
+  const stats = await dashboardService.getMonthlyStats(driver.id, 'driver');
+  assert.equal(stats.count, 2);
+  assert.equal(stats.total, 150000);
+});
+
+test('getMonthlyStats sums a shipper\'s completed spend this month', async () => {
+  const shipper = await makeUser('shipper');
+  const driver = await makeUser('driver');
+  await makeCompletedDelivery(shipper.id, driver.id, 100000);
+
+  const stats = await dashboardService.getMonthlyStats(shipper.id, 'shipper');
+  assert.equal(stats.count, 1);
+  assert.equal(stats.total, 100000);
+});
+
+test('getMonthlyStats ignores listings that are not yet completed', async () => {
+  const shipper = await makeUser('shipper');
+  const driver = await makeUser('driver');
+  const created = await cargoListingService.createListing(shipper.id, {
+    cargoType: 'general',
+    price: 100000,
+    ...ROUTE,
+  });
+  await cargoListingService.acceptListing(driver.id, created.listing.id);
+  // Still 'accepted' — not completed, shouldn't count yet.
+
+  const stats = await dashboardService.getMonthlyStats(driver.id, 'driver');
+  assert.equal(stats.count, 0);
+  assert.equal(stats.total, 0);
+});
+
+test('getMonthlyStats excludes deliveries completed before this calendar month', async () => {
+  const shipper = await makeUser('shipper');
+  const driver = await makeUser('driver');
+  const result = await makeCompletedDelivery(shipper.id, driver.id, 100000);
+  // Backdate completed_at to well before this month, simulating a
+  // delivery that actually finished last month (or earlier).
+  await db.run('UPDATE cargo_listings SET completed_at = ? WHERE id = ?', [
+    '2000-01-01T00:00:00.000Z',
+    result.listing.id,
+  ]);
+
+  const stats = await dashboardService.getMonthlyStats(driver.id, 'driver');
+  assert.equal(stats.count, 0);
+  assert.equal(stats.total, 0);
+});
+
+test('getMonthlyStats returns zero for a user with no completed deliveries at all', async () => {
+  const driver = await makeUser('driver');
+  const stats = await dashboardService.getMonthlyStats(driver.id, 'driver');
+  assert.equal(stats.count, 0);
+  assert.equal(stats.total, 0);
+});

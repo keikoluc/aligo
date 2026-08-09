@@ -4,6 +4,7 @@ const { emitListingUpdated, emitListingLocation } = require('../realtime');
 const { sendPush } = require('./pushService');
 const telegramClient = require('./telegramClient');
 const notificationService = require('./notificationService');
+const pricingService = require('./pricingService');
 
 // Fire-and-forget Telegram DM to whichever party has linked their chat —
 // a no-op if they haven't (see telegramLinkService). Mirrors sendPush's
@@ -66,7 +67,16 @@ function isValidPoint(point) {
   );
 }
 
-function validateListing({ cargoType, pickup, dropoff, price, weightTons, pickupDeadline }) {
+function validateListing({
+  cargoType,
+  pickup,
+  dropoff,
+  price,
+  weightTons,
+  pickupDeadline,
+  contactPhone,
+  contactPhone2,
+}) {
   if (typeof cargoType !== 'string' || !cargoType.trim()) {
     return 'Cargo type is required.';
   }
@@ -91,7 +101,47 @@ function validateListing({ cargoType, pickup, dropoff, price, weightTons, pickup
   if (pickupDeadline != null && Number.isNaN(new Date(pickupDeadline).getTime())) {
     return 'Pickup deadline must be a valid date.';
   }
+  // Both contact numbers are optional — a shipper who doesn't set one
+  // falls back to their account phone (see toPublicListing). No format
+  // check beyond "non-empty if given", matching the account phone field's
+  // own (lack of) validation.
+  if (contactPhone != null && (typeof contactPhone !== 'string' || !contactPhone.trim())) {
+    return 'Contact phone must be a non-empty string.';
+  }
+  if (contactPhone2 != null && (typeof contactPhone2 !== 'string' || !contactPhone2.trim())) {
+    return 'Additional contact phone must be a non-empty string.';
+  }
   return null;
+}
+
+// All optional/nullable — a request that omits every dispatch field (the
+// entire manual-flow contract as it existed before auto-dispatch) gets
+// back exactly today's defaults: manual mode, no caps, no candidate list
+// filtering.
+function normalizeDispatchOptions(payload) {
+  const {
+    dispatchMode = 'manual',
+    maxPrice = null,
+    minDriverRating = null,
+    preferredDriverIds = [],
+    excludedDriverIds = [],
+    autoAssign = true,
+    dispatchBatchSize = 1,
+    offerTtlSeconds = 300,
+  } = payload;
+  return {
+    dispatchMode: dispatchMode === 'auto' ? 'auto' : 'manual',
+    maxPrice: typeof maxPrice === 'number' && Number.isFinite(maxPrice) ? maxPrice : null,
+    minDriverRating:
+      typeof minDriverRating === 'number' && Number.isFinite(minDriverRating)
+        ? minDriverRating
+        : null,
+    preferredDriverIds: JSON.stringify(Array.isArray(preferredDriverIds) ? preferredDriverIds : []),
+    excludedDriverIds: JSON.stringify(Array.isArray(excludedDriverIds) ? excludedDriverIds : []),
+    autoAssign: autoAssign === false ? 0 : 1,
+    dispatchBatchSize: Number.isInteger(dispatchBatchSize) && dispatchBatchSize > 0 ? dispatchBatchSize : 1,
+    offerTtlSeconds: Number.isInteger(offerTtlSeconds) && offerTtlSeconds > 0 ? offerTtlSeconds : 300,
+  };
 }
 
 // A driver with no vehicle on file, or one missing a capability the
@@ -105,8 +155,58 @@ function driverMeetsRequirements(vehicle, listingRow) {
   return true;
 }
 
+// Kept separate from driverMeetsRequirements (which listNearby also uses
+// just to filter what a driver *sees*) so acceptListing can report
+// *which* mismatch happened with an accurate message. Only blocks on a
+// known mismatch — a driver with no capacity on file (registered before
+// this field existed) or a listing with no weight given can't be
+// compared, so those pass rather than being silently hidden/blocked.
+function driverCapacityExceeded(vehicle, listingRow) {
+  return (
+    listingRow.weight_tons != null &&
+    vehicle &&
+    vehicle.capacity_tons != null &&
+    listingRow.weight_tons > vehicle.capacity_tons
+  );
+}
+
+// There's no background job that sweeps expired listings (nothing in this
+// codebase runs on a schedule) — so rather than leave an overdue "must be
+// picked up by X" listing sitting in the open pool indefinitely still
+// offering itself to drivers, listNearby filters it out live, at read
+// time. The listing's `status` and row are untouched (still 'open' in the
+// DB, still visible/editable on the shipper's own side, where toPublicListing
+// exposes pickupDeadline so the UI can flag it) — only what a *driver*
+// gets shown changes.
+function isPickupDeadlineExpired(listingRow) {
+  return (
+    listingRow.pickup_deadline != null &&
+    new Date(listingRow.pickup_deadline).getTime() < Date.now()
+  );
+}
+
 async function findById(listingId) {
   return db.get(`${LISTING_SELECT} WHERE cl.id = ?`, [listingId]);
+}
+
+// The actual pickup→dropoff trip distance/duration (as opposed to
+// listNearby's haversine "how far is this load from me right now"),
+// computed once via Mapbox when the listing is created or its route
+// changes, so drivers browsing loads see a real routed ETA instead of a
+// flat-speed guess, and so we're not calling Mapbox once per viewer per
+// listing on every list refresh. Best-effort: a listing should still get
+// created if Mapbox is unreachable or unconfigured, just without this.
+async function computeRoute(pickup, dropoff) {
+  try {
+    const { distanceKm, durationMin } = await pricingService.fetchRouteDistanceKm(
+      pickup,
+      dropoff
+    );
+    return { routeDistanceKm: distanceKm, routeDurationMin: durationMin };
+  } catch (err) {
+    console.warn('computeRoute: falling back to no route data —', err.message);
+    return { routeDistanceKm: null, routeDurationMin: null };
+  }
 }
 
 async function createListing(shipperId, payload) {
@@ -123,14 +223,21 @@ async function createListing(shipperId, payload) {
     price,
     weightTons = null,
     pickupDeadline = null,
+    contactPhone = null,
+    contactPhone2 = null,
     requiredFeatures = {},
   } = payload;
+  const { routeDistanceKm, routeDurationMin } = await computeRoute(pickup, dropoff);
+  const dispatch = normalizeDispatchOptions(payload);
   const info = await db.run(
     `INSERT INTO cargo_listings
        (shipper_id, cargo_type, description, pickup_label, pickup_lat, pickup_lng,
         dropoff_label, dropoff_lat, dropoff_lng, price, weight_tons, pickup_deadline,
-        requires_refrigeration, requires_side_rear_tent, requires_lift, requires_tie_down_straps)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        route_distance_km, route_duration_min, contact_phone, contact_phone_2,
+        requires_refrigeration, requires_side_rear_tent, requires_lift, requires_tie_down_straps,
+        dispatch_mode, dispatch_status, max_price, min_driver_rating, preferred_driver_ids,
+        excluded_driver_ids, auto_assign, dispatch_batch_size, offer_ttl_seconds)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       shipperId,
       cargoType.trim(),
@@ -144,12 +251,44 @@ async function createListing(shipperId, payload) {
       price,
       weightTons,
       pickupDeadline ? new Date(pickupDeadline).toISOString() : null,
+      routeDistanceKm,
+      routeDurationMin,
+      contactPhone ? contactPhone.trim() : null,
+      contactPhone2 ? contactPhone2.trim() : null,
       requiredFeatures.refrigerated ? 1 : 0,
       requiredFeatures.sideRearTent ? 1 : 0,
       requiredFeatures.lift ? 1 : 0,
       requiredFeatures.tieDownStraps ? 1 : 0,
+      dispatch.dispatchMode,
+      dispatch.dispatchMode === 'auto' ? 'searching' : 'idle',
+      dispatch.maxPrice,
+      dispatch.minDriverRating,
+      dispatch.preferredDriverIds,
+      dispatch.excludedDriverIds,
+      dispatch.autoAssign,
+      dispatch.dispatchBatchSize,
+      dispatch.offerTtlSeconds,
     ]
   );
+
+  // Run the first search synchronously, in the same request, so the
+  // shipper gets instant "ALIGO is searching"/"offer sent" feedback in the
+  // create-listing response instead of waiting for the next scheduler
+  // tick. Best-effort: a failure here doesn't fail listing creation —
+  // dispatch_status was already defensively set to 'searching' above, and
+  // the scheduler's orphaned-listing sweep (dispatchScheduler.js /
+  // dispatchService.findOrphanedDispatchListingIds) picks it up regardless.
+  if (dispatch.dispatchMode === 'auto' && dispatch.autoAssign) {
+    // Lazy require to avoid a circular dependency (dispatchService itself
+    // requires this module, for acceptListing) — see releaseListing below
+    // for the same pattern.
+    const dispatchService = require('./dispatchService');
+    try {
+      await dispatchService.startDispatch(info.lastInsertRowid);
+    } catch (err) {
+      console.error(`createListing: startDispatch failed for listing ${info.lastInsertRowid} —`, err.message);
+    }
+  }
 
   const listing = await findById(info.lastInsertRowid);
   return { ok: true, listing };
@@ -172,12 +311,16 @@ async function updateListing(shipperId, listingId, payload) {
     price,
     weightTons = null,
     pickupDeadline = null,
+    contactPhone = null,
+    contactPhone2 = null,
     requiredFeatures = {},
   } = payload;
+  const { routeDistanceKm, routeDurationMin } = await computeRoute(pickup, dropoff);
   const result = await db.run(
     `UPDATE cargo_listings
      SET cargo_type = ?, description = ?, pickup_label = ?, pickup_lat = ?, pickup_lng = ?,
          dropoff_label = ?, dropoff_lat = ?, dropoff_lng = ?, price = ?, weight_tons = ?, pickup_deadline = ?,
+         route_distance_km = ?, route_duration_min = ?, contact_phone = ?, contact_phone_2 = ?,
          requires_refrigeration = ?, requires_side_rear_tent = ?, requires_lift = ?, requires_tie_down_straps = ?
      WHERE id = ? AND shipper_id = ? AND status = 'open'`,
     [
@@ -192,6 +335,10 @@ async function updateListing(shipperId, listingId, payload) {
       price,
       weightTons,
       pickupDeadline ? new Date(pickupDeadline).toISOString() : null,
+      routeDistanceKm,
+      routeDurationMin,
+      contactPhone ? contactPhone.trim() : null,
+      contactPhone2 ? contactPhone2.trim() : null,
       requiredFeatures.refrigerated ? 1 : 0,
       requiredFeatures.sideRearTent ? 1 : 0,
       requiredFeatures.lift ? 1 : 0,
@@ -247,7 +394,12 @@ async function listNearby(driverId, overrideLocation) {
 
   const rows = await db.all(`${LISTING_SELECT} WHERE cl.status = 'open'`);
   const listings = rows
-    .filter((row) => driverMeetsRequirements(vehicle, row))
+    .filter(
+      (row) =>
+        driverMeetsRequirements(vehicle, row) &&
+        !driverCapacityExceeded(vehicle, row) &&
+        !isPickupDeadlineExpired(row)
+    )
     .map((row) => ({
       ...row,
       distanceKm: haversineKm(originLat, originLng, row.pickup_lat, row.pickup_lng),
@@ -279,6 +431,12 @@ async function acceptListing(driverId, listingId) {
   ]);
   if (!driverMeetsRequirements(vehicle, listingRow)) {
     return { ok: false, reason: 'vehicle_mismatch' };
+  }
+  if (driverCapacityExceeded(vehicle, listingRow)) {
+    return { ok: false, reason: 'capacity_mismatch' };
+  }
+  if (isPickupDeadlineExpired(listingRow)) {
+    return { ok: false, reason: 'deadline_passed' };
   }
 
   const result = await db.run(
@@ -339,9 +497,12 @@ async function pickupListing(driverId, listingId) {
 }
 
 async function completeListing(driverId, listingId) {
+  // completed_at (not created_at, which is when the listing was *posted*)
+  // is what monthly income/spending stats bucket by — see
+  // dashboardService.getMonthlyStats.
   const result = await db.run(
-    "UPDATE cargo_listings SET status = 'completed' WHERE id = ? AND driver_id = ? AND status = 'in_transit'",
-    [listingId, driverId]
+    "UPDATE cargo_listings SET status = 'completed', completed_at = ? WHERE id = ? AND driver_id = ? AND status = 'in_transit'",
+    [new Date().toISOString(), listingId, driverId]
   );
 
   if (result.changes === 0) {
@@ -367,10 +528,24 @@ async function completeListing(driverId, listingId) {
   return { ok: true, listing };
 }
 
-// Shipper backs out of a listing before any driver has taken it.
+// Shipper backs out — either before any driver has taken the listing, or
+// after (e.g. the driver accepted and then went unresponsive/never showed
+// up to pick up) — that gap used to leave a shipper with no in-app
+// recourse but to wait indefinitely. Once the cargo is actually picked up
+// (in_transit) it's too late to cancel from here; releaseListing is the
+// driver's own equivalent for backing out on their end.
 async function cancelListing(shipperId, listingId) {
+  // Fetched before the update below clears driver_id, in case a driver
+  // needs to be notified their accepted load was pulled out from under
+  // them — LISTING_SELECT's join to the driver's contact info would
+  // otherwise be unrecoverable once driver_id is null.
+  const before = await findById(listingId);
+
   const result = await db.run(
-    "UPDATE cargo_listings SET status = 'cancelled' WHERE id = ? AND shipper_id = ? AND status = 'open'",
+    `UPDATE cargo_listings
+     SET status = 'cancelled', driver_id = NULL, driver_lat = NULL,
+         driver_lng = NULL, driver_location_updated_at = NULL
+     WHERE id = ? AND shipper_id = ? AND status IN ('open', 'accepted')`,
     [listingId, shipperId]
   );
 
@@ -383,6 +558,21 @@ async function cancelListing(shipperId, listingId) {
 
   const listing = await findById(listingId);
   broadcastListing(listing);
+
+  if (before.driver_id) {
+    const cancelTitle = "Yuk bekor qilindi";
+    const cancelBody = "Jo'natuvchi sizga tayinlangan yukni bekor qildi.";
+    sendPush(before.driver_fcm_token, {
+      title: cancelTitle,
+      body: cancelBody,
+      data: { listingId: String(listingId), type: 'cancelled' },
+    });
+    notifyTelegram(before.driver_telegram_chat_id, `❌ ${cancelTitle}. ${cancelBody}`);
+    notificationService.create(before.driver_id, 'cancelled', cancelTitle, cancelBody, {
+      listingId,
+    });
+  }
+
   return { ok: true, listing };
 }
 
@@ -417,6 +607,20 @@ async function releaseListing(driverId, listingId) {
   notificationService.create(listing.shipper_id, 'open', releaseTitle, releaseBody, {
     listingId,
   });
+
+  // Driver backing out post-accept shouldn't orphan an auto-dispatch
+  // listing in dispatch_status='matched' — put it right back into the
+  // search (the releasing driver won't be re-offered: findEligibleCandidates
+  // excludes anyone who already has an offer row for this listing).
+  if (listing.dispatch_mode === 'auto') {
+    const dispatchService = require('./dispatchService');
+    try {
+      await dispatchService.resumeAfterRelease(listingId);
+    } catch (err) {
+      console.error(`releaseListing: resumeAfterRelease failed for listing ${listingId} —`, err.message);
+    }
+  }
+
   return { ok: true, listing };
 }
 
@@ -545,8 +749,16 @@ function toNumberOrNull(value) {
   return value == null ? null : Number(value);
 }
 
-function toPublicListing(row) {
+function toPublicListing(row, viewerId) {
   const isMatched = row.status !== 'open';
+  // The shipper who posted this listing can set a contact number specific
+  // to it (e.g. a warehouse loader who isn't them, not just their own
+  // account phone), plus an optional second one — see createListing's
+  // contactPhone/contactPhone2. Only they (viewerId === shipper) get these
+  // raw so the edit form can prefill them, at any status; a matched driver
+  // never sees this field directly, only the `shipper` block below, which
+  // already applies the same values as the effective contact number.
+  const isOwner = viewerId != null && viewerId === row.shipper_id;
   return {
     id: row.id,
     shipperId: row.shipper_id,
@@ -557,9 +769,26 @@ function toPublicListing(row) {
     price: row.price,
     weightTons: row.weight_tons ?? null,
     pickupDeadline: row.pickup_deadline ?? null,
+    contactPhone: isOwner ? (row.contact_phone ?? null) : null,
+    contactPhone2: isOwner ? (row.contact_phone_2 ?? null) : null,
     status: row.status,
     driverId: row.driver_id,
+    // Owner-only, same reasoning as contactPhone above — dispatch controls
+    // (max price, preferred/excluded drivers, etc.) are the shipper's own
+    // settings for this listing, not something a browsing driver needs.
+    dispatchMode: row.dispatch_mode ?? 'manual',
+    dispatchStatus: row.dispatch_status ?? 'idle',
+    maxPrice: isOwner ? toNumberOrNull(row.max_price) : null,
+    minDriverRating: isOwner ? toNumberOrNull(row.min_driver_rating) : null,
+    autoAssign: isOwner ? !!row.auto_assign : null,
+    dispatchBatchSize: isOwner ? row.dispatch_batch_size ?? null : null,
     distanceKm: row.distanceKm ?? null,
+    // Real routed pickup→dropoff distance/duration (Mapbox, computed once
+    // at creation/edit time — see computeRoute) — distinct from
+    // distanceKm above, which is how far *this driver* currently is from
+    // the pickup point.
+    routeDistanceKm: toNumberOrNull(row.route_distance_km),
+    routeDurationMin: toNumberOrNull(row.route_duration_min),
     createdAt: row.created_at,
     requiredFeatures: {
       refrigerated: !!row.requires_refrigeration,
@@ -568,11 +797,15 @@ function toPublicListing(row) {
       tieDownStraps: !!row.requires_tie_down_straps,
     },
     // Only reveal contact details once the two parties are actually
-    // matched — not while a listing is still open and unclaimed.
+    // matched — not while a listing is still open and unclaimed. `phone`
+    // prefers the listing's own contactPhone override over the shipper's
+    // account phone, since that's the number they actually want reached
+    // for this particular load.
     shipper: isMatched
       ? {
           fullName: row.shipper_full_name,
-          phone: row.shipper_phone,
+          phone: row.contact_phone || row.shipper_phone,
+          phone2: row.contact_phone_2 ?? null,
           ratingAvg: toNumberOrNull(row.shipper_rating_avg),
           ratingCount: toNumberOrNull(row.shipper_rating_count) ?? 0,
         }
@@ -614,4 +847,12 @@ module.exports = {
   listMine,
   listMineAsDriver,
   toPublicListing,
+  // Exported so matchScoreService/dispatchService can reuse the exact same
+  // eligibility rules the manual browse/accept path already enforces,
+  // instead of re-deriving them.
+  driverMeetsRequirements,
+  driverCapacityExceeded,
+  isPickupDeadlineExpired,
+  findById,
+  broadcastListing,
 };

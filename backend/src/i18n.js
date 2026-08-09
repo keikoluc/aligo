@@ -55,6 +55,10 @@ const TRANSLATIONS = {
     uz: "Transport o'lchami kerak.",
     ru: 'Требуется размер транспорта.',
   },
+  'Vehicle load capacity (in tons) is required.': {
+    uz: "Transportning yuk ko'tarish sig'imi (tonna) kerak.",
+    ru: 'Требуется грузоподъёмность транспорта (в тоннах).',
+  },
   'Admin login is not configured.': {
     uz: 'Admin login sozlanmagan.',
     ru: 'Вход администратора не настроен.',
@@ -91,9 +95,45 @@ const TRANSLATIONS = {
     uz: 'Sizning transportingizda bu yuk talab qiladigan xususiyat yo\'q.',
     ru: 'У вашего транспорта нет функции, требуемой этим грузом.',
   },
+  'This load is heavier than your registered vehicle capacity.': {
+    uz: "Bu yuk sizning transportingizning sig'imidan og'irroq.",
+    ru: 'Этот груз тяжелее грузоподъёмности вашего транспорта.',
+  },
+  "This load's pickup deadline has already passed.": {
+    uz: 'Bu yukni olib ketish muddati allaqachon tugagan.',
+    ru: 'Срок забора этого груза уже истёк.',
+  },
   'This load was already accepted by another driver.': {
     uz: 'Bu yukni boshqa haydovchi allaqachon qabul qilgan.',
     ru: 'Этот груз уже принят другим водителем.',
+  },
+  'This offer is no longer available.': {
+    uz: 'Bu taklif endi mavjud emas.',
+    ru: 'Это предложение больше недоступно.',
+  },
+  'Invalid offer id.': {
+    uz: "Taklif identifikatori noto'g'ri.",
+    ru: 'Неверный идентификатор предложения.',
+  },
+  'Only drivers can set dispatch preferences.': {
+    uz: 'Faqat haydovchilar avtomatik yuborish sozlamalarini belgilay oladi.',
+    ru: 'Только водители могут настраивать параметры автодиспетчеризации.',
+  },
+  'Minimum price must be a non-negative number.': {
+    uz: "Minimal narx manfiy bo'lmagan son bo'lishi kerak.",
+    ru: 'Минимальная цена должна быть неотрицательным числом.',
+  },
+  'Maximum distance must be a positive number of kilometers.': {
+    uz: 'Maksimal masofa musbat kilometr qiymati bo\'lishi kerak.',
+    ru: 'Максимальное расстояние должно быть положительным числом километров.',
+  },
+  'Working hours start must be in HH:MM format.': {
+    uz: "Ish vaqti boshlanishi SS:DD formatida bo'lishi kerak.",
+    ru: 'Начало рабочего времени должно быть в формате ЧЧ:ММ.',
+  },
+  'Working hours end must be in HH:MM format.': {
+    uz: "Ish vaqti tugashi SS:DD formatida bo'lishi kerak.",
+    ru: 'Конец рабочего времени должен быть в формате ЧЧ:ММ.',
   },
   'This delivery is not currently assigned to you, or was already picked up.': {
     uz: "Bu yetkazib berish sizga tayinlanmagan yoki allaqachon olib ketilgan.",
@@ -103,9 +143,9 @@ const TRANSLATIONS = {
     uz: 'Bu yetkazib berish sizga tayinlanmagan yoki yuk hali olib ketilmagan.',
     ru: 'Эта доставка не назначена вам, или груз ещё не забран.',
   },
-  'This listing can no longer be cancelled — a driver may have already accepted it.': {
-    uz: "Bu e'lonni endi bekor qilib bo'lmaydi — haydovchi allaqachon qabul qilgan bo'lishi mumkin.",
-    ru: 'Это объявление больше нельзя отменить — возможно, его уже принял водитель.',
+  'This listing can no longer be cancelled — the cargo may have already been picked up.': {
+    uz: "Bu e'lonni endi bekor qilib bo'lmaydi — yuk allaqachon olib ketilgan bo'lishi mumkin.",
+    ru: 'Это объявление больше нельзя отменить — возможно, груз уже забрали.',
   },
   'This listing can no longer be edited — a driver may have already accepted it.': {
     uz: "Bu e'lonni endi tahrirlab bo'lmaydi — haydovchi allaqachon qabul qilgan bo'lishi mumkin.",
@@ -158,6 +198,14 @@ const TRANSLATIONS = {
   'Price must be a positive number.': {
     uz: "Narx musbat son bo'lishi kerak.",
     ru: 'Цена должна быть положительным числом.',
+  },
+  'Contact phone must be a non-empty string.': {
+    uz: "Aloqa raqami bo'sh bo'lmasligi kerak.",
+    ru: 'Контактный номер не должен быть пустым.',
+  },
+  'Additional contact phone must be a non-empty string.': {
+    uz: "Qo'shimcha aloqa raqami bo'sh bo'lmasligi kerak.",
+    ru: 'Дополнительный контактный номер не должен быть пустым.',
   },
   'A valid FCM token is required.': {
     uz: "To'g'ri FCM token kerak.",

@@ -43,6 +43,7 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
   final _colorController = TextEditingController();
   final _plateNumberController = TextEditingController();
   final _sizeLabelController = TextEditingController();
+  final _capacityController = TextEditingController();
   final Set<VehicleAmenity> _amenities = {};
 
   final _profileApi = ProfileApi();
@@ -60,6 +61,7 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
     _colorController.dispose();
     _plateNumberController.dispose();
     _sizeLabelController.dispose();
+    _capacityController.dispose();
     super.dispose();
   }
 
@@ -72,6 +74,18 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
     final int? age = int.tryParse(value?.trim() ?? '');
     if (age == null || age < 16 || age > 100) {
       return AppLocalizations.of(context)!.enterValidAge;
+    }
+    return null;
+  }
+
+  // Required for drivers — this is the number nearby-loads matching
+  // actually checks against a listing's weight (see cargoListingService's
+  // driverMeetsRequirements); the free-text sizeLabel above it is
+  // descriptive only and was never machine-readable.
+  String? _validateCapacity(String? value) {
+    final double? tons = double.tryParse(value?.trim() ?? '');
+    if (tons == null || tons <= 0 || tons > 200) {
+      return AppLocalizations.of(context)!.enterValidCapacity;
     }
     return null;
   }
@@ -89,6 +103,7 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
               plateNumber: _plateNumberController.text.trim(),
               sizeLabel: _sizeLabelController.text.trim(),
               amenities: _amenities,
+              capacityTons: double.parse(_capacityController.text.trim()),
             )
           : null;
 
@@ -229,9 +244,19 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
                     label: l10n.sizeCapacityLabel,
                     hint: l10n.sizeCapacityHintExample,
                     prefixIcon: Icons.straighten_outlined,
-                    textInputAction: TextInputAction.done,
+                    textInputAction: TextInputAction.next,
                     validator: (v) =>
                         _requiredValidator(v, l10n.enterVehicleSize),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  AppTextField(
+                    controller: _capacityController,
+                    label: l10n.vehicleCapacityLabel,
+                    hint: l10n.vehicleCapacityHint,
+                    prefixIcon: Icons.scale_outlined,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    textInputAction: TextInputAction.done,
+                    validator: _validateCapacity,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(l10n.additionalAmenities, style: textTheme.titleSmall),

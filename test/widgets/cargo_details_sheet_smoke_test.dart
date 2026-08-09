@@ -31,7 +31,7 @@ void main() {
           builder: (context) => Scaffold(
             body: Center(
               child: ElevatedButton(
-                onPressed: () => showCargoDetailsSheet(context, listing),
+                onPressed: () => showCargoDetailsSheet(context, listing, token: 't'),
                 child: const Text('open'),
               ),
             ),
@@ -65,5 +65,57 @@ void main() {
 
     expect(find.byType(Dialog), findsNothing);
     expect(find.byType(BottomSheet), findsOneWidget);
+  });
+
+  Future<void> pumpWithAccept(WidgetTester tester, {required bool canAccept}) {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    return tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('uz'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => showCargoDetailsSheet(
+                  context,
+                  listing,
+                  token: 't',
+                  canAccept: canAccept,
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('offers an accept button when canAccept is set (driver browsing an open load)', (
+    tester,
+  ) async {
+    await pumpWithAccept(tester, canAccept: true);
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    final AppLocalizations l10n = await AppLocalizations.delegate.load(const Locale('uz'));
+    expect(find.text(l10n.acceptButton), findsOneWidget);
+  });
+
+  testWidgets('has no accept button when canAccept is false (e.g. a shipper previewing the market)', (
+    tester,
+  ) async {
+    await pumpWithAccept(tester, canAccept: false);
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    final AppLocalizations l10n = await AppLocalizations.delegate.load(const Locale('uz'));
+    expect(find.text(l10n.acceptButton), findsNothing);
   });
 }

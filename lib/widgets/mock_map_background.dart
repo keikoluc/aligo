@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../core/config/app_config.dart';
@@ -10,9 +12,13 @@ import '../models/cargo_listing_model.dart';
 /// Renders an actual Mapbox Static Images API snapshot — a plain HTTPS
 /// PNG, so it works anywhere `Image.network` does, no maps SDK required —
 /// framed around [pickup]/[dropoff] with matching pins, sized to the
-/// widget's actual on-screen bounds. [driverPosition], a normalized
-/// (0..1) point within those bounds, is drawn as a small dot on top so a
-/// moving driver doesn't require re-fetching the image.
+/// widget's actual on-screen bounds. [driverPosition] (its real lat/lng,
+/// not a pre-normalized offset — see [_Bounds.normalize]) is drawn as a
+/// small dot on top, positioned within the exact same bounding box the
+/// image itself was requested with, so it doesn't require re-fetching the
+/// image to move and — unlike before this used an explicit bbox — actually
+/// lines up with the map underneath instead of floating at an
+/// approximate spot Mapbox's own "auto" pin-fitting didn't expose.
 class MockMapBackground extends StatelessWidget {
   static const GeoPoint _defaultPickup = GeoPoint(
     label: '',
@@ -27,7 +33,7 @@ class MockMapBackground extends StatelessWidget {
 
   final GeoPoint? pickup;
   final GeoPoint? dropoff;
-  final Offset? driverPosition;
+  final GeoPoint? driverPosition;
 
   const MockMapBackground({
     super.key,
@@ -36,27 +42,11 @@ class MockMapBackground extends StatelessWidget {
     this.driverPosition,
   });
 
-  String _staticMapUrl({
-    required bool isDark,
-    required int width,
-    required int height,
-    required bool retina,
-  }) {
-    final GeoPoint from = pickup ?? _defaultPickup;
-    final GeoPoint to = dropoff ?? _defaultDropoff;
-    final String style = isDark ? 'dark-v11' : 'streets-v12';
-    final String pins =
-        'pin-s+0f172a(${from.lng},${from.lat}),'
-        'pin-s+f59e0b(${to.lng},${to.lat})';
-    final String size = '${width}x$height${retina ? '@2x' : ''}';
-    return 'https://api.mapbox.com/styles/v1/mapbox/$style/static/'
-        '$pins/auto/$size'
-        '?padding=70&access_token=${AppConfig.mapboxAccessToken}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final GeoPoint from = pickup ?? _defaultPickup;
+    final GeoPoint to = dropoff ?? _defaultDropoff;
 
     return Container(
       color: isDark ? const Color(0xFF10192B) : const Color(0xFFE8EDF3),
@@ -70,11 +60,15 @@ class MockMapBackground extends StatelessWidget {
           final int height = constraints.maxHeight.isFinite
               ? constraints.maxHeight.clamp(120, 1280).round()
               : 400;
-          final String url = _staticMapUrl(
+          final bool retina = MediaQuery.of(context).devicePixelRatio > 1;
+          final _Bounds bounds = _Bounds.around(from, to, width: width, height: height);
+          final String url = bounds.staticMapUrl(
             isDark: isDark,
             width: width,
             height: height,
-            retina: MediaQuery.of(context).devicePixelRatio > 1,
+            retina: retina,
+            from: from,
+            to: to,
           );
 
           return Stack(
@@ -90,10 +84,7 @@ class MockMapBackground extends StatelessWidget {
               ),
               if (driverPosition != null)
                 Align(
-                  alignment: Alignment(
-                    driverPosition!.dx * 2 - 1,
-                    driverPosition!.dy * 2 - 1,
-                  ),
+                  alignment: _toAlignment(bounds.normalize(driverPosition!)),
                   child: const _DriverDot(),
                 ),
             ],
@@ -101,6 +92,124 @@ class MockMapBackground extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Alignment _toAlignment(Offset normalized) =>
+      Alignment(normalized.dx * 2 - 1, normalized.dy * 2 - 1);
+}
+
+/// A padded geographic bounding box around a pickup/dropoff pair,
+/// pre-stretched to match the requested image's aspect ratio.
+///
+/// The Static Images API's `[minLng,minLat,maxLng,maxLat]` bbox mode
+/// always preserves the bbox's own aspect ratio when fitting it into
+/// `WIDTHxHEIGHT`, expanding whichever axis has slack — so a bbox with
+/// a *different* ratio than the requested image ends up covering more
+/// ground on one axis than we asked for, silently invalidating any
+/// lat/lng-to-pixel math done against the original box. Matching the
+/// ratio up front means the image Mapbox renders covers exactly this
+/// box, so [normalize] lines up with it pixel-for-pixel.
+class _Bounds {
+  final double minLat;
+  final double maxLat;
+  final double minLng;
+  final double maxLng;
+
+  const _Bounds({
+    required this.minLat,
+    required this.maxLat,
+    required this.minLng,
+    required this.maxLng,
+  });
+
+  factory _Bounds.around(
+    GeoPoint a,
+    GeoPoint b, {
+    required int width,
+    required int height,
+  }) {
+    double minLat = math.min(a.lat, b.lat);
+    double maxLat = math.max(a.lat, b.lat);
+    double minLng = math.min(a.lng, b.lng);
+    double maxLng = math.max(a.lng, b.lng);
+
+    // A same-point (or near-identical) pickup/dropoff would otherwise
+    // collapse to a zero-size box with no sensible zoom level.
+    const double minSpanDeg = 0.01;
+    if (maxLat - minLat < minSpanDeg) {
+      final double mid = (minLat + maxLat) / 2;
+      minLat = mid - minSpanDeg / 2;
+      maxLat = mid + minSpanDeg / 2;
+    }
+    if (maxLng - minLng < minSpanDeg) {
+      final double mid = (minLng + maxLng) / 2;
+      minLng = mid - minSpanDeg / 2;
+      maxLng = mid + minSpanDeg / 2;
+    }
+
+    // 25% breathing room so the pins (and the driver dot) don't sit
+    // flush against the image edge.
+    const double paddingFraction = 0.25;
+    final double latPad = (maxLat - minLat) * paddingFraction;
+    final double lngPad = (maxLng - minLng) * paddingFraction;
+    minLat -= latPad;
+    maxLat += latPad;
+    minLng -= lngPad;
+    maxLng += lngPad;
+
+    // A degree of longitude covers less ground than a degree of
+    // latitude away from the equator (by cos(latitude)) — correct for
+    // that before comparing spans, or this over/under-stretches east-west.
+    final double latRad = ((minLat + maxLat) / 2) * math.pi / 180;
+    final double lngScale = math.cos(latRad).clamp(0.1, 1.0);
+    final double targetRatio = width / height;
+    final double currentRatio = ((maxLng - minLng) * lngScale) / (maxLat - minLat);
+
+    if (currentRatio < targetRatio) {
+      // Box is too tall for the image — widen it east/west.
+      final double targetLngSpan = (maxLat - minLat) * targetRatio / lngScale;
+      final double extra = (targetLngSpan - (maxLng - minLng)) / 2;
+      minLng -= extra;
+      maxLng += extra;
+    } else if (currentRatio > targetRatio) {
+      // Box is too wide — extend it north/south.
+      final double targetLatSpan = (maxLng - minLng) * lngScale / targetRatio;
+      final double extra = (targetLatSpan - (maxLat - minLat)) / 2;
+      minLat -= extra;
+      maxLat += extra;
+    }
+
+    return _Bounds(minLat: minLat, maxLat: maxLat, minLng: minLng, maxLng: maxLng);
+  }
+
+  /// Normalized (0..1) position of [point] within these bounds — dx=0/1
+  /// is the west/east edge, dy=0/1 is the north/south edge, matching how
+  /// [Alignment] and the Static Images API's own top-left origin read.
+  Offset normalize(GeoPoint point) {
+    final double dx = ((point.lng - minLng) / (maxLng - minLng)).clamp(0.0, 1.0);
+    final double dy = (1 - (point.lat - minLat) / (maxLat - minLat)).clamp(0.0, 1.0);
+    return Offset(dx, dy);
+  }
+
+  String staticMapUrl({
+    required bool isDark,
+    required int width,
+    required int height,
+    required bool retina,
+    required GeoPoint from,
+    required GeoPoint to,
+  }) {
+    final String style = isDark ? 'dark-v11' : 'streets-v12';
+    final String pins =
+        'pin-s+0f172a(${from.lng},${from.lat}),'
+        'pin-s+f59e0b(${to.lng},${to.lat})';
+    final String bbox =
+        '[${minLng.toStringAsFixed(6)},${minLat.toStringAsFixed(6)},'
+        '${maxLng.toStringAsFixed(6)},${maxLat.toStringAsFixed(6)}]';
+    final String size = '${width}x$height${retina ? '@2x' : ''}';
+    return 'https://api.mapbox.com/styles/v1/mapbox/$style/static/'
+        '$pins/$bbox/$size'
+        '?access_token=${AppConfig.mapboxAccessToken}';
   }
 }
 

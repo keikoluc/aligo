@@ -9,10 +9,13 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cargo_listing_model.dart';
 import '../../models/user_model.dart';
+import '../../widgets/cargo_meta_row.dart';
 import '../../widgets/cargo_status_pill.dart';
+import '../../widgets/contact_row.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/rating_dialog.dart';
 import '../../widgets/required_features_row.dart';
+import 'nearby_loads_screen.dart';
 
 /// Driver flow: lists the loads this user has accepted, with the
 /// shipper's contact details, a way to mark a delivery complete, and a
@@ -82,8 +85,9 @@ class _MyDeliveriesScreenState extends State<MyDeliveriesScreen> {
   Future<void> _runAction(
     CargoListingModel listing,
     Future<void> Function() action,
-    String successMessage,
-  ) async {
+    String successMessage, {
+    VoidCallback? onSuccess,
+  }) async {
     setState(() => _busyIds.add(listing.id));
     try {
       await action();
@@ -96,6 +100,7 @@ class _MyDeliveriesScreenState extends State<MyDeliveriesScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text(successMessage)));
       _refresh();
+      onSuccess?.call();
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -116,7 +121,53 @@ class _MyDeliveriesScreenState extends State<MyDeliveriesScreen> {
     listing,
     () => _cargoApi.completeListing(widget.token, listing.id),
     AppLocalizations.of(context)!.markedDelivered,
+    onSuccess: () => _suggestReturnLoads(listing),
   );
+
+  // So a driver doesn't drive back empty: right after a delivery is
+  // marked complete, check for open loads near where they just dropped
+  // off (not their home profile address) and, if any exist, offer to
+  // show them. Silent no-op on failure — the delivery is already marked
+  // complete either way, this is a bonus, not a required step.
+  Future<void> _suggestReturnLoads(CargoListingModel listing) async {
+    List<CargoListingModel> nearby;
+    try {
+      nearby = await _cargoApi.fetchNearby(widget.token, origin: listing.dropoff);
+    } on ApiException {
+      return;
+    }
+    if (!mounted || nearby.isEmpty) return;
+
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.returnLoadsTitle),
+        content: Text(l10n.returnLoadsBody(nearby.length, listing.dropoff.label)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.returnLoadsDismiss),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => NearbyLoadsScreen(
+                    token: widget.token,
+                    user: widget.user,
+                    origin: listing.dropoff,
+                  ),
+                ),
+              );
+            },
+            child: Text(l10n.returnLoadsView),
+          ),
+        ],
+      ),
+    );
+  }
 
   Future<void> _release(CargoListingModel listing) => _runAction(
     listing,
@@ -256,25 +307,27 @@ class _DeliveryCard extends StatelessWidget {
             listing.price.toStringAsFixed(0),
             style: textTheme.titleMedium?.copyWith(color: scheme.secondary),
           ),
+          if (listing.weightTons != null ||
+              listing.routeDistanceKm != null ||
+              listing.routeDurationMin != null) ...[
+            const SizedBox(height: 8),
+            CargoMetaRow(
+              weightTons: listing.weightTons,
+              routeDistanceKm: listing.routeDistanceKm,
+              routeDurationMin: listing.routeDurationMin,
+            ),
+          ],
           if (!listing.requiredFeatures.isEmpty) ...[
             const SizedBox(height: 8),
             RequiredFeaturesRow(requiredFeatures: listing.requiredFeatures),
           ],
           if (listing.shipper != null) ...[
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(Icons.person_outline, size: 16, color: scheme.onSurfaceVariant),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    '${listing.shipper!.fullName ?? l10n.shipperFallback} · ${listing.shipper!.phone ?? ''}'
-                    '${listing.shipper!.ratingAvg != null ? ' · ★${listing.shipper!.ratingAvg!.toStringAsFixed(1)}' : ''}',
-                    style: textTheme.bodySmall,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+            ContactRow(
+              icon: Icons.person_outline,
+              contact: listing.shipper!,
+              fallbackName: l10n.shipperFallback,
+              style: textTheme.bodySmall,
             ),
           ],
           if (isAccepted || isInTransit) ...[

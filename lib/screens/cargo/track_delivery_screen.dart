@@ -86,33 +86,6 @@ class _TrackDeliveryScreenState extends State<TrackDeliveryScreen> {
     return l10n.driverLastSeen(seconds);
   }
 
-  /// Normalizes the driver's lat/lng against the pickup/dropoff bounding
-  /// box for the mock map's decorative dot — not a real projection.
-  Offset? _normalizedDriverOffset() {
-    final DriverLocation? location = _listing.driverLocation;
-    if (location == null) return null;
-
-    final double minLat = _listing.pickup.lat < _listing.dropoff.lat
-        ? _listing.pickup.lat
-        : _listing.dropoff.lat;
-    final double maxLat = _listing.pickup.lat > _listing.dropoff.lat
-        ? _listing.pickup.lat
-        : _listing.dropoff.lat;
-    final double minLng = _listing.pickup.lng < _listing.dropoff.lng
-        ? _listing.pickup.lng
-        : _listing.dropoff.lng;
-    final double maxLng = _listing.pickup.lng > _listing.dropoff.lng
-        ? _listing.pickup.lng
-        : _listing.dropoff.lng;
-
-    final double latSpan = (maxLat - minLat).abs() < 0.0001 ? 1 : maxLat - minLat;
-    final double lngSpan = (maxLng - minLng).abs() < 0.0001 ? 1 : maxLng - minLng;
-
-    final double dx = ((location.lng - minLng) / lngSpan).clamp(0.05, 0.95);
-    final double dy = (1 - (location.lat - minLat) / latSpan).clamp(0.05, 0.95);
-    return Offset(dx, dy);
-  }
-
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -160,7 +133,13 @@ class _TrackDeliveryScreenState extends State<TrackDeliveryScreen> {
                   : MockMapBackground(
                       pickup: _listing.pickup,
                       dropoff: _listing.dropoff,
-                      driverPosition: _normalizedDriverOffset(),
+                      driverPosition: location != null
+                          ? GeoPoint(
+                              label: l10n.driverLabel,
+                              lat: location.lat,
+                              lng: location.lng,
+                            )
+                          : null,
                     ),
             ),
           ],

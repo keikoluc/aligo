@@ -4,6 +4,9 @@ const { requireAuth } = require('../middleware/auth');
 const dashboardService = require('../services/dashboardService');
 const notificationService = require('../services/notificationService');
 const cargoListingService = require('../services/cargoListingService');
+const { computeMatchScore, fetchDriverStats } = require('../services/matchScoreService');
+const driverPreferencesService = require('../services/driverPreferencesService');
+const db = require('../db');
 
 const router = express.Router();
 
@@ -12,25 +15,37 @@ function parseCoord(value) {
   return Number.isFinite(num) ? num : null;
 }
 
-// Recency-weighted "recommended" flag for a driver's matched-cargo list —
-// same transparent scoring idea as dashboardService's driver ranking, kept
-// here since it needs cargoListingService's already-public listing shape.
-function markRecommended(listings, limit = 3) {
-  const now = Date.now();
-  const scored = listings
-    .map((listing) => {
-      const ageHours = (now - new Date(listing.createdAt).getTime()) / 3_600_000;
-      const distanceScore = 1 / (1 + (listing.distanceKm ?? 50));
-      const recencyScore = 1 / (1 + Math.max(ageHours, 0));
-      return { listing, score: distanceScore * 0.7 + recencyScore * 0.3 };
-    })
-    .sort((a, b) => b.score - a.score)
+// Ranks a driver's matched-cargo list with the same shared scorer the
+// auto-dispatch engine actually acts on (matchScoreService), instead of
+// the standalone distance+recency heuristic this used to be — so the
+// "recommended" flag here means the same thing it means everywhere else.
+async function markRecommended(driverUser, listingRows, limit = 3) {
+  const [vehicle, preferencesRow, driverStats] = await Promise.all([
+    db.get('SELECT * FROM driver_vehicles WHERE user_id = ?', [driverUser.id]),
+    driverPreferencesService.findRawByUserId(driverUser.id),
+    fetchDriverStats(driverUser.id),
+  ]);
+
+  const scored = listingRows
+    .map((listingRow) => ({
+      listingRow,
+      total: computeMatchScore({
+        listing: listingRow,
+        driver: driverUser,
+        vehicle,
+        driverPreferences: preferencesRow,
+        driverStats,
+      }).total,
+    }))
+    .sort((a, b) => b.total - a.total)
     .slice(0, limit)
-    .map((s) => s.listing.id);
+    .map((s) => s.listingRow.id);
   const recommendedIds = new Set(scored);
-  return listings.map((listing) => ({
-    ...listing,
-    recommended: recommendedIds.has(listing.id),
+
+  return listingRows.map((listingRow) => ({
+    ...cargoListingService.toPublicListing(listingRow),
+    distanceKm: listingRow.distanceKm ?? null,
+    recommended: recommendedIds.has(listingRow.id),
   }));
 }
 
@@ -42,12 +57,13 @@ router.get('/home', requireAuth, async (req, res) => {
   const lat = parseCoord(req.query.lat) ?? user.lat;
   const lng = parseCoord(req.query.lng) ?? user.lng;
 
-  const [badges, trendingRoutes, priceAnalytics] = await Promise.all([
+  const [badges, trendingRoutes, priceAnalytics, monthlyStats] = await Promise.all([
     notificationService.unreadCounts(user.id),
     dashboardService.getTrendingRoutes(),
     dashboardService.getPriceAnalytics(),
+    dashboardService.getMonthlyStats(user.id, user.role),
   ]);
-  const base = { badges, trendingRoutes, priceAnalytics };
+  const base = { badges, trendingRoutes, priceAnalytics, monthlyStats };
 
   if (lat == null || lng == null) {
     return res.json({ ...base, nearbyDrivers: [], nearbyCargo: [], urgentCargo: [] });
@@ -68,8 +84,11 @@ router.get('/home', requireAuth, async (req, res) => {
     cargoListingService.listNearby(user.id, { lat, lng }),
     dashboardService.getUrgentCargo(lat, lng),
   ]);
+  // Scored against the driver's *resolved* location (GPS override if sent,
+  // else profile address — same precedence listNearby itself used above),
+  // not necessarily the stale lat/lng on the account row.
   const nearbyCargo = nearbyResult.ok
-    ? markRecommended(nearbyResult.listings.map(cargoListingService.toPublicListing))
+    ? await markRecommended({ ...user, lat, lng }, nearbyResult.listings)
     : [];
 
   return res.json({ ...base, nearbyDrivers: [], nearbyCargo, urgentCargo });

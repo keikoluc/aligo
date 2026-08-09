@@ -189,6 +189,45 @@ void main() {
       expect(listing.myRating!.stars, 5);
       expect(listing.myRating!.comment, 'Great!');
     });
+
+    test('parses the routed pickup-dropoff distance/duration when present', () {
+      final json = baseJson()
+        ..['routeDistanceKm'] = 128.4
+        ..['routeDurationMin'] = 105.0;
+      final listing = CargoListingModel.fromJson(json);
+      expect(listing.routeDistanceKm, 128.4);
+      expect(listing.routeDurationMin, 105.0);
+    });
+
+    test('leaves route distance/duration null when the backend has none yet', () {
+      final listing = CargoListingModel.fromJson(baseJson());
+      expect(listing.routeDistanceKm, isNull);
+      expect(listing.routeDurationMin, isNull);
+    });
+
+    test('parses the shipper-set contact phones when present (owner view)', () {
+      final json = baseJson()
+        ..['contactPhone'] = '+998901234567'
+        ..['contactPhone2'] = '+998907654321';
+      final listing = CargoListingModel.fromJson(json);
+      expect(listing.contactPhone, '+998901234567');
+      expect(listing.contactPhone2, '+998907654321');
+    });
+
+    test('parses shipper.phone2 (the effective additional contact once matched)', () {
+      final listing = CargoListingModel.fromJson(
+        baseJson(
+          status: 'accepted',
+          shipper: {
+            'fullName': 'Shipper Name',
+            'phone': '+998901234567',
+            'phone2': '+998907654321',
+          },
+        ),
+      );
+      expect(listing.shipper!.phone, '+998901234567');
+      expect(listing.shipper!.phone2, '+998907654321');
+    });
   });
 
   group('CargoListingModel.copyWithDriverLocation', () {

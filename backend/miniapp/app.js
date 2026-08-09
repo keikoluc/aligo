@@ -152,6 +152,24 @@
     description: { uz: 'Tavsif (ixtiyoriy)', ru: 'Описание (необязательно)', en: 'Description (optional)' },
     weightLabel: { uz: "Og'irligi, tonna (ixtiyoriy)", ru: 'Вес, тонн (необязательно)', en: 'Weight, tons (optional)' },
     weightUnit: { uz: 't', ru: 'т', en: 't' },
+    pickupDeadlineLabel: {
+      uz: 'Olib ketish muddati (ixtiyoriy)',
+      ru: 'Срок забора груза (необязательно)',
+      en: 'Pickup deadline (optional)',
+    },
+    deadlineOverdue: { uz: "Muddati o'tdi", ru: 'Просрочено', en: 'Deadline passed' },
+    contactPhoneLabel: {
+      uz: 'Aloqa raqami (ixtiyoriy)',
+      ru: 'Контактный номер (необязательно)',
+      en: 'Contact phone (optional)',
+    },
+    contactPhone2Label: {
+      uz: "Qo'shimcha raqam (ixtiyoriy)",
+      ru: 'Доп. номер (необязательно)',
+      en: 'Additional phone (optional)',
+    },
+    etaHoursMinutes: { uz: '{h}s {m}daq', ru: '{h}ч {m}мин', en: '{h}h {m}m' },
+    etaMinutesOnly: { uz: '{m}daq', ru: '{m}мин', en: '{m}m' },
     pickupLabel: { uz: 'Qayerdan', ru: 'Откуда', en: 'Pickup' },
     dropoffLabel: { uz: 'Qayerga', ru: 'Куда', en: 'Dropoff' },
     searchAddress: { uz: 'Manzil qidirish...', ru: 'Поиск адреса...', en: 'Search address...' },
@@ -203,11 +221,15 @@
     ['perishable', 'cargoPerishable', '🥦'],
     ['equipment', 'cargoEquipment', '⚙️'],
   ];
+  // UZS/km, not a flat add-on — see pricingService.FEATURE_SURCHARGES for
+  // why (running e.g. refrigeration for a 500km haul costs a lot more
+  // than for a 1km hop, so a flat surcharge charged the same either way
+  // didn't make sense).
   const FEATURES = [
-    ['refrigerated', 'amenityRefrigerated', 15000],
-    ['sideRearTent', 'amenitySideRearTent', 8000],
-    ['lift', 'amenityLift', 10000],
-    ['tieDownStraps', 'amenityTieDownStraps', 5000],
+    ['refrigerated', 'amenityRefrigerated', 1000],
+    ['sideRearTent', 'amenitySideRearTent', 500],
+    ['lift', 'amenityLift', 700],
+    ['tieDownStraps', 'amenityTieDownStraps', 350],
   ];
 
   const root = document.getElementById('root');
@@ -463,11 +485,46 @@
     return found ? found[2] : '📦';
   }
 
+  // "{h}s {m}daq" -> "2s 15daq" — the same simple template substitution
+  // approach as the rest of STR, just with placeholders instead of a full
+  // ICU MessageFormat (this file has no i18n library to lean on).
+  function formatEta(totalMinutes) {
+    const minutes = Math.round(totalMinutes);
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    const template = hours > 0 ? t('etaHoursMinutes') : t('etaMinutesOnly');
+    return template.replace('{h}', hours).replace('{m}', mins);
+  }
+
   function listingCard(listing, actionsHtml) {
     const weightLine =
       listing.weightTons != null
         ? `<div class="card-meta">⚖️ ${listing.weightTons} ${t('weightUnit')}</div>`
         : '';
+    // The real routed pickup→dropoff distance/duration (Mapbox, computed
+    // once on the backend when the listing was created — see
+    // cargoListingService.computeRoute), not the driver's current
+    // distance to the pickup point.
+    const routeLine =
+      listing.routeDistanceKm != null && listing.routeDurationMin != null
+        ? `<div class="card-meta">🛣️ ${Math.round(listing.routeDistanceKm)} km · ${formatEta(listing.routeDurationMin)}</div>`
+        : '';
+    // Nothing auto-expires a stale listing server-side — it just stops
+    // being offered to drivers past this point (see cargoListingService's
+    // isPickupDeadlineExpired) while staying visible here so the shipper
+    // can notice and act (edit it, or cancel).
+    let deadlineLine = '';
+    if (listing.pickupDeadline) {
+      const deadline = new Date(listing.pickupDeadline);
+      const overdue = listing.status === 'open' && deadline.getTime() < Date.now();
+      const formatted = deadline.toLocaleString(LANG, {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      deadlineLine = `<div class="card-meta${overdue ? ' card-meta-warn' : ''}">⏰ ${overdue ? t('deadlineOverdue') : formatted}</div>`;
+    }
     return `
       <div class="card status-${listing.status}" data-id="${listing.id}">
         <div class="card-row">
@@ -476,6 +533,8 @@
         </div>
         <div class="card-route">${escapeHtml(listing.pickup.label)} <span class="arrow">→</span> ${escapeHtml(listing.dropoff.label)}</div>
         ${weightLine}
+        ${routeLine}
+        ${deadlineLine}
         <div class="card-price">${Math.round(listing.price)} so'm</div>
         ${actionsHtml || ''}
       </div>
@@ -680,6 +739,16 @@
   // when editing one already posted — see the `?edit=` deep link in boot()
   // and the "Edit" button in renderShipperHome().
 
+  // `<input type="datetime-local">`'s value format is local wall-clock
+  // time with no timezone ("YYYY-MM-DDTHH:mm") — `new Date(iso)` below
+  // reads it back the same way in submitForm, so this round-trips without
+  // a UTC conversion step either direction.
+  function toDatetimeLocalValue(iso) {
+    const d = new Date(iso);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
   function renderLoadFormScreen(existingListing) {
     const isEdit = !!existingListing;
     root.innerHTML = '';
@@ -716,6 +785,22 @@
           <input id="weight" type="number" inputmode="decimal" step="0.1" min="0" value="${isEdit && existingListing.weightTons != null ? existingListing.weightTons : ''}" />
         </div>
         <div class="field">
+          <label>${t('pickupDeadlineLabel')}</label>
+          <input id="pickup-deadline" type="datetime-local" min="${toDatetimeLocalValue(new Date().toISOString())}" value="${isEdit && existingListing.pickupDeadline ? toDatetimeLocalValue(existingListing.pickupDeadline) : ''}" />
+        </div>
+        <div class="field">
+          <label>${t('contactPhoneLabel')}</label>
+          <input id="contact-phone" type="tel" placeholder="+998 90 123 45 67" value="${
+            isEdit
+              ? escapeHtml(existingListing.contactPhone || '')
+              : escapeHtml(state.user.phoneNumber || '')
+          }" />
+        </div>
+        <div class="field">
+          <label>${t('contactPhone2Label')}</label>
+          <input id="contact-phone-2" type="tel" placeholder="+998 90 123 45 67" value="${isEdit ? escapeHtml(existingListing.contactPhone2 || '') : ''}" />
+        </div>
+        <div class="field">
           <label>${t('pickupLabel')}</label>
           <input id="pickup-search" type="text" placeholder="${t('searchAddress')}" value="${isEdit ? escapeHtml(existingListing.pickup.label) : ''}" />
           <div class="suggestions" id="pickup-suggestions" style="display:none"></div>
@@ -746,7 +831,7 @@
         <label class="checkbox-row">
           <input type="checkbox" data-feature="${key}" ${requiredFeatures.has(key) ? 'checked' : ''} />
           <span>${t(labelKey)}</span>
-          <span class="surcharge">+${surcharge} so'm</span>
+          <span class="surcharge">+${surcharge} so'm/km</span>
         </label>
       `
     ).join('');
@@ -845,6 +930,10 @@
         toast(t('genericError'));
         return;
       }
+      const deadlineInput = screen.querySelector('#pickup-deadline').value;
+      const pickupDeadline = deadlineInput ? new Date(deadlineInput).toISOString() : null;
+      const contactPhone = screen.querySelector('#contact-phone').value.trim() || null;
+      const contactPhone2 = screen.querySelector('#contact-phone-2').value.trim() || null;
       fallbackSubmitBtn.disabled = true;
       if (hasMainButton) tg.MainButton.showProgress();
       try {
@@ -857,6 +946,9 @@
             dropoff: points.dropoff,
             price,
             weightTons,
+            pickupDeadline,
+            contactPhone,
+            contactPhone2,
             requiredFeatures: Object.fromEntries(FEATURES.map(([key]) => [key, requiredFeatures.has(key)])),
           }),
         });

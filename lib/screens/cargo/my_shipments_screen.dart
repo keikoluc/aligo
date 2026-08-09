@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/cargo_listing_model.dart';
 import '../../models/user_model.dart';
 import '../../widgets/cargo_status_pill.dart';
+import '../../widgets/contact_row.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/rating_dialog.dart';
 import '../../widgets/required_features_row.dart';
@@ -69,11 +70,39 @@ class _MyShipmentsScreenState extends State<MyShipmentsScreen> {
     }
   }
 
-  Future<void> _cancel(CargoListingModel listing) => _runAction(
-    listing,
-    () => _cargoApi.cancelListing(widget.token, listing.id),
-    AppLocalizations.of(context)!.shipmentCancelled,
-  );
+  Future<void> _cancel(CargoListingModel listing) async {
+    // Mirrors ShipmentDetailScreen's confirm — cancelling an already
+    // accepted listing pulls the rug out from under a driver who
+    // committed to it (they get notified either way), so it's worth a
+    // beat before doing it from a list-card tap.
+    if (listing.status == CargoListingStatus.accepted) {
+      final AppLocalizations l10n = AppLocalizations.of(context)!;
+      final bool? confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.cancelAcceptedListingTitle),
+          content: Text(l10n.cancelAcceptedListingBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.confirmCancelListing),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+    if (!mounted) return;
+    await _runAction(
+      listing,
+      () => _cargoApi.cancelListing(widget.token, listing.id),
+      AppLocalizations.of(context)!.shipmentCancelled,
+    );
+  }
 
   Future<void> _rateDriver(CargoListingModel listing) async {
     final result = await showRatingDialog(
@@ -185,7 +214,17 @@ class _ShipmentCard extends StatelessWidget {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final TextTheme textTheme = Theme.of(context).textTheme;
     final bool isOpen = listing.status == CargoListingStatus.open;
+    final bool isCancellable =
+        isOpen || listing.status == CargoListingStatus.accepted;
     final bool isCompleted = listing.status == CargoListingStatus.completed;
+    // Nothing auto-expires a stale listing server-side — it just stops
+    // being offered to drivers past this point (see cargoListingService's
+    // isPickupDeadlineExpired) while staying open here so the shipper can
+    // notice and act (extend it via edit, or cancel).
+    final bool isDeadlinePassed =
+        isOpen &&
+        listing.pickupDeadline != null &&
+        DateTime.parse(listing.pickupDeadline!).isBefore(DateTime.now());
     final AppLocalizations l10n = AppLocalizations.of(context)!;
 
     return Container(
@@ -210,6 +249,20 @@ class _ShipmentCard extends StatelessWidget {
               CargoStatusPill(status: listing.status),
             ],
           ),
+          if (isDeadlinePassed) ...[
+            const SizedBox(height: 6),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.schedule_outlined, size: 14, color: scheme.error),
+                const SizedBox(width: 4),
+                Text(
+                  l10n.countdownOverdue,
+                  style: textTheme.labelSmall?.copyWith(color: scheme.error),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 8),
           Text(
             '${listing.pickup.label} → ${listing.dropoff.label}',
@@ -228,22 +281,14 @@ class _ShipmentCard extends StatelessWidget {
           ],
           if (listing.driver != null) ...[
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(Icons.local_shipping_outlined, size: 16, color: scheme.onSurfaceVariant),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    '${listing.driver!.fullName ?? l10n.driverFallback} · ${listing.driver!.phone ?? ''}'
-                    '${listing.driver!.ratingAvg != null ? ' · ★${listing.driver!.ratingAvg!.toStringAsFixed(1)}' : ''}',
-                    style: textTheme.bodySmall,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+            ContactRow(
+              icon: Icons.local_shipping_outlined,
+              contact: listing.driver!,
+              fallbackName: l10n.driverFallback,
+              style: textTheme.bodySmall,
             ),
           ],
-          if (isOpen) ...[
+          if (isCancellable) ...[
             const SizedBox(height: AppSpacing.sm),
             TextButton(
               onPressed: isBusy ? null : onCancel,

@@ -75,6 +75,10 @@ const SCHEMA = `
     dropoff_lng DOUBLE PRECISION NOT NULL,
     price DOUBLE PRECISION NOT NULL,
     weight_tons DOUBLE PRECISION,
+    route_distance_km DOUBLE PRECISION,
+    route_duration_min DOUBLE PRECISION,
+    contact_phone TEXT,
+    contact_phone_2 TEXT,
     status TEXT NOT NULL DEFAULT 'open',
     driver_id INTEGER REFERENCES users(id),
     driver_lat DOUBLE PRECISION,
@@ -84,7 +88,8 @@ const SCHEMA = `
     requires_side_rear_tent INTEGER NOT NULL DEFAULT 0,
     requires_lift INTEGER NOT NULL DEFAULT 0,
     requires_tie_down_straps INTEGER NOT NULL DEFAULT 0,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    completed_at TIMESTAMPTZ
   );
 
   ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS driver_lat DOUBLE PRECISION;
@@ -96,8 +101,26 @@ const SCHEMA = `
   ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS requires_tie_down_straps INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS weight_tons DOUBLE PRECISION;
   ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS pickup_deadline TIMESTAMPTZ;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS route_distance_km DOUBLE PRECISION;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS route_duration_min DOUBLE PRECISION;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS contact_phone TEXT;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS contact_phone_2 TEXT;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;
+
+  -- Auto-dispatch: 'manual' (default, today's behavior) vs 'auto' (ALIGO
+  -- ranks eligible drivers and sends sequential/batched offers on its own).
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS dispatch_mode TEXT NOT NULL DEFAULT 'manual';
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS dispatch_status TEXT NOT NULL DEFAULT 'idle';
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS max_price DOUBLE PRECISION;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS min_driver_rating DOUBLE PRECISION;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS preferred_driver_ids TEXT;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS excluded_driver_ids TEXT;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS auto_assign INTEGER NOT NULL DEFAULT 1;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS dispatch_batch_size INTEGER NOT NULL DEFAULT 1;
+  ALTER TABLE cargo_listings ADD COLUMN IF NOT EXISTS offer_ttl_seconds INTEGER NOT NULL DEFAULT 300;
 
   CREATE INDEX IF NOT EXISTS idx_cargo_status ON cargo_listings(status);
+  CREATE INDEX IF NOT EXISTS idx_cargo_dispatch ON cargo_listings(dispatch_mode, dispatch_status, status);
 
   CREATE TABLE IF NOT EXISTS ratings (
     id SERIAL PRIMARY KEY,
@@ -133,6 +156,43 @@ const SCHEMA = `
   );
 
   CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
+
+  -- Dispatch-behavior preferences a driver sets separately from their
+  -- vehicle capability data (driver_vehicles) — what they *want*, not
+  -- what their truck *is*. 1:1 with users, created lazily on first save.
+  CREATE TABLE IF NOT EXISTS driver_preferences (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE REFERENCES users(id),
+    auto_offers_enabled INTEGER NOT NULL DEFAULT 1,
+    min_price DOUBLE PRECISION,
+    max_distance_km DOUBLE PRECISION,
+    preferred_regions TEXT,
+    preferred_cargo_types TEXT,
+    working_hours_start TEXT,
+    working_hours_end TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+
+  -- One row per candidate ALIGO considered for a listing's auto-dispatch —
+  -- doubles as the full dispatch history/audit trail (ordered by
+  -- listing_id, round, sent_at), no separate history table needed.
+  CREATE TABLE IF NOT EXISTS offers (
+    id SERIAL PRIMARY KEY,
+    listing_id INTEGER NOT NULL REFERENCES cargo_listings(id),
+    driver_id INTEGER NOT NULL REFERENCES users(id),
+    match_score DOUBLE PRECISION NOT NULL,
+    match_breakdown TEXT,
+    round INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'pending',
+    sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    responded_at TIMESTAMPTZ
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_offers_pending_expiry ON offers(status, expires_at);
+  CREATE INDEX IF NOT EXISTS idx_offers_driver_pending ON offers(driver_id, status);
+  CREATE INDEX IF NOT EXISTS idx_offers_listing ON offers(listing_id);
 `;
 
 const ready = pool.query(SCHEMA).catch((err) => {

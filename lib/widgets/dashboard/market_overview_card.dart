@@ -12,14 +12,18 @@ import '../../models/dashboard_model.dart';
 class MarketOverviewCard extends StatelessWidget {
   final int activeCargoCount;
   final int activeDriverCount;
-  final PriceAnalyticsModel? priceAnalytics;
+
+  /// Average price across the active/nearby cargo actually shown on this
+  /// dashboard — deliberately not [PriceAnalyticsModel.avgPrice], which is
+  /// scoped to a single route and would misrepresent "the market" here.
+  final double? avgPrice;
   final TrendingRouteModel? topRoute;
 
   const MarketOverviewCard({
     super.key,
     required this.activeCargoCount,
     required this.activeDriverCount,
-    this.priceAnalytics,
+    this.avgPrice,
     this.topRoute,
   });
 
@@ -43,9 +47,7 @@ class MarketOverviewCard extends StatelessWidget {
       _StatCardData(
         icon: Icons.payments_rounded,
         label: l10n.avgPriceLabel,
-        value: priceAnalytics?.avgPrice != null
-            ? l10n.priceValue(priceAnalytics!.avgPrice!.round().toString())
-            : '—',
+        value: avgPrice != null ? l10n.priceValue(avgPrice!.round().toString()) : '—',
         color: AppColors.amberDark,
       ),
       _StatCardData(

@@ -46,7 +46,7 @@ class CargoApi {
           body['error'] as String? ?? currentL10n.alreadyTaken,
         );
       }
-      if (body['reason'] == 'vehicle_mismatch') {
+      if (body['reason'] == 'vehicle_mismatch' || body['reason'] == 'capacity_mismatch') {
         throw VehicleMismatchException(
           body['error'] as String? ?? currentL10n.somethingWentWrong,
         );
@@ -72,6 +72,7 @@ class CargoApi {
     required GeoPoint pickup,
     required GeoPoint dropoff,
     RequiredFeatures requiredFeatures = const RequiredFeatures(),
+    double? weightTons,
   }) async {
     final uri = _endpoint('/api/cargo/estimate').replace(
       queryParameters: {
@@ -80,6 +81,7 @@ class CargoApi {
         'pickupLng': pickup.lng.toString(),
         'dropoffLat': dropoff.lat.toString(),
         'dropoffLng': dropoff.lng.toString(),
+        if (weightTons != null) 'weightTons': weightTons.toString(),
         for (final entry in requiredFeatures.toJson().entries)
           entry.key: entry.value.toString(),
       },
@@ -98,7 +100,22 @@ class CargoApi {
     required GeoPoint pickup,
     required GeoPoint dropoff,
     required double price,
+    double? weightTons,
+    String? pickupDeadline,
+    String? contactPhone,
+    String? contactPhone2,
     RequiredFeatures requiredFeatures = const RequiredFeatures(),
+    // Auto-dispatch controls — all optional; omitting every one of these
+    // posts a plain manual listing, exactly like before auto-dispatch
+    // existed. See DispatchStatusCard/PostListingScreen for how these map
+    // to the shipper-facing toggle + advanced controls.
+    bool autoDispatch = false,
+    double? maxPrice,
+    double? minDriverRating,
+    List<String>? preferredDriverIds,
+    List<String>? excludedDriverIds,
+    bool autoAssign = true,
+    int dispatchBatchSize = 1,
   }) async {
     final response = await _send(
       () => _client.post(
@@ -110,12 +127,69 @@ class CargoApi {
           'pickup': pickup.toJson(),
           'dropoff': dropoff.toJson(),
           'price': price,
+          'weightTons': weightTons,
+          'pickupDeadline': pickupDeadline,
+          'contactPhone': contactPhone,
+          'contactPhone2': contactPhone2,
           'requiredFeatures': requiredFeatures.toJson(),
+          'dispatchMode': autoDispatch ? 'auto' : 'manual',
+          'maxPrice': ?maxPrice,
+          'minDriverRating': ?minDriverRating,
+          'preferredDriverIds': ?preferredDriverIds,
+          'excludedDriverIds': ?excludedDriverIds,
+          'autoAssign': autoAssign,
+          'dispatchBatchSize': dispatchBatchSize,
         }),
       ),
     );
     final body = _decode(response);
     return CargoListingModel.fromJson(body['listing'] as Map<String, dynamic>);
+  }
+
+  /// Current auto-dispatch progress for one listing — "ALIGO is
+  /// searching...", "N drivers analyzed, offer sent", etc.
+  Future<DispatchStatus> fetchDispatchStatus(String token, String listingId) async {
+    final response = await _send(
+      () => _client.get(
+        _endpoint('/api/cargo/$listingId/dispatch'),
+        headers: _headers(token),
+      ),
+    );
+    final body = _decode(response);
+    return DispatchStatus.fromJson(body);
+  }
+
+  /// A driver's currently pending system-sent offers — "ALIGO brings work
+  /// to you" instead of the driver having to browse for it.
+  Future<List<PendingOffer>> fetchMyOffers(String token) async {
+    final response = await _send(
+      () => _client.get(_endpoint('/api/cargo/offers/mine'), headers: _headers(token)),
+    );
+    final body = _decode(response);
+    return (body['offers'] as List)
+        .map((e) => PendingOffer.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<CargoListingModel> acceptOffer(String token, String offerId) async {
+    final response = await _send(
+      () => _client.post(
+        _endpoint('/api/cargo/offers/$offerId/accept'),
+        headers: _headers(token),
+      ),
+    );
+    final body = _decode(response);
+    return CargoListingModel.fromJson(body['listing'] as Map<String, dynamic>);
+  }
+
+  Future<void> declineOffer(String token, String offerId) async {
+    final response = await _send(
+      () => _client.post(
+        _endpoint('/api/cargo/offers/$offerId/decline'),
+        headers: _headers(token),
+      ),
+    );
+    _decode(response);
   }
 
   Future<CargoListingModel> updateListing({
@@ -126,6 +200,10 @@ class CargoApi {
     required GeoPoint pickup,
     required GeoPoint dropoff,
     required double price,
+    double? weightTons,
+    String? pickupDeadline,
+    String? contactPhone,
+    String? contactPhone2,
     RequiredFeatures requiredFeatures = const RequiredFeatures(),
   }) async {
     final response = await _send(
@@ -138,6 +216,10 @@ class CargoApi {
           'pickup': pickup.toJson(),
           'dropoff': dropoff.toJson(),
           'price': price,
+          'weightTons': weightTons,
+          'pickupDeadline': pickupDeadline,
+          'contactPhone': contactPhone,
+          'contactPhone2': contactPhone2,
           'requiredFeatures': requiredFeatures.toJson(),
         }),
       ),
@@ -146,10 +228,21 @@ class CargoApi {
     return CargoListingModel.fromJson(body['listing'] as Map<String, dynamic>);
   }
 
-  Future<List<CargoListingModel>> fetchNearby(String token) async {
+  /// [origin] overrides the driver's profile address as the point
+  /// "nearby" is measured from — e.g. a just-completed delivery's dropoff,
+  /// so a driver can find a load heading back out instead of driving home
+  /// empty (see MyDeliveriesScreen's post-delivery suggestion).
+  Future<List<CargoListingModel>> fetchNearby(
+    String token, {
+    GeoPoint? origin,
+  }) async {
+    final uri = _endpoint('/api/cargo/nearby').replace(
+      queryParameters: origin == null
+          ? null
+          : {'lat': origin.lat.toString(), 'lng': origin.lng.toString()},
+    );
     final response = await _send(
-      () =>
-          _client.get(_endpoint('/api/cargo/nearby'), headers: _headers(token)),
+      () => _client.get(uri, headers: _headers(token)),
     );
     final body = _decode(response);
     return (body['listings'] as List)

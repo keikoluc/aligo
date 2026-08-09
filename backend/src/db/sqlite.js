@@ -62,6 +62,10 @@ db.exec(`
     dropoff_lng REAL NOT NULL,
     price REAL NOT NULL,
     weight_tons REAL,
+    route_distance_km REAL,
+    route_duration_min REAL,
+    contact_phone TEXT,
+    contact_phone_2 TEXT,
     status TEXT NOT NULL DEFAULT 'open',
     driver_id INTEGER REFERENCES users(id),
     driver_lat REAL,
@@ -71,7 +75,8 @@ db.exec(`
     requires_side_rear_tent INTEGER NOT NULL DEFAULT 0,
     requires_lift INTEGER NOT NULL DEFAULT 0,
     requires_tie_down_straps INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    completed_at TEXT
   );
 
   CREATE INDEX IF NOT EXISTS idx_cargo_status ON cargo_listings(status);
@@ -110,6 +115,43 @@ db.exec(`
   );
 
   CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
+
+  -- Dispatch-behavior preferences a driver sets separately from their
+  -- vehicle capability data (driver_vehicles) — what they *want*, not
+  -- what their truck *is*. 1:1 with users, created lazily on first save.
+  CREATE TABLE IF NOT EXISTS driver_preferences (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL UNIQUE REFERENCES users(id),
+    auto_offers_enabled INTEGER NOT NULL DEFAULT 1,
+    min_price REAL,
+    max_distance_km REAL,
+    preferred_regions TEXT,
+    preferred_cargo_types TEXT,
+    working_hours_start TEXT,
+    working_hours_end TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  -- One row per candidate ALIGO considered for a listing's auto-dispatch —
+  -- doubles as the full dispatch history/audit trail (ordered by
+  -- listing_id, round, sent_at), no separate history table needed.
+  CREATE TABLE IF NOT EXISTS offers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    listing_id INTEGER NOT NULL REFERENCES cargo_listings(id),
+    driver_id INTEGER NOT NULL REFERENCES users(id),
+    match_score REAL NOT NULL,
+    match_breakdown TEXT,
+    round INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'pending',
+    sent_at TEXT NOT NULL DEFAULT (datetime('now')),
+    expires_at TEXT NOT NULL,
+    responded_at TEXT
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_offers_pending_expiry ON offers(status, expires_at);
+  CREATE INDEX IF NOT EXISTS idx_offers_driver_pending ON offers(driver_id, status);
+  CREATE INDEX IF NOT EXISTS idx_offers_listing ON offers(listing_id);
 `);
 
 // CREATE TABLE IF NOT EXISTS doesn't retroactively add columns to a users
@@ -157,11 +199,27 @@ for (const [name, type] of Object.entries({
   requires_tie_down_straps: 'INTEGER NOT NULL DEFAULT 0',
   weight_tons: 'REAL',
   pickup_deadline: 'TEXT',
+  route_distance_km: 'REAL',
+  route_duration_min: 'REAL',
+  contact_phone: 'TEXT',
+  contact_phone_2: 'TEXT',
+  completed_at: 'TEXT',
+  dispatch_mode: "TEXT NOT NULL DEFAULT 'manual'",
+  dispatch_status: "TEXT NOT NULL DEFAULT 'idle'",
+  max_price: 'REAL',
+  min_driver_rating: 'REAL',
+  preferred_driver_ids: 'TEXT',
+  excluded_driver_ids: 'TEXT',
+  auto_assign: 'INTEGER NOT NULL DEFAULT 1',
+  dispatch_batch_size: 'INTEGER NOT NULL DEFAULT 1',
+  offer_ttl_seconds: 'INTEGER NOT NULL DEFAULT 300',
 })) {
   if (!existingCargoColumns.has(name)) {
     db.exec(`ALTER TABLE cargo_listings ADD COLUMN ${name} ${type}`);
   }
 }
+
+db.exec('CREATE INDEX IF NOT EXISTS idx_cargo_dispatch ON cargo_listings(dispatch_mode, dispatch_status, status)');
 
 const existingVehicleColumns = new Set(
   db.prepare('PRAGMA table_info(driver_vehicles)').all().map((c) => c.name)

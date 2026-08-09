@@ -2,6 +2,8 @@ const { Markup } = require('telegraf');
 const telegramClient = require('./telegramClient');
 const telegramLinkService = require('./telegramLinkService');
 const cargoListingService = require('./cargoListingService');
+const dispatchService = require('./dispatchService');
+const { t } = require('../i18n');
 
 // The bot talks directly to Telegram, outside the Flutter app's i18n
 // pipeline (X-App-Locale header). A user can override the language via
@@ -112,6 +114,21 @@ const STRINGS = {
     uz: "✅ Til o'zbekchaga o'zgartirildi.",
     ru: '✅ Язык изменён на русский.',
     en: '✅ Language switched to English.',
+  },
+  offerAcceptedOk: {
+    uz: '✅ Taklif qabul qilindi — yuk sizga tayinlandi!',
+    ru: '✅ Предложение принято — груз назначен вам!',
+    en: '✅ Offer accepted — the load is now yours!',
+  },
+  offerDeclinedOk: {
+    uz: "Taklif rad etildi. ALIGO keyingi haydovchini qidiradi.",
+    ru: 'Предложение отклонено. ALIGO найдёт следующего водителя.',
+    en: 'Offer declined. ALIGO will look for the next driver.',
+  },
+  offerNoLongerAvailable: {
+    uz: "Bu taklif endi mavjud emas — muddati tugagan yoki allaqachon hal qilingan.",
+    ru: 'Это предложение больше недоступно — истёк срок или уже решено.',
+    en: 'This offer is no longer available — it expired or was already resolved.',
   },
 };
 
@@ -227,7 +244,14 @@ async function requireLinkedRole(ctx, role, locale) {
 
 async function sendNearbyLoads(ctx, user, locale) {
   const result = await cargoListingService.listNearby(user.id);
-  const listings = result.ok ? result.listings : [];
+  // Same distinction the REST /cargo/nearby route makes (see cargo.js) —
+  // "no address on file" is a different, actionable problem from "no
+  // open loads nearby right now" and shouldn't be flattened into it.
+  if (!result.ok) {
+    await ctx.reply(t(result.error, locale));
+    return;
+  }
+  const listings = result.listings;
   if (listings.length === 0) {
     await ctx.reply(S('noOpenLoads', locale));
     return;
@@ -297,7 +321,17 @@ async function handleLink(ctx, code, locale) {
   }
 }
 
-async function runAction(ctx, { role, run, okKey }) {
+// acceptListing/pickupListing/completeListing/releaseListing/cancelListing
+// return a short `reason` code, not a message — routes/cargo.js turns
+// that into a real sentence via `t()` for the REST API, but the bot calls
+// these services directly, bypassing that route entirely. Without a
+// mapping here, every rejection (wrong vehicle, too heavy, deadline
+// passed, already taken, ...) read as the same generic "couldn't do
+// that", with no way for the driver/shipper to tell what actually went
+// wrong or whether trying again would help. `reasonMessages` keys are
+// exactly the English strings already registered in ../i18n, mirroring
+// routes/cargo.js's per-action wording (see that file for the full set).
+async function runAction(ctx, { role, run, okKey, reasonMessages = {} }) {
   const locale = await localeOf(ctx);
   const user = await requireLinkedRole(ctx, role, locale);
   await ctx.answerCbQuery().catch(() => {});
@@ -306,7 +340,8 @@ async function runAction(ctx, { role, run, okKey }) {
   const listingId = Number(ctx.match[1]);
   const result = await run(user.id, listingId);
   if (!result.ok) {
-    await ctx.reply(S('actionFailed', locale));
+    const message = reasonMessages[result.reason];
+    await ctx.reply(message ? t(message, locale) : S('actionFailed', locale));
     return;
   }
   await ctx.editMessageReplyMarkup(undefined).catch(() => {});
@@ -376,19 +411,95 @@ function registerHandlers() {
   });
 
   bot.action(/^accept:(\d+)$/, (ctx) =>
-    runAction(ctx, { role: 'driver', run: cargoListingService.acceptListing, okKey: 'acceptedOk' })
+    runAction(ctx, {
+      role: 'driver',
+      run: cargoListingService.acceptListing,
+      okKey: 'acceptedOk',
+      reasonMessages: {
+        not_found: 'Listing not found.',
+        vehicle_mismatch: 'Your vehicle does not have a capability this load requires.',
+        capacity_mismatch: 'This load is heavier than your registered vehicle capacity.',
+        deadline_passed: "This load's pickup deadline has already passed.",
+        already_taken: 'This load was already accepted by another driver.',
+      },
+    })
   );
   bot.action(/^pickup:(\d+)$/, (ctx) =>
-    runAction(ctx, { role: 'driver', run: cargoListingService.pickupListing, okKey: 'pickupOk' })
+    runAction(ctx, {
+      role: 'driver',
+      run: cargoListingService.pickupListing,
+      okKey: 'pickupOk',
+      reasonMessages: {
+        not_found: 'Listing not found.',
+        not_your_delivery:
+          'This delivery is not currently assigned to you, or was already picked up.',
+      },
+    })
   );
   bot.action(/^complete:(\d+)$/, (ctx) =>
-    runAction(ctx, { role: 'driver', run: cargoListingService.completeListing, okKey: 'completeOk' })
+    runAction(ctx, {
+      role: 'driver',
+      run: cargoListingService.completeListing,
+      okKey: 'completeOk',
+      reasonMessages: {
+        not_found: 'Listing not found.',
+        not_your_delivery:
+          'This delivery is not currently assigned to you, or the cargo has not been picked up yet.',
+      },
+    })
   );
   bot.action(/^release:(\d+)$/, (ctx) =>
-    runAction(ctx, { role: 'driver', run: cargoListingService.releaseListing, okKey: 'releaseOk' })
+    runAction(ctx, {
+      role: 'driver',
+      run: cargoListingService.releaseListing,
+      okKey: 'releaseOk',
+      reasonMessages: {
+        not_found: 'Listing not found.',
+        not_your_delivery: 'This delivery is not currently assigned to you.',
+      },
+    })
   );
   bot.action(/^cancel:(\d+)$/, (ctx) =>
-    runAction(ctx, { role: 'shipper', run: cargoListingService.cancelListing, okKey: 'cancelOk' })
+    runAction(ctx, {
+      role: 'shipper',
+      run: cargoListingService.cancelListing,
+      okKey: 'cancelOk',
+      reasonMessages: {
+        not_found: 'Listing not found.',
+        not_cancellable:
+          'This listing can no longer be cancelled — the cargo may have already been picked up.',
+      },
+    })
+  );
+
+  // System-initiated offers (see dispatchService.notifyOffer) — the first
+  // Telegram message in this bot the driver didn't ask for, sent when
+  // auto-dispatch picks them as a candidate. Same action-callback/runAction
+  // plumbing as accept/pickup/complete/release/cancel above, just routed
+  // through dispatchService.respondToOffer instead of cargoListingService
+  // directly, since responding here has to resolve the *offer* first.
+  bot.action(/^offeraccept:(\d+)$/, (ctx) =>
+    runAction(ctx, {
+      role: 'driver',
+      run: (userId, offerId) => dispatchService.respondToOffer(userId, offerId, 'accept'),
+      okKey: 'offerAcceptedOk',
+      reasonMessages: {
+        not_found: 'This offer is no longer available.',
+        no_longer_available: 'This offer is no longer available.',
+        already_taken: 'This load was already accepted by another driver.',
+      },
+    })
+  );
+  bot.action(/^offerdecline:(\d+)$/, (ctx) =>
+    runAction(ctx, {
+      role: 'driver',
+      run: (userId, offerId) => dispatchService.respondToOffer(userId, offerId, 'decline'),
+      okKey: 'offerDeclinedOk',
+      reasonMessages: {
+        not_found: 'This offer is no longer available.',
+        no_longer_available: 'This offer is no longer available.',
+      },
+    })
   );
 
   bot.on('text', async (ctx) => {

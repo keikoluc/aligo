@@ -16,12 +16,24 @@ import 'pressable_scale.dart';
 /// for both the "nearby cargo" and "urgent cargo" sections. Urgent cards
 /// get a red gradient and a live countdown to the real `pickupDeadline`
 /// field the API already returns. Tapping the card (or its "Batafsil"
-/// button) opens the full-detail bottom sheet.
+/// button) opens the full-detail bottom sheet, where a driver can accept
+/// the load directly (see [canAccept]) — this preview card itself never
+/// skips straight to accepting, so a mis-tap doesn't commit to a load.
 class CargoListingCard extends StatefulWidget {
   final CargoListingModel listing;
   final bool urgent;
+  final String token;
+  final bool canAccept;
+  final VoidCallback? onAccepted;
 
-  const CargoListingCard({super.key, required this.listing, this.urgent = false});
+  const CargoListingCard({
+    super.key,
+    required this.listing,
+    required this.token,
+    this.urgent = false,
+    this.canAccept = false,
+    this.onAccepted,
+  });
 
   @override
   State<CargoListingCard> createState() => _CargoListingCardState();
@@ -46,7 +58,13 @@ class _CargoListingCardState extends State<CargoListingCard> {
     super.dispose();
   }
 
-  void _openDetails() => showCargoDetailsSheet(context, widget.listing);
+  void _openDetails() => showCargoDetailsSheet(
+    context,
+    widget.listing,
+    token: widget.token,
+    canAccept: widget.canAccept,
+    onAccepted: widget.onAccepted,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -114,23 +132,37 @@ class _CargoListingCardState extends State<CargoListingCard> {
             const SizedBox(height: AppSpacing.sm),
             _RouteIndicator(pickup: listing.pickup.label, dropoff: listing.dropoff.label),
             const SizedBox(height: AppSpacing.sm),
-            Row(
+            // Wrap, not Row — a long distance/duration combination (a
+            // cross-country haul, say) doesn't reliably fit this card's
+            // 240px width on one line; Row just clipped/overflowed it
+            // instead of wrapping to a second line like this does.
+            Wrap(
+              spacing: 6,
+              runSpacing: 2,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (listing.weightTons != null) ...[
+                if (listing.weightTons != null)
                   Text(l10n.tonsValue(listing.weightTons!.toStringAsFixed(1)), style: textTheme.bodySmall),
-                  const SizedBox(width: 6),
+                if (listing.weightTons != null && listing.distanceKm != null)
                   Text('·', style: textTheme.bodySmall),
-                  const SizedBox(width: 6),
-                ],
-                if (listing.distanceKm != null) ...[
-                  const Icon(Icons.location_on_outlined, size: 14),
-                  const SizedBox(width: 2),
-                  Text(l10n.kmValue(listing.distanceKm!.toStringAsFixed(1)), style: textTheme.bodySmall),
-                  const SizedBox(width: 6),
-                  const Icon(Icons.schedule, size: 14),
-                  const SizedBox(width: 2),
-                  Text(_etaText(l10n, eta!), style: textTheme.bodySmall),
-                ],
+                if (listing.distanceKm != null)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.location_on_outlined, size: 14),
+                      const SizedBox(width: 2),
+                      Text(l10n.kmValue(listing.distanceKm!.toStringAsFixed(1)), style: textTheme.bodySmall),
+                    ],
+                  ),
+                if (listing.distanceKm != null)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.schedule, size: 14),
+                      const SizedBox(width: 2),
+                      Text(_etaText(l10n, eta!), style: textTheme.bodySmall),
+                    ],
+                  ),
               ],
             ),
             if (urgent && listing.pickupDeadline != null) ...[

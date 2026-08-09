@@ -124,6 +124,12 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
+  /// No description provided for @doneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneButton;
+
   /// No description provided for @submit.
   ///
   /// In en, this message translates to:
@@ -493,13 +499,13 @@ abstract class AppLocalizations {
   /// No description provided for @sizeCapacityLabel.
   ///
   /// In en, this message translates to:
-  /// **'Size / capacity'**
+  /// **'Body type / size'**
   String get sizeCapacityLabel;
 
   /// No description provided for @sizeCapacityHintExample.
   ///
   /// In en, this message translates to:
-  /// **'Up to 3 tons'**
+  /// **'Enclosed van, medium size'**
   String get sizeCapacityHintExample;
 
   /// No description provided for @enterVehicleSize.
@@ -507,6 +513,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the vehicle size'**
   String get enterVehicleSize;
+
+  /// No description provided for @vehicleCapacityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Load capacity (tons)'**
+  String get vehicleCapacityLabel;
+
+  /// No description provided for @vehicleCapacityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 3.5'**
+  String get vehicleCapacityHint;
+
+  /// No description provided for @enterValidCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid capacity (up to 200 tons)'**
+  String get enterValidCapacity;
 
   /// No description provided for @additionalAmenities.
   ///
@@ -748,6 +772,82 @@ abstract class AppLocalizations {
   /// **'+{amount} {currency}'**
   String surchargeAmount(String amount, String currency);
 
+  /// No description provided for @surchargePerKmAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} {currency}/km'**
+  String surchargePerKmAmount(String amount, String currency);
+
+  /// No description provided for @selectedExtrasTotalPerKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected extras total: +{amount} {currency}/km'**
+  String selectedExtrasTotalPerKm(String amount, String currency);
+
+  /// No description provided for @selectedExtrasTotalForRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected extras total: +{amount} {currency}/km — +{total} {currency} for this route'**
+  String selectedExtrasTotalForRoute(
+    String amount,
+    String currency,
+    String total,
+  );
+
+  /// No description provided for @weightOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (optional, tons)'**
+  String get weightOptionalLabel;
+
+  /// No description provided for @weightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 3.5'**
+  String get weightHint;
+
+  /// No description provided for @enterValidWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid weight (up to 200 tons)'**
+  String get enterValidWeight;
+
+  /// No description provided for @pickupDeadlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup deadline (optional)'**
+  String get pickupDeadlineLabel;
+
+  /// No description provided for @choosePickupDeadlineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose a date & time'**
+  String get choosePickupDeadlineHint;
+
+  /// No description provided for @clearPickupDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear deadline'**
+  String get clearPickupDeadline;
+
+  /// No description provided for @contactPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact phone (optional)'**
+  String get contactPhoneLabel;
+
+  /// No description provided for @contactPhone2Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional phone (optional)'**
+  String get contactPhone2Label;
+
+  /// No description provided for @contactPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+998 90 123 45 67'**
+  String get contactPhoneHint;
+
   /// No description provided for @cargoGeneral.
   ///
   /// In en, this message translates to:
@@ -807,6 +907,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nearby loads'**
   String get nearbyLoadsTitle;
+
+  /// No description provided for @returnTripLoadsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loads near your drop-off'**
+  String get returnTripLoadsTitle;
+
+  /// No description provided for @returnLoadsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t drive back empty!'**
+  String get returnLoadsTitle;
+
+  /// No description provided for @returnLoadsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open load(s) near {location}.'**
+  String returnLoadsBody(int count, String location);
+
+  /// No description provided for @returnLoadsView.
+  ///
+  /// In en, this message translates to:
+  /// **'View loads'**
+  String get returnLoadsView;
+
+  /// No description provided for @returnLoadsDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get returnLoadsDismiss;
 
   /// No description provided for @loadAccepted.
   ///
@@ -963,6 +1093,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This shipment can no longer be edited — a driver has already accepted it.'**
   String get editLockedNotice;
+
+  /// No description provided for @cancelAcceptedListingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this shipment?'**
+  String get cancelAcceptedListingTitle;
+
+  /// No description provided for @cancelAcceptedListingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A driver has already accepted this load. Cancelling will notify them and unassign it from them.'**
+  String get cancelAcceptedListingBody;
+
+  /// No description provided for @confirmCancelListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, cancel it'**
+  String get confirmCancelListing;
 
   /// No description provided for @myDeliveriesTitle.
   ///
@@ -1582,6 +1730,36 @@ abstract class AppLocalizations {
   /// **'Today\'s Market'**
   String get marketOverviewTitle;
 
+  /// No description provided for @monthlyStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get monthlyStatsTitle;
+
+  /// No description provided for @monthlyEarningsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You earned'**
+  String get monthlyEarningsLabel;
+
+  /// No description provided for @monthlySpendingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You spent'**
+  String get monthlySpendingLabel;
+
+  /// No description provided for @monthlyDeliveriesCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries'**
+  String get monthlyDeliveriesCountLabel;
+
+  /// No description provided for @monthlyShipmentsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipments'**
+  String get monthlyShipmentsCountLabel;
+
   /// No description provided for @activeCargoLabel.
   ///
   /// In en, this message translates to:
@@ -1749,6 +1927,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search'**
   String get searchButton;
+
+  /// No description provided for @aligoTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t search. ALIGO finds.'**
+  String get aligoTagline;
+
+  /// No description provided for @aligoTaglineSub.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t manage logistics. ALIGO manages it.'**
+  String get aligoTaglineSub;
+
+  /// No description provided for @dispatchStatusSearchingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ALIGO is searching...'**
+  String get dispatchStatusSearchingTitle;
+
+  /// No description provided for @dispatchStatusSearchingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for the best driver for your cargo.'**
+  String get dispatchStatusSearchingBody;
+
+  /// No description provided for @dispatchStatusOfferSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer sent'**
+  String get dispatchStatusOfferSentTitle;
+
+  /// No description provided for @dispatchStatusOfferSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drivers analyzed — waiting for a response.'**
+  String dispatchStatusOfferSentBody(int count);
+
+  /// No description provided for @dispatchStatusMatchedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver found!'**
+  String get dispatchStatusMatchedTitle;
+
+  /// No description provided for @dispatchStatusExhaustedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No auto-match yet'**
+  String get dispatchStatusExhaustedTitle;
+
+  /// No description provided for @dispatchStatusExhaustedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse manually to find a driver yourself.'**
+  String get dispatchStatusExhaustedBody;
+
+  /// No description provided for @dispatchDriversAnalyzedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drivers analyzed'**
+  String dispatchDriversAnalyzedLabel(int count);
+
+  /// No description provided for @browseManuallyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse manually'**
+  String get browseManuallyLabel;
+
+  /// No description provided for @autoDispatchToggleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Let ALIGO find a driver automatically'**
+  String get autoDispatchToggleLabel;
+
+  /// No description provided for @autoDispatchExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'ALIGO will rank eligible drivers and send offers on your behalf.'**
+  String get autoDispatchExplainer;
+
+  /// No description provided for @maxPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum price'**
+  String get maxPriceLabel;
+
+  /// No description provided for @minDriverRatingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum driver rating'**
+  String get minDriverRatingLabel;
+
+  /// No description provided for @dispatchBatchSizeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers per round'**
+  String get dispatchBatchSizeLabel;
+
+  /// No description provided for @driverPreferencesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch preferences'**
+  String get driverPreferencesTitle;
+
+  /// No description provided for @autoOffersEnabledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive automatic offers'**
+  String get autoOffersEnabledLabel;
+
+  /// No description provided for @minPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum acceptable price'**
+  String get minPriceLabel;
+
+  /// No description provided for @maxDistanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum pickup distance (km)'**
+  String get maxDistanceLabel;
+
+  /// No description provided for @preferredRegionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred regions/routes'**
+  String get preferredRegionsLabel;
+
+  /// No description provided for @preferredRegionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Samarkand, Bukhara'**
+  String get preferredRegionsHint;
+
+  /// No description provided for @workingHoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Working hours'**
+  String get workingHoursLabel;
+
+  /// No description provided for @savePreferencesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get savePreferencesButton;
+
+  /// No description provided for @preferencesSavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences saved.'**
+  String get preferencesSavedMessage;
+
+  /// No description provided for @newOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New offer from ALIGO'**
+  String get newOfferTitle;
+
+  /// No description provided for @offerMatchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Match'**
+  String get offerMatchLabel;
+
+  /// No description provided for @offerAcceptButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get offerAcceptButton;
+
+  /// No description provided for @offerDeclineButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get offerDeclineButton;
+
+  /// No description provided for @offerExpiresInLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires in {minutes} min'**
+  String offerExpiresInLabel(int minutes);
+
+  /// No description provided for @offerNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This offer is no longer available.'**
+  String get offerNoLongerAvailable;
+
+  /// No description provided for @offerAcceptedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer accepted!'**
+  String get offerAcceptedMessage;
+
+  /// No description provided for @offerDeclinedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer declined.'**
+  String get offerDeclinedMessage;
+
+  /// No description provided for @pendingOffersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending offers'**
+  String get pendingOffersLabel;
+
+  /// No description provided for @noPendingOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending offers right now.'**
+  String get noPendingOffers;
 }
 
 class _AppLocalizationsDelegate

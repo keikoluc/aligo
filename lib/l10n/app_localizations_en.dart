@@ -22,6 +22,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get doneButton => 'Done';
+
+  @override
   String get submit => 'Submit';
 
   @override
@@ -215,13 +218,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterPlateNumber => 'Enter the plate number';
 
   @override
-  String get sizeCapacityLabel => 'Size / capacity';
+  String get sizeCapacityLabel => 'Body type / size';
 
   @override
-  String get sizeCapacityHintExample => 'Up to 3 tons';
+  String get sizeCapacityHintExample => 'Enclosed van, medium size';
 
   @override
   String get enterVehicleSize => 'Enter the vehicle size';
+
+  @override
+  String get vehicleCapacityLabel => 'Load capacity (tons)';
+
+  @override
+  String get vehicleCapacityHint => 'e.g. 3.5';
+
+  @override
+  String get enterValidCapacity => 'Enter a valid capacity (up to 200 tons)';
 
   @override
   String get additionalAmenities => 'Additional amenities';
@@ -348,6 +360,52 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String surchargePerKmAmount(String amount, String currency) {
+    return '+$amount $currency/km';
+  }
+
+  @override
+  String selectedExtrasTotalPerKm(String amount, String currency) {
+    return 'Selected extras total: +$amount $currency/km';
+  }
+
+  @override
+  String selectedExtrasTotalForRoute(
+    String amount,
+    String currency,
+    String total,
+  ) {
+    return 'Selected extras total: +$amount $currency/km — +$total $currency for this route';
+  }
+
+  @override
+  String get weightOptionalLabel => 'Weight (optional, tons)';
+
+  @override
+  String get weightHint => 'e.g. 3.5';
+
+  @override
+  String get enterValidWeight => 'Enter a valid weight (up to 200 tons)';
+
+  @override
+  String get pickupDeadlineLabel => 'Pickup deadline (optional)';
+
+  @override
+  String get choosePickupDeadlineHint => 'Tap to choose a date & time';
+
+  @override
+  String get clearPickupDeadline => 'Clear deadline';
+
+  @override
+  String get contactPhoneLabel => 'Contact phone (optional)';
+
+  @override
+  String get contactPhone2Label => 'Additional phone (optional)';
+
+  @override
+  String get contactPhoneHint => '+998 90 123 45 67';
+
+  @override
   String get cargoGeneral => 'General cargo';
 
   @override
@@ -376,6 +434,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nearbyLoadsTitle => 'Nearby loads';
+
+  @override
+  String get returnTripLoadsTitle => 'Loads near your drop-off';
+
+  @override
+  String get returnLoadsTitle => 'Don\'t drive back empty!';
+
+  @override
+  String returnLoadsBody(int count, String location) {
+    return '$count open load(s) near $location.';
+  }
+
+  @override
+  String get returnLoadsView => 'View loads';
+
+  @override
+  String get returnLoadsDismiss => 'No thanks';
 
   @override
   String get loadAccepted => 'Load accepted!';
@@ -461,6 +536,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get editLockedNotice =>
       'This shipment can no longer be edited — a driver has already accepted it.';
+
+  @override
+  String get cancelAcceptedListingTitle => 'Cancel this shipment?';
+
+  @override
+  String get cancelAcceptedListingBody =>
+      'A driver has already accepted this load. Cancelling will notify them and unassign it from them.';
+
+  @override
+  String get confirmCancelListing => 'Yes, cancel it';
 
   @override
   String get myDeliveriesTitle => 'My deliveries';
@@ -816,6 +901,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketOverviewTitle => 'Today\'s Market';
 
   @override
+  String get monthlyStatsTitle => 'This month';
+
+  @override
+  String get monthlyEarningsLabel => 'You earned';
+
+  @override
+  String get monthlySpendingLabel => 'You spent';
+
+  @override
+  String get monthlyDeliveriesCountLabel => 'Deliveries';
+
+  @override
+  String get monthlyShipmentsCountLabel => 'Shipments';
+
+  @override
   String get activeCargoLabel => 'Active Cargo';
 
   @override
@@ -906,4 +1006,119 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchButton => 'Search';
+
+  @override
+  String get aligoTagline => 'You don\'t search. ALIGO finds.';
+
+  @override
+  String get aligoTaglineSub =>
+      'You don\'t manage logistics. ALIGO manages it.';
+
+  @override
+  String get dispatchStatusSearchingTitle => 'ALIGO is searching...';
+
+  @override
+  String get dispatchStatusSearchingBody =>
+      'Looking for the best driver for your cargo.';
+
+  @override
+  String get dispatchStatusOfferSentTitle => 'Offer sent';
+
+  @override
+  String dispatchStatusOfferSentBody(int count) {
+    return '$count drivers analyzed — waiting for a response.';
+  }
+
+  @override
+  String get dispatchStatusMatchedTitle => 'Driver found!';
+
+  @override
+  String get dispatchStatusExhaustedTitle => 'No auto-match yet';
+
+  @override
+  String get dispatchStatusExhaustedBody =>
+      'Browse manually to find a driver yourself.';
+
+  @override
+  String dispatchDriversAnalyzedLabel(int count) {
+    return '$count drivers analyzed';
+  }
+
+  @override
+  String get browseManuallyLabel => 'Browse manually';
+
+  @override
+  String get autoDispatchToggleLabel => 'Let ALIGO find a driver automatically';
+
+  @override
+  String get autoDispatchExplainer =>
+      'ALIGO will rank eligible drivers and send offers on your behalf.';
+
+  @override
+  String get maxPriceLabel => 'Maximum price';
+
+  @override
+  String get minDriverRatingLabel => 'Minimum driver rating';
+
+  @override
+  String get dispatchBatchSizeLabel => 'Offers per round';
+
+  @override
+  String get driverPreferencesTitle => 'Dispatch preferences';
+
+  @override
+  String get autoOffersEnabledLabel => 'Receive automatic offers';
+
+  @override
+  String get minPriceLabel => 'Minimum acceptable price';
+
+  @override
+  String get maxDistanceLabel => 'Maximum pickup distance (km)';
+
+  @override
+  String get preferredRegionsLabel => 'Preferred regions/routes';
+
+  @override
+  String get preferredRegionsHint => 'e.g. Samarkand, Bukhara';
+
+  @override
+  String get workingHoursLabel => 'Working hours';
+
+  @override
+  String get savePreferencesButton => 'Save';
+
+  @override
+  String get preferencesSavedMessage => 'Preferences saved.';
+
+  @override
+  String get newOfferTitle => 'New offer from ALIGO';
+
+  @override
+  String get offerMatchLabel => 'Match';
+
+  @override
+  String get offerAcceptButton => 'Accept';
+
+  @override
+  String get offerDeclineButton => 'Decline';
+
+  @override
+  String offerExpiresInLabel(int minutes) {
+    return 'Expires in $minutes min';
+  }
+
+  @override
+  String get offerNoLongerAvailable => 'This offer is no longer available.';
+
+  @override
+  String get offerAcceptedMessage => 'Offer accepted!';
+
+  @override
+  String get offerDeclinedMessage => 'Offer declined.';
+
+  @override
+  String get pendingOffersLabel => 'Pending offers';
+
+  @override
+  String get noPendingOffers => 'No pending offers right now.';
 }

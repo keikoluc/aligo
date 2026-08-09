@@ -1,5 +1,6 @@
 const db = require('../db');
 const { haversineKm, toPublicListing } = require('./cargoListingService');
+const { computeMatchScore } = require('./matchScoreService');
 
 // Postgres returns COUNT()/AVG() as numeric strings while better-sqlite3
 // returns real JS numbers for the same query — normalize here so the JSON
@@ -35,45 +36,67 @@ function toPublicDriver(row, originLat, originLng) {
   };
 }
 
-// Score blends distance, rating, and how recently they went online/posted
-// — a transparent, explainable stand-in for "AI recommended", not a real
-// ML model (see plan). Higher is better.
-function score({ distanceKm, ratingAvg, recencyHours }) {
-  const distanceScore = 1 / (1 + distanceKm);
-  const ratingScore = (ratingAvg ?? 3) / 5;
-  const recencyScore = 1 / (1 + Math.max(recencyHours, 0));
-  return distanceScore * 0.5 + ratingScore * 0.3 + recencyScore * 0.2;
+// Builds a minimal "generic" cargo_listings-shaped object anchored at the
+// shipper's browse location, with no specific requirements — lets a
+// shipper who hasn't posted anything yet still get a real matchScoreService
+// ranking of "drivers near me", instead of a second bespoke formula. Every
+// hard filter this synthesizes trivially passes (no capability/capacity/
+// deadline/exclusion requirements), so ranking here is effectively driven
+// by distance + rating + acceptance history, same as before, but computed
+// by the one shared scorer instead of a duplicated local function.
+function genericBrowseListing(originLat, originLng) {
+  return {
+    pickup_lat: originLat,
+    pickup_lng: originLng,
+    pickup_label: '',
+    dropoff_label: '',
+    price: 0,
+    weight_tons: null,
+    pickup_deadline: null,
+    requires_refrigeration: 0,
+    requires_side_rear_tent: 0,
+    requires_lift: 0,
+    requires_tie_down_straps: 0,
+    max_price: null,
+    min_driver_rating: null,
+    preferred_driver_ids: null,
+    excluded_driver_ids: null,
+  };
 }
 
 async function listNearbyDrivers(originLat, originLng, limit = 10) {
   const rows = await db.all(`
-    SELECT u.id, u.full_name, u.phone, u.lat, u.lng,
+    SELECT u.id, u.full_name, u.phone, u.lat, u.lng, u.is_available,
            u.available_dropoff_label, u.available_dropoff_lat, u.available_dropoff_lng,
            u.available_departs_at, u.availability_updated_at,
            dv.brand_model, dv.color, dv.size_label, dv.capacity_tons,
+           dv.has_refrigeration, dv.has_side_rear_tent, dv.has_lift, dv.has_tie_down_straps,
+           dp.auto_offers_enabled, dp.min_price, dp.max_distance_km, dp.preferred_regions,
            dr.avg_stars AS rating_avg, dr.rating_count AS rating_count
     FROM users u
     LEFT JOIN driver_vehicles dv ON dv.user_id = u.id
+    LEFT JOIN driver_preferences dp ON dp.user_id = u.id
     LEFT JOIN (SELECT ratee_id, AVG(stars) AS avg_stars, COUNT(*) AS rating_count FROM ratings GROUP BY ratee_id) dr
       ON dr.ratee_id = u.id
     WHERE u.role = 'driver' AND u.is_available = 1 AND u.lat IS NOT NULL AND u.lng IS NOT NULL
   `);
 
-  const now = Date.now();
+  const listing = genericBrowseListing(originLat, originLng);
   const drivers = rows
     .map((row) => {
       const driver = toPublicDriver(row, originLat, originLng);
-      const recencyHours = row.availability_updated_at
-        ? (now - new Date(row.availability_updated_at).getTime()) / 3_600_000
-        : 24;
-      return {
-        ...driver,
-        _score: score({
-          distanceKm: driver.distanceKm,
-          ratingAvg: toNumberOrNull(row.rating_avg),
-          recencyHours,
-        }),
-      };
+      const { total } = computeMatchScore({
+        listing,
+        driver: row,
+        vehicle: row,
+        // dp.auto_offers_enabled is only non-null when a driver_preferences
+        // row actually exists (LEFT JOIN leaves every dp.* column null
+        // otherwise) — the one column with a NOT NULL DEFAULT, so it's a
+        // reliable "row exists" marker even though min_price/etc. can
+        // legitimately be null on a real row too.
+        driverPreferences: row.auto_offers_enabled != null ? row : null,
+      });
+      return { ...driver, _score: total };
     })
     .sort((a, b) => a.distanceKm - b.distanceKm)
     .slice(0, limit);
@@ -128,7 +151,7 @@ async function getTrendingRoutes(limit = 5) {
      FROM cargo_listings
      WHERE created_at >= ?
      GROUP BY pickup_label, dropoff_label
-     ORDER BY cargo_count DESC
+     ORDER BY cargo_count DESC, MAX(created_at) DESC
      LIMIT ?`,
     [since, limit]
   );
@@ -207,10 +230,38 @@ async function getPriceAnalytics(pickupLabel, dropoffLabel) {
   };
 }
 
+// "This month" = calendar month to date — completed_at is set once, when
+// completeListing() runs (see cargoListingService), not created_at (when
+// the listing was *posted*, which could be a different month for a load
+// that took a while to get accepted and delivered).
+function startOfMonthUTC(date = new Date()) {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)).toISOString();
+}
+
+// A driver's "this month" is what they've earned from deliveries they
+// completed; a shipper's is what they've paid for shipments that actually
+// went through — either way, only 'completed' listings count (an
+// in-progress one hasn't settled into real income/spend yet).
+async function getMonthlyStats(userId, role) {
+  const idColumn = role === 'shipper' ? 'shipper_id' : 'driver_id';
+  const since = startOfMonthUTC();
+  const row = await db.get(
+    `SELECT COUNT(*) AS count, SUM(price) AS total
+     FROM cargo_listings
+     WHERE ${idColumn} = ? AND status = 'completed' AND completed_at >= ?`,
+    [userId, since]
+  );
+  return {
+    count: toNumberOrNull(row.count) ?? 0,
+    total: toNumberOrNull(row.total) ?? 0,
+  };
+}
+
 module.exports = {
   listNearbyDrivers,
   listNearbyCargo,
   getUrgentCargo,
   getTrendingRoutes,
   getPriceAnalytics,
+  getMonthlyStats,
 };

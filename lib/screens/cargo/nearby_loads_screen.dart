@@ -8,19 +8,25 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/cargo_listing_model.dart';
 import '../../models/user_model.dart';
+import '../../widgets/cargo_meta_row.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/required_features_row.dart';
 
 /// Driver flow: browse open cargo listings sorted nearest-first, and
-/// accept one on a first-come basis.
+/// accept one on a first-come basis. When [origin] is set (a
+/// just-completed delivery's dropoff — see MyDeliveriesScreen), "nearest"
+/// is measured from there instead of the driver's profile address, so a
+/// driver can find a load heading back out instead of driving home empty.
 class NearbyLoadsScreen extends StatefulWidget {
   final String token;
   final UserModel user;
+  final GeoPoint? origin;
 
   const NearbyLoadsScreen({
     super.key,
     required this.token,
     required this.user,
+    this.origin,
   });
 
   @override
@@ -35,11 +41,13 @@ class _NearbyLoadsScreenState extends State<NearbyLoadsScreen> {
   @override
   void initState() {
     super.initState();
-    _listingsFuture = _cargoApi.fetchNearby(widget.token);
+    _listingsFuture = _cargoApi.fetchNearby(widget.token, origin: widget.origin);
   }
 
   void _refresh() {
-    setState(() => _listingsFuture = _cargoApi.fetchNearby(widget.token));
+    setState(
+      () => _listingsFuture = _cargoApi.fetchNearby(widget.token, origin: widget.origin),
+    );
   }
 
   Future<void> _accept(CargoListingModel listing, List<CargoListingModel> current) async {
@@ -79,7 +87,11 @@ class _NearbyLoadsScreenState extends State<NearbyLoadsScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.nearbyLoadsTitle)),
+      appBar: AppBar(
+        title: Text(
+          widget.origin == null ? l10n.nearbyLoadsTitle : l10n.returnTripLoadsTitle,
+        ),
+      ),
       body: SafeArea(
         child: FutureBuilder<List<CargoListingModel>>(
           future: _listingsFuture,
@@ -182,6 +194,16 @@ class _LoadCard extends StatelessWidget {
             listing.price.toStringAsFixed(0),
             style: textTheme.titleMedium?.copyWith(color: scheme.secondary),
           ),
+          if (listing.weightTons != null ||
+              listing.routeDistanceKm != null ||
+              listing.routeDurationMin != null) ...[
+            const SizedBox(height: 8),
+            CargoMetaRow(
+              weightTons: listing.weightTons,
+              routeDistanceKm: listing.routeDistanceKm,
+              routeDurationMin: listing.routeDurationMin,
+            ),
+          ],
           if (!listing.requiredFeatures.isEmpty) ...[
             const SizedBox(height: 8),
             RequiredFeaturesRow(requiredFeatures: listing.requiredFeatures),

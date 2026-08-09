@@ -1,33 +1,36 @@
-# Production-style stack: the backend switches from SQLite to Postgres
-# automatically once DATABASE_URL is set (see backend/src/db/index.js) —
-# no code changes needed to run it this way.
+# Production stack: nginx terminates TLS for both domains and reverse-proxies
+# to the backend/frontend containers, neither of which is published to the
+# host directly. The backend switches from SQLite to Postgres automatically
+# once DATABASE_URL is set (see backend/src/db/index.js) — no code changes
+# needed to run it this way.
 #
 # Usage: copy .env.example to .env at the repo root, fill in the values,
-# then `docker compose up -d --build`.
+# then `docker compose up -d --build`. See deploy/init-letsencrypt.sh for
+# the one-time TLS cert bootstrap.
 services:
   backend:
     build: ./backend
     ports:
-      - "${BACKEND_PORT:-4000}:4000"
+      # Loopback-only — for local debugging (`curl localhost:4000/health`).
+      # Public traffic reaches this container only via the nginx service.
+      - "127.0.0.1:${BACKEND_PORT:-4000}:4000"
     environment:
       PORT: 4000
       DATABASE_URL: postgres://aligo:${POSTGRES_PASSWORD}@postgres:5432/aligo
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-30d}
       OTP_TTL_MINUTES: ${OTP_TTL_MINUTES:-5}
-      GMAIL_USER: ${GMAIL_USER}
-      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD}
+      RESEND_API_KEY: ${RESEND_API_KEY}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       MAPBOX_ACCESS_TOKEN: ${MAPBOX_ACCESS_TOKEN}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
       TELEGRAM_MINIAPP_URL: ${TELEGRAM_MINIAPP_URL}
-      # Uncomment the volume mount below once you have a real key file,
-      # and set this to match its mounted path.
-      # FIREBASE_SERVICE_ACCOUNT_PATH: /run/secrets/firebase-service-account.json
-    # volumes:
-    #   - ./backend/firebase-service-account.json:/run/secrets/firebase-service-account.json:ro
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      FIREBASE_SERVICE_ACCOUNT_PATH: /run/secrets/firebase-service-account.json
+    volumes:
+      - ./backend/firebase-service-account.json:/run/secrets/firebase-service-account.json:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -48,5 +51,49 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # Landing page + Flutter web app, built from Dockerfile.web — same image
+  # that used to run standalone on Railway. Internal-only now; nginx below
+  # is the only thing that talks to it.
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    restart: unless-stopped
+
+  # The only container publishing ports to the world. Routes aligoo.uz to
+  # `frontend` and api.aligoo.uz to `backend`, and terminates TLS using the
+  # certs certbot writes into the shared letsencrypt volume.
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx/conf.d:/etc/nginx/conf.d:ro
+      - certbot_conf:/etc/letsencrypt:ro
+      - certbot_www:/var/www/certbot:ro
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+
+  # Renews certs on a loop and reloads nginx after — see
+  # deploy/init-letsencrypt.sh for the one-time initial issuance (this
+  # service assumes certs already exist; it doesn't request the first one).
+  certbot:
+    image: certbot/certbot
+    volumes:
+      - certbot_conf:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+    entrypoint: >
+      /bin/sh -c "trap exit TERM;
+      while :; do
+        certbot renew --webroot -w /var/www/certbot --quiet;
+        sleep 12h & wait $${!};
+      done"
+    restart: unless-stopped
+
 volumes:
   postgres_data:
+  certbot_conf:
+  certbot_www:

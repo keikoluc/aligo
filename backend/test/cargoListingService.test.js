@@ -28,18 +28,19 @@ const ROUTE = {
   dropoff: { label: 'B', lat: 41.33, lng: 69.28 },
 };
 
-async function makeVehicle(driverId, amenities = {}) {
+async function makeVehicle(driverId, amenities = {}, capacityTons = null) {
   await db.run(
     `INSERT INTO driver_vehicles
        (user_id, brand_model, color, plate_number, size_label,
-        has_refrigeration, has_side_rear_tent, has_lift, has_tie_down_straps)
-     VALUES (?, 'Truck', 'White', '01A123AA', 'Medium', ?, ?, ?, ?)`,
+        has_refrigeration, has_side_rear_tent, has_lift, has_tie_down_straps, capacity_tons)
+     VALUES (?, 'Truck', 'White', '01A123AA', 'Medium', ?, ?, ?, ?, ?)`,
     [
       driverId,
       amenities.refrigerated ? 1 : 0,
       amenities.sideRearTent ? 1 : 0,
       amenities.lift ? 1 : 0,
       amenities.tieDownStraps ? 1 : 0,
+      capacityTons,
     ]
   );
 }
@@ -115,13 +116,30 @@ test('completing before pickup is rejected', async () => {
   assert.equal(completed.reason, 'not_your_delivery');
 });
 
-test('shipper can cancel only while the listing is still open', async () => {
+test('shipper can cancel an already-accepted listing, clearing the driver assignment', async () => {
   const shipper = await makeUser('shipper');
   const driver = await makeUser('driver');
   const created = await makeListing(shipper.id);
   const listingId = created.listing.id;
 
   await cargoListingService.acceptListing(driver.id, listingId);
+  const cancelled = await cargoListingService.cancelListing(shipper.id, listingId);
+
+  assert.equal(cancelled.ok, true);
+  assert.equal(cancelled.listing.status, 'cancelled');
+  // driverId is a public-API concern applied by toPublicListing — the raw
+  // row is what actually matters here (see other tests' comments on this).
+  assert.equal(cargoListingService.toPublicListing(cancelled.listing).driverId, null);
+});
+
+test('shipper can no longer cancel once the cargo has been picked up (in_transit)', async () => {
+  const shipper = await makeUser('shipper');
+  const driver = await makeUser('driver');
+  const created = await makeListing(shipper.id);
+  const listingId = created.listing.id;
+
+  await cargoListingService.acceptListing(driver.id, listingId);
+  await cargoListingService.pickupListing(driver.id, listingId);
   const cancelled = await cargoListingService.cancelListing(shipper.id, listingId);
 
   assert.equal(cancelled.ok, false);
@@ -268,6 +286,81 @@ test('createListing stores and exposes the required vehicle features', async () 
   });
 });
 
+test('createListing stores an optional per-listing contact phone and second contact phone', async () => {
+  const shipper = await makeUser('shipper');
+  const created = await makeListing(shipper.id, {
+    contactPhone: '+998901234567',
+    contactPhone2: '+998907654321',
+  });
+
+  // Only the shipper who owns the listing gets these back — see the next
+  // few tests for the "someone else asks" side of that.
+  const ownerView = cargoListingService.toPublicListing(created.listing, shipper.id);
+  assert.equal(ownerView.contactPhone, '+998901234567');
+  assert.equal(ownerView.contactPhone2, '+998907654321');
+});
+
+test("toPublicListing hides an open listing's contact phone from a non-owner (or no viewer at all)", async () => {
+  const shipper = await makeUser('shipper');
+  const someoneElse = await makeUser('shipper');
+  const created = await makeListing(shipper.id, { contactPhone: '+998901234567' });
+
+  assert.equal(cargoListingService.toPublicListing(created.listing).contactPhone, null);
+  assert.equal(
+    cargoListingService.toPublicListing(created.listing, someoneElse.id).contactPhone,
+    null
+  );
+});
+
+test("a matched driver sees the listing's contact phone (not the shipper's account phone) once accepted", async () => {
+  const shipper = await makeUser('shipper');
+  const driver = await makeUser('driver');
+  await db.run('UPDATE users SET phone = ? WHERE id = ?', ['+998900000000', shipper.id]);
+  const created = await makeListing(shipper.id, {
+    contactPhone: '+998901234567',
+    contactPhone2: '+998907654321',
+  });
+
+  const accepted = await cargoListingService.acceptListing(driver.id, created.listing.id);
+  const driverView = cargoListingService.toPublicListing(accepted.listing, driver.id);
+  assert.equal(driverView.shipper.phone, '+998901234567');
+  assert.equal(driverView.shipper.phone2, '+998907654321');
+  // And the raw per-listing field itself still isn't handed to the driver
+  // directly — only via the shipper contact block above.
+  assert.equal(driverView.contactPhone, null);
+});
+
+test("a matched driver falls back to the shipper's account phone when no per-listing contact phone was set", async () => {
+  const shipper = await makeUser('shipper');
+  const driver = await makeUser('driver');
+  await db.run('UPDATE users SET phone = ? WHERE id = ?', ['+998900000000', shipper.id]);
+  const created = await makeListing(shipper.id);
+
+  const accepted = await cargoListingService.acceptListing(driver.id, created.listing.id);
+  const driverView = cargoListingService.toPublicListing(accepted.listing, driver.id);
+  assert.equal(driverView.shipper.phone, '+998900000000');
+  assert.equal(driverView.shipper.phone2, null);
+});
+
+test('createListing rejects an empty-string contact phone', async () => {
+  const shipper = await makeUser('shipper');
+  const result = await makeListing(shipper.id, { contactPhone: '   ' });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /contact phone/i);
+});
+
+test('createListing still succeeds and exposes null route data when Mapbox is unreachable/unconfigured', async () => {
+  // testEnv.js deletes MAPBOX_ACCESS_TOKEN, so computeRoute's Mapbox call
+  // always fails here — this is exactly that "best effort" path.
+  const shipper = await makeUser('shipper');
+  const created = await makeListing(shipper.id);
+  assert.equal(created.ok, true);
+
+  const publicListing = cargoListingService.toPublicListing(created.listing);
+  assert.equal(publicListing.routeDistanceKm, null);
+  assert.equal(publicListing.routeDurationMin, null);
+});
+
 // These share one in-memory DB across the whole file, so other tests'
 // open listings (with no requirements) may also be present — assert on
 // whether *this test's* listing shows up, not on the total count.
@@ -345,6 +438,122 @@ test('acceptListing succeeds when the driver vehicle meets the requirement', asy
   const result = await cargoListingService.acceptListing(driver.id, created.listing.id);
   assert.equal(result.ok, true);
   assert.equal(result.listing.status, 'accepted');
+});
+
+test('listNearby hides a listing heavier than the driver vehicle capacity', async () => {
+  const shipper = await makeUser('shipper');
+  const smallTruckDriver = await makeUser('driver');
+  await makeVehicle(smallTruckDriver.id, {}, 3);
+
+  const created = await makeListing(shipper.id, { weightTons: 10 });
+
+  const result = await cargoListingService.listNearby(smallTruckDriver.id);
+  assert.equal(result.ok, true);
+  assert.equal(
+    result.listings.some((l) => l.id === created.listing.id),
+    false
+  );
+});
+
+test('listNearby shows a listing within the driver vehicle capacity', async () => {
+  const shipper = await makeUser('shipper');
+  const bigTruckDriver = await makeUser('driver');
+  await makeVehicle(bigTruckDriver.id, {}, 15);
+
+  const created = await makeListing(shipper.id, { weightTons: 10 });
+
+  const result = await cargoListingService.listNearby(bigTruckDriver.id);
+  assert.equal(result.ok, true);
+  assert.equal(
+    result.listings.some((l) => l.id === created.listing.id),
+    true
+  );
+});
+
+test('listNearby does not hide a weighted listing from a driver with no capacity on file', async () => {
+  // Registered before capacityTons existed (or its onboarding validation
+  // was relaxed) — unknown capacity shouldn't silently block every load.
+  const shipper = await makeUser('shipper');
+  const noCapacityDriver = await makeUser('driver');
+  await makeVehicle(noCapacityDriver.id);
+
+  const created = await makeListing(shipper.id, { weightTons: 50 });
+
+  const result = await cargoListingService.listNearby(noCapacityDriver.id);
+  assert.equal(result.ok, true);
+  assert.equal(
+    result.listings.some((l) => l.id === created.listing.id),
+    true
+  );
+});
+
+test('acceptListing rejects a driver whose vehicle capacity is below the listing weight', async () => {
+  const shipper = await makeUser('shipper');
+  const driver = await makeUser('driver');
+  await makeVehicle(driver.id, {}, 3);
+
+  const created = await makeListing(shipper.id, { weightTons: 10 });
+
+  const result = await cargoListingService.acceptListing(driver.id, created.listing.id);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'capacity_mismatch');
+});
+
+test('acceptListing succeeds when the driver vehicle capacity covers the listing weight', async () => {
+  const shipper = await makeUser('shipper');
+  const driver = await makeUser('driver');
+  await makeVehicle(driver.id, {}, 15);
+
+  const created = await makeListing(shipper.id, { weightTons: 10 });
+
+  const result = await cargoListingService.acceptListing(driver.id, created.listing.id);
+  assert.equal(result.ok, true);
+  assert.equal(result.listing.status, 'accepted');
+});
+
+test('listNearby hides a listing whose pickup deadline has already passed', async () => {
+  const shipper = await makeUser('shipper');
+  const driver = await makeUser('driver');
+
+  const created = await makeListing(shipper.id, {
+    pickupDeadline: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+  });
+
+  const result = await cargoListingService.listNearby(driver.id);
+  assert.equal(result.ok, true);
+  assert.equal(
+    result.listings.some((l) => l.id === created.listing.id),
+    false
+  );
+});
+
+test('listNearby shows a listing whose pickup deadline is still in the future', async () => {
+  const shipper = await makeUser('shipper');
+  const driver = await makeUser('driver');
+
+  const created = await makeListing(shipper.id, {
+    pickupDeadline: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+  });
+
+  const result = await cargoListingService.listNearby(driver.id);
+  assert.equal(result.ok, true);
+  assert.equal(
+    result.listings.some((l) => l.id === created.listing.id),
+    true
+  );
+});
+
+test('acceptListing rejects a listing whose pickup deadline has already passed', async () => {
+  const shipper = await makeUser('shipper');
+  const driver = await makeUser('driver');
+
+  const created = await makeListing(shipper.id, {
+    pickupDeadline: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+  });
+
+  const result = await cargoListingService.acceptListing(driver.id, created.listing.id);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'deadline_passed');
 });
 
 test('updateListing edits a still-open listing', async () => {

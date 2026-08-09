@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/cargo_listing_model.dart';
 import '../../models/user_model.dart';
 import '../../widgets/cargo_status_pill.dart';
+import '../../widgets/contact_row.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/rating_dialog.dart';
 import '../../widgets/required_features_row.dart';
@@ -60,6 +61,31 @@ class _ShipmentDetailScreenState extends State<ShipmentDetailScreen> {
   }
 
   Future<void> _cancel() async {
+    // Cancelling an open listing affects no one but the shipper; cancelling
+    // an already-accepted one pulls the rug out from under a driver who
+    // committed to it (they get notified either way) — worth a confirm.
+    if (_listing.status == CargoListingStatus.accepted) {
+      final AppLocalizations l10n = AppLocalizations.of(context)!;
+      final bool? confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.cancelAcceptedListingTitle),
+          content: Text(l10n.cancelAcceptedListingBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.confirmCancelListing),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+
     setState(() => _isBusy = true);
     try {
       final updated = await _cargoApi.cancelListing(widget.token, _listing.id);
@@ -131,6 +157,12 @@ class _ShipmentDetailScreenState extends State<ShipmentDetailScreen> {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final bool isOpen = _listing.status == CargoListingStatus.open;
+    // A driver accepting doesn't have to mean the shipper is stuck — if
+    // they never show up to pick up, the shipper can still back out
+    // (the backend notifies the driver). Once picked up (in_transit) the
+    // cargo is physically already with them, so it's too late.
+    final bool isCancellable =
+        isOpen || _listing.status == CargoListingStatus.accepted;
     final bool isTrackable =
         _listing.status == CargoListingStatus.accepted ||
         _listing.status == CargoListingStatus.inTransit ||
@@ -222,21 +254,11 @@ class _ShipmentDetailScreenState extends State<ShipmentDetailScreen> {
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                     border: Border.all(color: scheme.outline),
                   ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.local_shipping_outlined,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          '${_listing.driver!.fullName ?? l10n.driverFallback} · ${_listing.driver!.phone ?? ''}'
-                          '${_listing.driver!.ratingAvg != null ? ' · ★${_listing.driver!.ratingAvg!.toStringAsFixed(1)}' : ''}',
-                          style: textTheme.bodyMedium,
-                        ),
-                      ),
-                    ],
+                  child: ContactRow(
+                    icon: Icons.local_shipping_outlined,
+                    contact: _listing.driver!,
+                    fallbackName: l10n.driverFallback,
+                    style: textTheme.bodyMedium,
                   ),
                 ),
               ],
@@ -248,10 +270,6 @@ class _ShipmentDetailScreenState extends State<ShipmentDetailScreen> {
                   onPressed: _isBusy ? null : _edit,
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                OutlinedButton(
-                  onPressed: _isBusy ? null : _cancel,
-                  child: Text(l10n.cancelShipment),
-                ),
               ],
               if (isTrackable) ...[
                 PrimaryButton(
@@ -259,7 +277,13 @@ class _ShipmentDetailScreenState extends State<ShipmentDetailScreen> {
                   isLoading: false,
                   onPressed: _track,
                 ),
+                const SizedBox(height: AppSpacing.sm),
               ],
+              if (isCancellable)
+                OutlinedButton(
+                  onPressed: _isBusy ? null : _cancel,
+                  child: Text(l10n.cancelShipment),
+                ),
               if (isCompleted) ...[
                 const SizedBox(height: AppSpacing.sm),
                 if (_listing.myRating != null)

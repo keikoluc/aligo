@@ -127,6 +127,24 @@ class PriceAnalyticsModel {
   }
 }
 
+/// This calendar month's completed activity — a driver's earnings from
+/// deliveries they completed, or a shipper's spend on shipments that
+/// actually went through (see backend dashboardService.getMonthlyStats;
+/// role-branched server-side, same [count]/[total] shape either way).
+class MonthlyStatsModel {
+  final int count;
+  final double total;
+
+  const MonthlyStatsModel({this.count = 0, this.total = 0});
+
+  factory MonthlyStatsModel.fromJson(Map<String, dynamic> json) {
+    return MonthlyStatsModel(
+      count: (json['count'] as num?)?.toInt() ?? 0,
+      total: (json['total'] as num?)?.toDouble() ?? 0,
+    );
+  }
+}
+
 /// Unread counts for the Home header's bell/chat icons.
 class DashboardBadges {
   final int unreadNotifications;
@@ -155,6 +173,7 @@ class DashboardHomeModel {
   final List<CargoListingModel> urgentCargo;
   final List<TrendingRouteModel> trendingRoutes;
   final PriceAnalyticsModel? priceAnalytics;
+  final MonthlyStatsModel monthlyStats;
 
   const DashboardHomeModel({
     required this.badges,
@@ -163,6 +182,7 @@ class DashboardHomeModel {
     this.urgentCargo = const [],
     this.trendingRoutes = const [],
     this.priceAnalytics,
+    this.monthlyStats = const MonthlyStatsModel(),
   });
 
   factory DashboardHomeModel.fromJson(Map<String, dynamic> json) {
@@ -187,6 +207,9 @@ class DashboardHomeModel {
               json['priceAnalytics'] as Map<String, dynamic>,
             )
           : null,
+      monthlyStats: json['monthlyStats'] != null
+          ? MonthlyStatsModel.fromJson(json['monthlyStats'] as Map<String, dynamic>)
+          : const MonthlyStatsModel(),
     );
   }
 }

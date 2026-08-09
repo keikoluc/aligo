@@ -214,6 +214,54 @@ test('POST /api/cargo creates a listing for an authenticated shipper', async () 
   assert.equal(res.body.listing.status, 'open');
 });
 
+test('POST /api/cargo passes weightTons and pickupDeadline through to the created listing', async () => {
+  const { token } = await makeAuthedUser('shipper');
+  const deadline = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const res = await request(app)
+    .post('/api/cargo')
+    .set('Authorization', `Bearer ${token}`)
+    .send({
+      cargoType: 'general',
+      pickup: { label: 'A', lat: 41.3, lng: 69.24 },
+      dropoff: { label: 'B', lat: 41.33, lng: 69.28 },
+      price: 50000,
+      weightTons: 3.5,
+      pickupDeadline: deadline,
+    });
+
+  assert.equal(res.status, 201);
+  assert.equal(res.body.listing.weightTons, 3.5);
+  assert.equal(new Date(res.body.listing.pickupDeadline).getTime(), new Date(deadline).getTime());
+});
+
+test('POST /api/cargo lets the owner see the contact phones they set, but hides them from GET /api/cargo/nearby for another driver', async () => {
+  const { token: shipperToken } = await makeAuthedUser('shipper');
+  const createRes = await request(app)
+    .post('/api/cargo')
+    .set('Authorization', `Bearer ${shipperToken}`)
+    .send({
+      cargoType: 'general',
+      pickup: { label: 'A', lat: 41.3, lng: 69.24 },
+      dropoff: { label: 'B', lat: 41.33, lng: 69.28 },
+      price: 50000,
+      contactPhone: '+998901234567',
+      contactPhone2: '+998907654321',
+    });
+  assert.equal(createRes.status, 201);
+  assert.equal(createRes.body.listing.contactPhone, '+998901234567');
+  assert.equal(createRes.body.listing.contactPhone2, '+998907654321');
+
+  const { user: driver, token: driverToken } = await makeAuthedUser('driver');
+  await db.run('UPDATE users SET lat = ?, lng = ? WHERE id = ?', [41.3, 69.24, driver.id]);
+  const nearbyRes = await request(app)
+    .get('/api/cargo/nearby')
+    .set('Authorization', `Bearer ${driverToken}`);
+  assert.equal(nearbyRes.status, 200);
+  const seen = nearbyRes.body.listings.find((l) => l.id === createRes.body.listing.id);
+  assert.equal(seen.contactPhone, null);
+  assert.equal(seen.contactPhone2, null);
+});
+
 test('PUT /api/cargo/:id updates a listing owned by the requester', async () => {
   const { token } = await makeAuthedUser('shipper');
   const createRes = await request(app)
@@ -239,6 +287,36 @@ test('PUT /api/cargo/:id updates a listing owned by the requester', async () => 
   assert.equal(res.status, 200);
   assert.equal(res.body.listing.cargoType, 'furniture');
   assert.equal(res.body.listing.price, 75000);
+});
+
+test('PUT /api/cargo/:id passes weightTons and pickupDeadline through to the updated listing', async () => {
+  const { token } = await makeAuthedUser('shipper');
+  const createRes = await request(app)
+    .post('/api/cargo')
+    .set('Authorization', `Bearer ${token}`)
+    .send({
+      cargoType: 'general',
+      pickup: { label: 'A', lat: 41.3, lng: 69.24 },
+      dropoff: { label: 'B', lat: 41.33, lng: 69.28 },
+      price: 50000,
+    });
+
+  const deadline = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const res = await request(app)
+    .put(`/api/cargo/${createRes.body.listing.id}`)
+    .set('Authorization', `Bearer ${token}`)
+    .send({
+      cargoType: 'general',
+      pickup: { label: 'A', lat: 41.3, lng: 69.24 },
+      dropoff: { label: 'B', lat: 41.33, lng: 69.28 },
+      price: 50000,
+      weightTons: 2,
+      pickupDeadline: deadline,
+    });
+
+  assert.equal(res.status, 200);
+  assert.equal(res.body.listing.weightTons, 2);
+  assert.equal(new Date(res.body.listing.pickupDeadline).getTime(), new Date(deadline).getTime());
 });
 
 test('PUT /api/cargo/:id is rejected for a listing owned by someone else', async () => {

@@ -22,6 +22,9 @@ class AppLocalizationsUz extends AppLocalizations {
   String get cancel => 'Bekor qilish';
 
   @override
+  String get doneButton => 'Tayyor';
+
+  @override
   String get submit => 'Yuborish';
 
   @override
@@ -216,13 +219,23 @@ class AppLocalizationsUz extends AppLocalizations {
   String get enterPlateNumber => 'Davlat raqamini kiriting';
 
   @override
-  String get sizeCapacityLabel => 'O\'lcham / sig\'im';
+  String get sizeCapacityLabel => 'Kuzov turi / o\'lchami';
 
   @override
-  String get sizeCapacityHintExample => '3 tonnagacha';
+  String get sizeCapacityHintExample => 'Yopiq furgon, o\'rta hajm';
 
   @override
   String get enterVehicleSize => 'Transport o\'lchamini kiriting';
+
+  @override
+  String get vehicleCapacityLabel => 'Yuk ko\'tarish sig\'imi (tonna)';
+
+  @override
+  String get vehicleCapacityHint => 'masalan: 3.5';
+
+  @override
+  String get enterValidCapacity =>
+      'To\'g\'ri sig\'imni kiriting (200 tonnagacha)';
 
   @override
   String get additionalAmenities => 'Qo\'shimcha imkoniyatlar';
@@ -351,6 +364,53 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String surchargePerKmAmount(String amount, String currency) {
+    return '+$amount $currency/km';
+  }
+
+  @override
+  String selectedExtrasTotalPerKm(String amount, String currency) {
+    return 'Tanlangan qo\'shimchalar jami: +$amount $currency/km';
+  }
+
+  @override
+  String selectedExtrasTotalForRoute(
+    String amount,
+    String currency,
+    String total,
+  ) {
+    return 'Tanlangan qo\'shimchalar jami: +$amount $currency/km — bu yo\'l uchun +$total $currency';
+  }
+
+  @override
+  String get weightOptionalLabel => 'Og\'irligi (ixtiyoriy, tonna)';
+
+  @override
+  String get weightHint => 'masalan: 3.5';
+
+  @override
+  String get enterValidWeight =>
+      'To\'g\'ri og\'irlikni kiriting (200 tonnagacha)';
+
+  @override
+  String get pickupDeadlineLabel => 'Olib ketish muddati (ixtiyoriy)';
+
+  @override
+  String get choosePickupDeadlineHint => 'Sana va vaqtni tanlash uchun bosing';
+
+  @override
+  String get clearPickupDeadline => 'Muddatni bekor qilish';
+
+  @override
+  String get contactPhoneLabel => 'Aloqa raqami (ixtiyoriy)';
+
+  @override
+  String get contactPhone2Label => 'Qo\'shimcha raqam (ixtiyoriy)';
+
+  @override
+  String get contactPhoneHint => '+998 90 123 45 67';
+
+  @override
   String get cargoGeneral => 'Umumiy yuk';
 
   @override
@@ -379,6 +439,23 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get nearbyLoadsTitle => 'Yaqin atrofdagi yuklar';
+
+  @override
+  String get returnTripLoadsTitle => 'Tushirilgan joy atrofidagi yuklar';
+
+  @override
+  String get returnLoadsTitle => 'Bo\'sh qaytmang!';
+
+  @override
+  String returnLoadsBody(int count, String location) {
+    return '$location atrofida $count ta ochiq yuk bor.';
+  }
+
+  @override
+  String get returnLoadsView => 'Yuklarni ko\'rish';
+
+  @override
+  String get returnLoadsDismiss => 'Yo\'q, rahmat';
 
   @override
   String get loadAccepted => 'Yuk qabul qilindi!';
@@ -465,6 +542,16 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get editLockedNotice =>
       'Bu jo\'natmani endi tahrirlab bo\'lmaydi — haydovchi allaqachon qabul qilgan.';
+
+  @override
+  String get cancelAcceptedListingTitle => 'Yukni bekor qilasizmi?';
+
+  @override
+  String get cancelAcceptedListingBody =>
+      'Bu yukni allaqachon haydovchi qabul qilgan. Bekor qilsangiz, haydovchiga xabar boradi va u sizga tayinlanmaydi.';
+
+  @override
+  String get confirmCancelListing => 'Ha, bekor qilish';
 
   @override
   String get myDeliveriesTitle => 'Mening yetkazib berishlarim';
@@ -821,6 +908,21 @@ class AppLocalizationsUz extends AppLocalizations {
   String get marketOverviewTitle => 'Bugungi bozor';
 
   @override
+  String get monthlyStatsTitle => 'Bu oy';
+
+  @override
+  String get monthlyEarningsLabel => 'Ishlab topdingiz';
+
+  @override
+  String get monthlySpendingLabel => 'Sarfladingiz';
+
+  @override
+  String get monthlyDeliveriesCountLabel => 'Yetkazib berish';
+
+  @override
+  String get monthlyShipmentsCountLabel => 'Jo\'natma';
+
+  @override
   String get activeCargoLabel => 'Faol yuklar';
 
   @override
@@ -911,4 +1013,120 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get searchButton => 'Qidirish';
+
+  @override
+  String get aligoTagline => 'Siz qidirmaysiz. ALIGO topadi.';
+
+  @override
+  String get aligoTaglineSub =>
+      'Siz logistika bilan shug\'ullanmaysiz. ALIGO shug\'ullanadi.';
+
+  @override
+  String get dispatchStatusSearchingTitle => 'ALIGO qidiryapti...';
+
+  @override
+  String get dispatchStatusSearchingBody =>
+      'Yukingiz uchun eng mos haydovchini qidiryapmiz.';
+
+  @override
+  String get dispatchStatusOfferSentTitle => 'Taklif yuborildi';
+
+  @override
+  String dispatchStatusOfferSentBody(int count) {
+    return '$count ta haydovchi tahlil qilindi — javob kutilmoqda.';
+  }
+
+  @override
+  String get dispatchStatusMatchedTitle => 'Haydovchi topildi!';
+
+  @override
+  String get dispatchStatusExhaustedTitle =>
+      'Hozircha avtomatik moslik topilmadi';
+
+  @override
+  String get dispatchStatusExhaustedBody =>
+      'Qo\'lda ko\'rib chiqib, haydovchini o\'zingiz tanlang.';
+
+  @override
+  String dispatchDriversAnalyzedLabel(int count) {
+    return '$count ta haydovchi tahlil qilindi';
+  }
+
+  @override
+  String get browseManuallyLabel => 'Qo\'lda ko\'rish';
+
+  @override
+  String get autoDispatchToggleLabel => 'ALIGO avtomatik haydovchi topsin';
+
+  @override
+  String get autoDispatchExplainer =>
+      'ALIGO mos haydovchilarni saralab, ular nomidan taklif yuboradi.';
+
+  @override
+  String get maxPriceLabel => 'Maksimal narx';
+
+  @override
+  String get minDriverRatingLabel => 'Minimal haydovchi reytingi';
+
+  @override
+  String get dispatchBatchSizeLabel => 'Bir vaqtda nechta taklif';
+
+  @override
+  String get driverPreferencesTitle => 'Avtomatik yuborish sozlamalari';
+
+  @override
+  String get autoOffersEnabledLabel => 'Avtomatik takliflarni qabul qilish';
+
+  @override
+  String get minPriceLabel => 'Minimal maqbul narx';
+
+  @override
+  String get maxDistanceLabel => 'Yuk olish uchun maksimal masofa (km)';
+
+  @override
+  String get preferredRegionsLabel => 'Afzal ko\'rilgan hududlar/yo\'nalishlar';
+
+  @override
+  String get preferredRegionsHint => 'masalan: Samarqand, Buxoro';
+
+  @override
+  String get workingHoursLabel => 'Ish vaqti';
+
+  @override
+  String get savePreferencesButton => 'Saqlash';
+
+  @override
+  String get preferencesSavedMessage => 'Sozlamalar saqlandi.';
+
+  @override
+  String get newOfferTitle => 'ALIGO\'dan yangi taklif';
+
+  @override
+  String get offerMatchLabel => 'Moslik';
+
+  @override
+  String get offerAcceptButton => 'Qabul qilish';
+
+  @override
+  String get offerDeclineButton => 'Rad etish';
+
+  @override
+  String offerExpiresInLabel(int minutes) {
+    return '$minutes daqiqada tugaydi';
+  }
+
+  @override
+  String get offerNoLongerAvailable => 'Bu taklif endi mavjud emas.';
+
+  @override
+  String get offerAcceptedMessage => 'Taklif qabul qilindi!';
+
+  @override
+  String get offerDeclinedMessage => 'Taklif rad etildi.';
+
+  @override
+  String get pendingOffersLabel => 'Kutilayotgan takliflar';
+
+  @override
+  String get noPendingOffers => 'Hozircha kutilayotgan takliflar yo\'q.';
 }

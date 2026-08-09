@@ -5,6 +5,7 @@ const { requireAuth } = require('../middleware/auth');
 const cargoListingService = require('../services/cargoListingService');
 const pricingService = require('../services/pricingService');
 const userService = require('../services/userService');
+const dispatchService = require('../services/dispatchService');
 const { t } = require('../i18n');
 
 const router = express.Router();
@@ -33,7 +34,7 @@ async function requireRole(req, res, role) {
   return user;
 }
 
-function parseCoord(value) {
+function parseNumber(value) {
   const num = Number(value);
   return Number.isFinite(num) ? num : null;
 }
@@ -52,10 +53,10 @@ function requiredFeaturesFromQuery(query) {
 }
 
 async function estimateHandler(req, res) {
-  const { cargoType, pickupLat, pickupLng, dropoffLat, dropoffLng } = req.query;
+  const { cargoType, pickupLat, pickupLng, dropoffLat, dropoffLng, weightTons } = req.query;
 
-  const pickup = { lat: parseCoord(pickupLat), lng: parseCoord(pickupLng) };
-  const dropoff = { lat: parseCoord(dropoffLat), lng: parseCoord(dropoffLng) };
+  const pickup = { lat: parseNumber(pickupLat), lng: parseNumber(pickupLng) };
+  const dropoff = { lat: parseNumber(dropoffLat), lng: parseNumber(dropoffLng) };
   if (
     typeof cargoType !== 'string' ||
     !cargoType.trim() ||
@@ -77,7 +78,8 @@ async function estimateHandler(req, res) {
     const suggestedPrice = pricingService.estimatePrice(
       cargoType,
       distanceKm,
-      requiredFeaturesFromQuery(req.query)
+      requiredFeaturesFromQuery(req.query),
+      parseNumber(weightTons)
     );
     return res.json({ distanceKm, durationMin, suggestedPrice });
   } catch (err) {
@@ -103,8 +105,29 @@ router.post('/', requireAuth, async (req, res) => {
   const user = await requireRole(req, res, 'shipper');
   if (!user) return;
 
-  const { cargoType, description, pickup, dropoff, price, weightTons, requiredFeatures } =
-    req.body || {};
+  const {
+    cargoType,
+    description,
+    pickup,
+    dropoff,
+    price,
+    weightTons,
+    pickupDeadline,
+    contactPhone,
+    contactPhone2,
+    requiredFeatures,
+    // Auto-dispatch controls — all optional; omitting every one of these
+    // preserves today's exact manual-listing behavior (see
+    // cargoListingService.normalizeDispatchOptions).
+    dispatchMode,
+    maxPrice,
+    minDriverRating,
+    preferredDriverIds,
+    excludedDriverIds,
+    autoAssign,
+    dispatchBatchSize,
+    offerTtlSeconds,
+  } = req.body || {};
   const result = await cargoListingService.createListing(req.userId, {
     cargoType,
     description,
@@ -112,7 +135,18 @@ router.post('/', requireAuth, async (req, res) => {
     dropoff,
     price,
     weightTons,
+    pickupDeadline,
+    contactPhone,
+    contactPhone2,
     requiredFeatures,
+    dispatchMode,
+    maxPrice,
+    minDriverRating,
+    preferredDriverIds,
+    excludedDriverIds,
+    autoAssign,
+    dispatchBatchSize,
+    offerTtlSeconds,
   });
 
   if (!result.ok) {
@@ -120,7 +154,7 @@ router.post('/', requireAuth, async (req, res) => {
   }
   return res
     .status(201)
-    .json({ listing: cargoListingService.toPublicListing(result.listing) });
+    .json({ listing: cargoListingService.toPublicListing(result.listing, req.userId) });
 });
 
 router.put('/:id', requireAuth, async (req, res) => {
@@ -132,8 +166,18 @@ router.put('/:id', requireAuth, async (req, res) => {
     return res.status(400).json({ error: t('Invalid listing id.', req.locale) });
   }
 
-  const { cargoType, description, pickup, dropoff, price, weightTons, requiredFeatures } =
-    req.body || {};
+  const {
+    cargoType,
+    description,
+    pickup,
+    dropoff,
+    price,
+    weightTons,
+    pickupDeadline,
+    contactPhone,
+    contactPhone2,
+    requiredFeatures,
+  } = req.body || {};
   const result = await cargoListingService.updateListing(req.userId, listingId, {
     cargoType,
     description,
@@ -141,6 +185,9 @@ router.put('/:id', requireAuth, async (req, res) => {
     dropoff,
     price,
     weightTons,
+    pickupDeadline,
+    contactPhone,
+    contactPhone2,
     requiredFeatures,
   });
 
@@ -158,15 +205,15 @@ router.put('/:id', requireAuth, async (req, res) => {
     }
     return res.status(400).json({ error: t(result.error, req.locale) });
   }
-  return res.json({ listing: cargoListingService.toPublicListing(result.listing) });
+  return res.json({ listing: cargoListingService.toPublicListing(result.listing, req.userId) });
 });
 
 router.get('/nearby', requireAuth, async (req, res) => {
   const user = await requireRole(req, res, 'driver');
   if (!user) return;
 
-  const lat = parseCoord(req.query.lat);
-  const lng = parseCoord(req.query.lng);
+  const lat = parseNumber(req.query.lat);
+  const lng = parseNumber(req.query.lng);
   const overrideLocation = lat != null && lng != null ? { lat, lng } : null;
 
   const result = await cargoListingService.listNearby(req.userId, overrideLocation);
@@ -174,7 +221,7 @@ router.get('/nearby', requireAuth, async (req, res) => {
     return res.status(400).json({ error: t(result.error, req.locale) });
   }
   return res.json({
-    listings: result.listings.map(cargoListingService.toPublicListing),
+    listings: result.listings.map((row) => cargoListingService.toPublicListing(row, req.userId)),
   });
 });
 
@@ -201,12 +248,30 @@ router.post('/:id/accept', requireAuth, async (req, res) => {
         reason: 'vehicle_mismatch',
       });
     }
+    if (result.reason === 'capacity_mismatch') {
+      return res.status(409).json({
+        error: t(
+          'This load is heavier than your registered vehicle capacity.',
+          req.locale
+        ),
+        reason: 'capacity_mismatch',
+      });
+    }
+    if (result.reason === 'deadline_passed') {
+      return res.status(409).json({
+        error: t(
+          "This load's pickup deadline has already passed.",
+          req.locale
+        ),
+        reason: 'deadline_passed',
+      });
+    }
     return res.status(409).json({
       error: t('This load was already accepted by another driver.', req.locale),
       reason: 'already_taken',
     });
   }
-  return res.json({ listing: cargoListingService.toPublicListing(result.listing) });
+  return res.json({ listing: cargoListingService.toPublicListing(result.listing, req.userId) });
 });
 
 router.post('/:id/pickup', requireAuth, async (req, res) => {
@@ -231,7 +296,7 @@ router.post('/:id/pickup', requireAuth, async (req, res) => {
       reason: 'not_your_delivery',
     });
   }
-  return res.json({ listing: cargoListingService.toPublicListing(result.listing) });
+  return res.json({ listing: cargoListingService.toPublicListing(result.listing, req.userId) });
 });
 
 router.post('/:id/complete', requireAuth, async (req, res) => {
@@ -256,7 +321,7 @@ router.post('/:id/complete', requireAuth, async (req, res) => {
       reason: 'not_your_delivery',
     });
   }
-  return res.json({ listing: cargoListingService.toPublicListing(result.listing) });
+  return res.json({ listing: cargoListingService.toPublicListing(result.listing, req.userId) });
 });
 
 router.post('/:id/cancel', requireAuth, async (req, res) => {
@@ -275,13 +340,13 @@ router.post('/:id/cancel', requireAuth, async (req, res) => {
     }
     return res.status(409).json({
       error: t(
-        'This listing can no longer be cancelled — a driver may have already accepted it.',
+        'This listing can no longer be cancelled — the cargo may have already been picked up.',
         req.locale
       ),
       reason: 'not_cancellable',
     });
   }
-  return res.json({ listing: cargoListingService.toPublicListing(result.listing) });
+  return res.json({ listing: cargoListingService.toPublicListing(result.listing, req.userId) });
 });
 
 router.post('/:id/release', requireAuth, async (req, res) => {
@@ -303,7 +368,7 @@ router.post('/:id/release', requireAuth, async (req, res) => {
       reason: 'not_your_delivery',
     });
   }
-  return res.json({ listing: cargoListingService.toPublicListing(result.listing) });
+  return res.json({ listing: cargoListingService.toPublicListing(result.listing, req.userId) });
 });
 
 router.post('/:id/rate', requireAuth, async (req, res) => {
@@ -333,7 +398,7 @@ router.post('/:id/rate', requireAuth, async (req, res) => {
     }
     return res.status(400).json({ error: t(result.error, req.locale) });
   }
-  return res.json({ listing: cargoListingService.toPublicListing(result.listing) });
+  return res.json({ listing: cargoListingService.toPublicListing(result.listing, req.userId) });
 });
 
 router.post('/:id/location', requireAuth, async (req, res) => {
@@ -368,7 +433,74 @@ router.post('/:id/location', requireAuth, async (req, res) => {
       reason: 'not_your_delivery',
     });
   }
-  return res.json({ listing: cargoListingService.toPublicListing(result.listing) });
+  return res.json({ listing: cargoListingService.toPublicListing(result.listing, req.userId) });
+});
+
+// Current auto-dispatch progress for one listing — the data source for
+// the dashboard's "N drivers analyzed, offer sent, waiting for
+// confirmation" status copy. Access-controlled like GET /:id (only the
+// shipper who posted it, at least until it's matched to a driver).
+router.get('/:id/dispatch', requireAuth, async (req, res) => {
+  const listingId = Number(req.params.id);
+  if (!Number.isInteger(listingId)) {
+    return res.status(400).json({ error: t('Invalid listing id.', req.locale) });
+  }
+  const access = await cargoListingService.getById(req.userId, listingId);
+  if (!access.ok) {
+    if (access.reason === 'not_found') {
+      return res.status(404).json({ error: t('Listing not found.', req.locale) });
+    }
+    return res
+      .status(403)
+      .json({ error: t('You do not have access to this listing.', req.locale) });
+  }
+  const status = await dispatchService.getDispatchStatus(listingId);
+  return res.json(status);
+});
+
+// A driver's currently pending system-sent offers — "ALIGO brings work to
+// you" instead of the driver having to browse for it.
+router.get('/offers/mine', requireAuth, async (req, res) => {
+  const user = await requireRole(req, res, 'driver');
+  if (!user) return;
+  const offers = await dispatchService.listPendingOffersForDriver(req.userId);
+  return res.json({ offers });
+});
+
+router.post('/offers/:offerId/accept', requireAuth, async (req, res) => {
+  const user = await requireRole(req, res, 'driver');
+  if (!user) return;
+
+  const offerId = Number(req.params.offerId);
+  if (!Number.isInteger(offerId)) {
+    return res.status(400).json({ error: t('Invalid offer id.', req.locale) });
+  }
+  const result = await dispatchService.respondToOffer(req.userId, offerId, 'accept');
+  if (!result.ok) {
+    return res.status(409).json({
+      error: t('This offer is no longer available.', req.locale),
+      reason: result.reason,
+    });
+  }
+  return res.json({ listing: cargoListingService.toPublicListing(result.listing, req.userId) });
+});
+
+router.post('/offers/:offerId/decline', requireAuth, async (req, res) => {
+  const user = await requireRole(req, res, 'driver');
+  if (!user) return;
+
+  const offerId = Number(req.params.offerId);
+  if (!Number.isInteger(offerId)) {
+    return res.status(400).json({ error: t('Invalid offer id.', req.locale) });
+  }
+  const result = await dispatchService.respondToOffer(req.userId, offerId, 'decline');
+  if (!result.ok) {
+    return res.status(409).json({
+      error: t('This offer is no longer available.', req.locale),
+      reason: result.reason,
+    });
+  }
+  return res.json({ ok: true });
 });
 
 router.get('/mine', requireAuth, async (req, res) => {
@@ -376,7 +508,7 @@ router.get('/mine', requireAuth, async (req, res) => {
   if (!user) return;
 
   const rows = await cargoListingService.listMine(req.userId);
-  return res.json({ listings: rows.map(cargoListingService.toPublicListing) });
+  return res.json({ listings: rows.map((row) => cargoListingService.toPublicListing(row, req.userId)) });
 });
 
 router.get('/deliveries', requireAuth, async (req, res) => {
@@ -384,7 +516,7 @@ router.get('/deliveries', requireAuth, async (req, res) => {
   if (!user) return;
 
   const rows = await cargoListingService.listMineAsDriver(req.userId);
-  return res.json({ listings: rows.map(cargoListingService.toPublicListing) });
+  return res.json({ listings: rows.map((row) => cargoListingService.toPublicListing(row, req.userId)) });
 });
 
 // Wildcard GET /:id must be declared last among GET routes so it doesn't
@@ -406,7 +538,7 @@ router.get('/:id', requireAuth, async (req, res) => {
       .status(403)
       .json({ error: t('You do not have access to this listing.', req.locale) });
   }
-  return res.json({ listing: cargoListingService.toPublicListing(result.listing) });
+  return res.json({ listing: cargoListingService.toPublicListing(result.listing, req.userId) });
 });
 
 module.exports = router;

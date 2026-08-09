@@ -6,6 +6,7 @@
   "couldNotReachServer": "Could not reach the Aligo server. Check your connection.",
   "somethingWentWrong": "Something went wrong.",
   "cancel": "Cancel",
+  "doneButton": "Done",
   "submit": "Submit",
   "retryButton": "Retry",
 
@@ -80,9 +81,12 @@
   "enterColor": "Enter the vehicle color",
   "plateNumberLabel": "Plate number",
   "enterPlateNumber": "Enter the plate number",
-  "sizeCapacityLabel": "Size / capacity",
-  "sizeCapacityHintExample": "Up to 3 tons",
+  "sizeCapacityLabel": "Body type / size",
+  "sizeCapacityHintExample": "Enclosed van, medium size",
   "enterVehicleSize": "Enter the vehicle size",
+  "vehicleCapacityLabel": "Load capacity (tons)",
+  "vehicleCapacityHint": "e.g. 3.5",
+  "enterValidCapacity": "Enter a valid capacity (up to 200 tons)",
   "additionalAmenities": "Additional amenities",
   "saveAndContinue": "Save and continue",
 
@@ -138,6 +142,37 @@
       "currency": { "type": "String" }
     }
   },
+  "surchargePerKmAmount": "+{amount} {currency}/km",
+  "@surchargePerKmAmount": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "currency": { "type": "String" }
+    }
+  },
+  "selectedExtrasTotalPerKm": "Selected extras total: +{amount} {currency}/km",
+  "@selectedExtrasTotalPerKm": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "currency": { "type": "String" }
+    }
+  },
+  "selectedExtrasTotalForRoute": "Selected extras total: +{amount} {currency}/km — +{total} {currency} for this route",
+  "@selectedExtrasTotalForRoute": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "currency": { "type": "String" },
+      "total": { "type": "String" }
+    }
+  },
+  "weightOptionalLabel": "Weight (optional, tons)",
+  "weightHint": "e.g. 3.5",
+  "enterValidWeight": "Enter a valid weight (up to 200 tons)",
+  "pickupDeadlineLabel": "Pickup deadline (optional)",
+  "choosePickupDeadlineHint": "Tap to choose a date & time",
+  "clearPickupDeadline": "Clear deadline",
+  "contactPhoneLabel": "Contact phone (optional)",
+  "contactPhone2Label": "Additional phone (optional)",
+  "contactPhoneHint": "+998 90 123 45 67",
 
   "cargoGeneral": "General cargo",
   "cargoFurniture": "Furniture",
@@ -151,6 +186,17 @@
   "amenityTieDownStraps": "Tie-down straps included",
 
   "nearbyLoadsTitle": "Nearby loads",
+  "returnTripLoadsTitle": "Loads near your drop-off",
+  "returnLoadsTitle": "Don't drive back empty!",
+  "returnLoadsBody": "{count} open load(s) near {location}.",
+  "@returnLoadsBody": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "location": { "type": "String" }
+    }
+  },
+  "returnLoadsView": "View loads",
+  "returnLoadsDismiss": "No thanks",
   "loadAccepted": "Load accepted!",
   "alreadyTaken": "Already taken by another driver.",
   "noOpenLoads": "No open loads nearby right now.",
@@ -188,6 +234,9 @@
   },
   "trackShipmentButton": "Track shipment",
   "editLockedNotice": "This shipment can no longer be edited — a driver has already accepted it.",
+  "cancelAcceptedListingTitle": "Cancel this shipment?",
+  "cancelAcceptedListingBody": "A driver has already accepted this load. Cancelling will notify them and unassign it from them.",
+  "confirmCancelListing": "Yes, cancel it",
 
   "myDeliveriesTitle": "My deliveries",
   "noDeliveriesYet": "No accepted deliveries yet.",
@@ -357,6 +406,11 @@
   "trendingRoutesMapHint": "Route activity",
 
   "marketOverviewTitle": "Today's Market",
+  "monthlyStatsTitle": "This month",
+  "monthlyEarningsLabel": "You earned",
+  "monthlySpendingLabel": "You spent",
+  "monthlyDeliveriesCountLabel": "Deliveries",
+  "monthlyShipmentsCountLabel": "Shipments",
   "activeCargoLabel": "Active Cargo",
   "activeDriversLabel": "Active Drivers",
   "mostPopularRouteLabel": "Most Popular Route",
@@ -392,5 +446,44 @@
   "searchHeroTitle": "Where are you sending your cargo?",
   "destinationLabel": "Destination",
   "weightLabel": "Weight",
-  "searchButton": "Search"
+  "searchButton": "Search",
+
+  "aligoTagline": "You don't search. ALIGO finds.",
+  "aligoTaglineSub": "You don't manage logistics. ALIGO manages it.",
+  "dispatchStatusSearchingTitle": "ALIGO is searching...",
+  "dispatchStatusSearchingBody": "Looking for the best driver for your cargo.",
+  "dispatchStatusOfferSentTitle": "Offer sent",
+  "dispatchStatusOfferSentBody": "{count} drivers analyzed — waiting for a response.",
+  "@dispatchStatusOfferSentBody": { "placeholders": { "count": { "type": "int" } } },
+  "dispatchStatusMatchedTitle": "Driver found!",
+  "dispatchStatusExhaustedTitle": "No auto-match yet",
+  "dispatchStatusExhaustedBody": "Browse manually to find a driver yourself.",
+  "dispatchDriversAnalyzedLabel": "{count} drivers analyzed",
+  "@dispatchDriversAnalyzedLabel": { "placeholders": { "count": { "type": "int" } } },
+  "browseManuallyLabel": "Browse manually",
+  "autoDispatchToggleLabel": "Let ALIGO find a driver automatically",
+  "autoDispatchExplainer": "ALIGO will rank eligible drivers and send offers on your behalf.",
+  "maxPriceLabel": "Maximum price",
+  "minDriverRatingLabel": "Minimum driver rating",
+  "dispatchBatchSizeLabel": "Offers per round",
+  "driverPreferencesTitle": "Dispatch preferences",
+  "autoOffersEnabledLabel": "Receive automatic offers",
+  "minPriceLabel": "Minimum acceptable price",
+  "maxDistanceLabel": "Maximum pickup distance (km)",
+  "preferredRegionsLabel": "Preferred regions/routes",
+  "preferredRegionsHint": "e.g. Samarkand, Bukhara",
+  "workingHoursLabel": "Working hours",
+  "savePreferencesButton": "Save",
+  "preferencesSavedMessage": "Preferences saved.",
+  "newOfferTitle": "New offer from ALIGO",
+  "offerMatchLabel": "Match",
+  "offerAcceptButton": "Accept",
+  "offerDeclineButton": "Decline",
+  "offerExpiresInLabel": "Expires in {minutes} min",
+  "@offerExpiresInLabel": { "placeholders": { "minutes": { "type": "int" } } },
+  "offerNoLongerAvailable": "This offer is no longer available.",
+  "offerAcceptedMessage": "Offer accepted!",
+  "offerDeclinedMessage": "Offer declined.",
+  "pendingOffersLabel": "Pending offers",
+  "noPendingOffers": "No pending offers right now."
 }

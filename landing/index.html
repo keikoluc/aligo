@@ -37,6 +37,12 @@
 </script>
 
 <link rel="icon" type="image/png" href="assets/favicon.png" />
+<!-- Some crawlers/tools (and older browsers) probe /favicon.ico at the
+     domain root by default, ignoring the <link> above entirely — e.g.
+     this is one of the two places Google looks when deciding which icon
+     to show next to a search result. Same image, just also at that
+     fixed path. -->
+<link rel="shortcut icon" href="/favicon.ico" />
 <script>
   // Applies a saved explicit light/dark choice before the stylesheet
   // paints, so a returning dark-mode visitor never sees a flash of the
@@ -106,7 +112,7 @@
         </button>
         <button class="icon-toggle" id="lang-toggle" type="button" aria-label="Tilni almashtirish">UZ</button>
         <a class="btn btn-ghost" id="download-link-nav" href="/download/" data-i18n="downloadApk">APK yuklab olish</a>
-        <button class="btn btn-primary js-login-trigger" type="button" data-i18n="loginBtn">Kirish</button>
+        <a class="btn btn-primary" href="/app/" data-i18n="loginBtn">Kirish</a>
       </div>
       <button class="nav-burger" id="nav-burger" type="button" aria-label="Menyu">☰</button>
     </div>
@@ -123,7 +129,7 @@
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="/download/" data-i18n="downloadApk">APK yuklab olish</a>
-            <button class="btn btn-outline btn-lg js-login-trigger" type="button" data-i18n="heroCtaSecondary">Hisobga kirish</button>
+            <a class="btn btn-outline btn-lg" href="/app/" data-i18n="heroCtaSecondary">Hisobga kirish</a>
           </div>
           <div class="hero-stats">
             <div class="hero-stat">
@@ -428,71 +434,6 @@
     </div>
     <p class="footer-copyright"><span id="footer-year"></span> Aligo. <span data-i18n="allRightsReserved">Barcha huquqlar himoyalangan.</span></p>
   </footer>
-
-  <div class="modal-overlay" id="login-overlay" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
-      <button class="modal-close" id="login-close" type="button" aria-label="Yopish">✕</button>
-
-      <div class="modal-step" id="step-email">
-        <img src="assets/aligo_wordmark.png" alt="Aligo" class="modal-logo" />
-        <h2 id="login-modal-title" data-i18n="loginWelcomeTitle">Kirish yoki ro'yxatdan o'tish</h2>
-        <p data-i18n="loginWelcomeSubtitle">Email manzilingizni kiriting. Hisobingiz mavjud bo'lsa tizimga kirasiz, aks holda yangi hisob yaratish jarayoni boshlanadi.</p>
-        <div class="field">
-          <label data-i18n="emailLabel">Email manzil</label>
-          <input id="login-email" type="email" placeholder="siz@example.com" autocomplete="email" />
-        </div>
-        <button class="btn btn-primary btn-lg" id="login-send-otp" data-i18n="continueWithEmail">Email orqali davom etish</button>
-        <p class="modal-error" id="login-email-error" hidden></p>
-      </div>
-
-      <div class="modal-step" id="step-otp" hidden>
-        <h2 data-i18n="otpTitle">Emailingizni tasdiqlang</h2>
-        <p id="otp-subtitle" data-i18n="otpSubtitle">Yuborilgan 6 xonali kodni kiriting.</p>
-        <div class="field">
-          <label data-i18n="codeLabel">Kod</label>
-          <input id="login-code" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" />
-        </div>
-        <button class="btn btn-primary btn-lg" id="login-verify-otp" data-i18n="verifyAndContinue">Tasdiqlash va davom etish</button>
-        <button class="modal-link" id="login-resend" type="button" data-i18n="resendCode">Kod kelmadimi? Qayta yuborish</button>
-        <button class="modal-link" id="login-change-email" type="button" data-i18n="changeEmail">← Emailni o'zgartirish</button>
-        <p class="modal-error" id="login-otp-error" hidden></p>
-      </div>
-
-      <!-- Only rendered when otp/verify responds needsRegistration:true — an
-           email that just proved ownership of the inbox but has no account
-           yet. Returning users never see this step. -->
-      <div class="modal-step" id="step-register" hidden>
-        <h2 data-i18n="registerTitle">Deyarli tayyor</h2>
-        <p data-i18n="registerSubtitle">Hisobingizni yaratish uchun ma'lumotlaringizni to'ldiring.</p>
-        <div class="field">
-          <label data-i18n="fullNameLabel">To'liq ism</label>
-          <input id="register-fullname" type="text" data-i18n-placeholder="fullNamePlaceholder" placeholder="Jasur Karimov" autocomplete="name" />
-        </div>
-        <div class="field">
-          <label data-i18n="roleLabel">Siz kimsiz?</label>
-          <div class="role-options">
-            <button type="button" class="role-option" id="role-shipper" data-role="shipper">
-              <span data-i18n="roleShipperTitle">Yuk jo'natuvchi</span>
-              <small data-i18n="roleShipperSubtitle">Yuk yuboraman</small>
-            </button>
-            <button type="button" class="role-option" id="role-driver" data-role="driver">
-              <span data-i18n="roleDriverTitle">Yuk tashuvchi</span>
-              <small data-i18n="roleDriverSubtitle">Yuk tashiyman</small>
-            </button>
-          </div>
-        </div>
-        <button class="btn btn-primary btn-lg" id="register-submit" data-i18n="createAccount">Hisob yaratish</button>
-        <p class="modal-error" id="register-error" hidden></p>
-      </div>
-
-      <div class="modal-step" id="step-success" hidden>
-        <div class="modal-success-icon"><svg><use href="#icon-check" /></svg></div>
-        <h2 data-i18n="loginSuccessTitle">Kirdingiz!</h2>
-        <p id="login-success-body" data-i18n="loginSuccessBody">Endi ilovaga o'ting.</p>
-        <a class="btn btn-primary btn-lg" id="login-open-app" href="/app/" data-i18n="openAppButton">Ilovaga o'tish</a>
-      </div>
-    </div>
-  </div>
 
   <script src="app.js"></script>
 </body>

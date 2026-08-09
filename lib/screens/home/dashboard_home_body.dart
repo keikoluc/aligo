@@ -13,14 +13,15 @@ import '../../widgets/dashboard/availability_toggle_card.dart';
 import '../../widgets/dashboard/cargo_listing_card.dart';
 import '../../widgets/dashboard/dashboard_empty_state.dart';
 import '../../widgets/dashboard/dashboard_skeletons.dart';
+import '../../widgets/dashboard/dispatch_status_card.dart';
 import '../../widgets/dashboard/fade_slide_in.dart';
 import '../../widgets/dashboard/hero_section.dart';
 import '../../widgets/dashboard/market_overview_card.dart';
+import '../../widgets/dashboard/monthly_stats_card.dart';
 import '../../widgets/dashboard/nearby_driver_card.dart';
 import '../../widgets/dashboard/notification_preview_tile.dart';
 import '../../widgets/dashboard/price_analytics_card.dart';
 import '../../widgets/dashboard/route_timeline_card.dart';
-import '../../widgets/dashboard/search_hero.dart';
 import '../../widgets/dashboard/trending_route_card.dart';
 import '../../widgets/dashboard/trending_routes_map.dart';
 import 'notifications_screen.dart';
@@ -165,7 +166,11 @@ class _DashboardHomeBodyState extends State<DashboardHomeBody> {
               const SizedBox(height: AppSpacing.lg),
               FadeSlideIn(
                 index: nextIndex(),
-                child: SearchHero(isShipper: _isShipper, onSearchTap: widget.onSearchTap),
+                child: DispatchStatusCard(
+                  token: widget.token,
+                  isShipper: _isShipper,
+                  onBrowseManually: widget.onSearchTap,
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
               if (!_isShipper) ...[
@@ -184,9 +189,19 @@ class _DashboardHomeBodyState extends State<DashboardHomeBody> {
                 child: MarketOverviewCard(
                   activeCargoCount: data.home.nearbyCargo.length + data.home.urgentCargo.length,
                   activeDriverCount: data.home.nearbyDrivers.length,
-                  priceAnalytics: data.home.priceAnalytics,
+                  // The market-wide average across what's actually active
+                  // right now — not data.home.priceAnalytics, which is one
+                  // specific route's average and would misrepresent the
+                  // whole market whenever that route only has a listing
+                  // or two.
+                  avgPrice: _averagePrice([...data.home.nearbyCargo, ...data.home.urgentCargo]),
                   topRoute: data.home.trendingRoutes.isNotEmpty ? data.home.trendingRoutes.first : null,
                 ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              FadeSlideIn(
+                index: nextIndex(),
+                child: MonthlyStatsCard(stats: data.home.monthlyStats, isShipper: _isShipper),
               ),
               const SizedBox(height: AppSpacing.lg),
               if (_isShipper) ...[
@@ -218,10 +233,22 @@ class _DashboardHomeBodyState extends State<DashboardHomeBody> {
                   child: data.home.urgentCargo.isEmpty
                       ? DashboardEmptyState(icon: Icons.bolt, message: l10n.emptyUrgentCargo)
                       : _HorizontalList(
-                          height: 170,
+                          // Urgent cards run price + route + weight/distance/eta
+                          // + a countdown chip + the "Batafsil" button — 170 was
+                          // sized for an earlier, shorter version of this card
+                          // and had started clipping the button off the bottom.
+                          // Measured (see cargo_listing_card_overflow_test.dart):
+                          // a long-haul listing needs ~360; 370 leaves a margin.
+                          height: 370,
                           children: [
                             for (final c in data.home.urgentCargo)
-                              CargoListingCard(listing: c, urgent: true),
+                              CargoListingCard(
+                                listing: c,
+                                urgent: true,
+                                token: widget.token,
+                                canAccept: true,
+                                onAccepted: _refresh,
+                              ),
                           ],
                         ),
                 ),
@@ -239,9 +266,20 @@ class _DashboardHomeBodyState extends State<DashboardHomeBody> {
                         message: _isShipper ? l10n.emptyNearbyCargo : l10n.emptyMatchedCargo,
                       )
                     : _HorizontalList(
-                        height: 170,
+                        // See the urgentCargo _HorizontalList above — same
+                        // clipped-button issue, non-urgent cards just don't
+                        // have the extra countdown-chip row so need a bit less.
+                        // Measured (see cargo_listing_card_overflow_test.dart):
+                        // a long-haul listing needs ~260; 270 leaves a margin.
+                        height: 270,
                         children: [
-                          for (final c in data.home.nearbyCargo) CargoListingCard(listing: c),
+                          for (final c in data.home.nearbyCargo)
+                            CargoListingCard(
+                              listing: c,
+                              token: widget.token,
+                              canAccept: !_isShipper,
+                              onAccepted: _refresh,
+                            ),
                         ],
                       ),
               ),
@@ -273,6 +311,12 @@ class _DashboardHomeBodyState extends State<DashboardHomeBody> {
         );
       },
     );
+  }
+
+  double? _averagePrice(List<CargoListingModel> listings) {
+    if (listings.isEmpty) return null;
+    final double total = listings.fold(0, (sum, l) => sum + l.price);
+    return total / listings.length;
   }
 }
 

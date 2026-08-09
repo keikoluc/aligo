@@ -5,6 +5,7 @@ const app = require('./app');
 const { initRealtime } = require('./realtime');
 const telegramClient = require('./services/telegramClient');
 const { registerHandlers } = require('./services/telegramBotHandlers');
+const { startDispatchScheduler } = require('./services/dispatchScheduler');
 
 const server = http.createServer(app);
 initRealtime(server);
@@ -14,6 +15,10 @@ initRealtime(server);
 // account key.
 registerHandlers();
 telegramClient.start();
+
+// Auto-dispatch's only time-based piece — see dispatchScheduler.js for why
+// an in-process interval is sufficient (no queue/worker infra needed).
+startDispatchScheduler();
 
 const PORT = process.env.PORT || 4000;
 server.listen(PORT, () => {

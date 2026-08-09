@@ -29,6 +29,20 @@ function validate({ role, fullName, phone, address, age, vehicle }) {
         return `Vehicle ${field} is required.`;
       }
     }
+    // The one field nearby-loads matching actually checks against a
+    // listing's weight (see cargoListingService's driverMeetsRequirements)
+    // — required going forward so newly onboarded drivers can't slip
+    // through with an unmatchable vehicle. Existing drivers who registered
+    // before this field existed keep a null capacity, which matching
+    // treats as "unknown" rather than blocking them outright.
+    if (
+      typeof vehicle.capacityTons !== 'number' ||
+      !Number.isFinite(vehicle.capacityTons) ||
+      vehicle.capacityTons <= 0 ||
+      vehicle.capacityTons > 200
+    ) {
+      return 'Vehicle load capacity (in tons) is required.';
+    }
   }
   return null;
 }

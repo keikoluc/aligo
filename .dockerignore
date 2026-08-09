@@ -1,0 +1,17 @@
+# Dockerfile.web only needs lib/, web/, assets/, pubspec.*, l10n.yaml,
+# analysis_options.yaml, landing/, downloads/, nginx.conf — everything
+# else here is native-platform tooling or generated output that just
+# bloats the build context.
+.git
+.dart_tool
+build
+android
+ios
+macos
+windows
+linux
+backend/node_modules
+backend/*.sqlite*
+.idea
+.claude
+test

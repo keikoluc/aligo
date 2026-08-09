@@ -69,12 +69,18 @@ enum CargoListingStatus {
 class ContactInfo {
   final String? fullName;
   final String? phone;
+  // A shipper's optional second contact number for this specific listing
+  // (e.g. a warehouse loader who isn't them) — only ever set on the
+  // shipper side, since only shippers post listings; always null for a
+  // driver's ContactInfo.
+  final String? phone2;
   final double? ratingAvg;
   final int ratingCount;
 
   const ContactInfo({
     this.fullName,
     this.phone,
+    this.phone2,
     this.ratingAvg,
     this.ratingCount = 0,
   });
@@ -83,6 +89,7 @@ class ContactInfo {
     return ContactInfo(
       fullName: json['fullName'] as String?,
       phone: json['phone'] as String?,
+      phone2: json['phone2'] as String?,
       ratingAvg: (json['ratingAvg'] as num?)?.toDouble(),
       ratingCount: (json['ratingCount'] as num?)?.toInt() ?? 0,
     );
@@ -162,8 +169,21 @@ class CargoListingModel {
   final double price;
   final double? weightTons;
   final String? pickupDeadline;
+  // The shipper's own edit-form values for this listing's contact numbers
+  // — only ever populated when the current user *is* the shipper who
+  // posted it (see backend toPublicListing's isOwner check); everyone
+  // else only ever sees the effective phone via [shipper]'s ContactInfo,
+  // once matched.
+  final String? contactPhone;
+  final String? contactPhone2;
   final CargoListingStatus status;
   final double? distanceKm;
+  // Real routed pickup→dropoff distance/duration (Mapbox, computed once on
+  // the backend when the listing was created/edited) — distinct from
+  // [distanceKm] above, which is how far the current driver is from the
+  // pickup point right now, not how long the delivery itself will take.
+  final double? routeDistanceKm;
+  final double? routeDurationMin;
   final String createdAt;
   final ContactInfo? shipper;
   final ContactInfo? driver;
@@ -171,6 +191,18 @@ class CargoListingModel {
   final MyRating? myRating;
   final RequiredFeatures requiredFeatures;
   final bool recommended;
+  // Auto-dispatch controls — 'manual' (the default, unchanged behavior)
+  // or 'auto' ("ALIGO searches and acts for you"). dispatchStatus tracks
+  // where an 'auto' listing currently is: idle/searching/offer_sent/
+  // matched/exhausted. maxPrice/minDriverRating/autoAssign/
+  // dispatchBatchSize are owner-only (mirrors contactPhone's isOwner gate
+  // on the backend) — null for anyone browsing a listing that isn't theirs.
+  final String dispatchMode;
+  final String dispatchStatus;
+  final double? maxPrice;
+  final double? minDriverRating;
+  final bool? autoAssign;
+  final int? dispatchBatchSize;
 
   const CargoListingModel({
     required this.id,
@@ -181,8 +213,12 @@ class CargoListingModel {
     required this.price,
     this.weightTons,
     this.pickupDeadline,
+    this.contactPhone,
+    this.contactPhone2,
     required this.status,
     this.distanceKm,
+    this.routeDistanceKm,
+    this.routeDurationMin,
     required this.createdAt,
     this.shipper,
     this.driver,
@@ -190,7 +226,15 @@ class CargoListingModel {
     this.myRating,
     this.requiredFeatures = const RequiredFeatures(),
     this.recommended = false,
+    this.dispatchMode = 'manual',
+    this.dispatchStatus = 'idle',
+    this.maxPrice,
+    this.minDriverRating,
+    this.autoAssign,
+    this.dispatchBatchSize,
   });
+
+  bool get isAutoDispatch => dispatchMode == 'auto';
 
   factory CargoListingModel.fromJson(Map<String, dynamic> json) {
     return CargoListingModel(
@@ -202,8 +246,12 @@ class CargoListingModel {
       price: (json['price'] as num).toDouble(),
       weightTons: (json['weightTons'] as num?)?.toDouble(),
       pickupDeadline: json['pickupDeadline'] as String?,
+      contactPhone: json['contactPhone'] as String?,
+      contactPhone2: json['contactPhone2'] as String?,
       status: CargoListingStatus.fromApiValue(json['status'] as String),
       distanceKm: (json['distanceKm'] as num?)?.toDouble(),
+      routeDistanceKm: (json['routeDistanceKm'] as num?)?.toDouble(),
+      routeDurationMin: (json['routeDurationMin'] as num?)?.toDouble(),
       createdAt: json['createdAt'] as String,
       recommended: json['recommended'] as bool? ?? false,
       shipper: json['shipper'] != null
@@ -223,6 +271,12 @@ class CargoListingModel {
       myRating: json['myRating'] != null
           ? MyRating.fromJson(json['myRating'] as Map<String, dynamic>)
           : null,
+      dispatchMode: json['dispatchMode'] as String? ?? 'manual',
+      dispatchStatus: json['dispatchStatus'] as String? ?? 'idle',
+      maxPrice: (json['maxPrice'] as num?)?.toDouble(),
+      minDriverRating: (json['minDriverRating'] as num?)?.toDouble(),
+      autoAssign: json['autoAssign'] as bool?,
+      dispatchBatchSize: (json['dispatchBatchSize'] as num?)?.toInt(),
     );
   }
 
@@ -238,8 +292,12 @@ class CargoListingModel {
       price: price,
       weightTons: weightTons,
       pickupDeadline: pickupDeadline,
+      contactPhone: contactPhone,
+      contactPhone2: contactPhone2,
       status: status,
       distanceKm: distanceKm,
+      routeDistanceKm: routeDistanceKm,
+      routeDurationMin: routeDurationMin,
       createdAt: createdAt,
       shipper: shipper,
       driver: driver,
@@ -247,6 +305,113 @@ class CargoListingModel {
       myRating: myRating,
       requiredFeatures: requiredFeatures,
       recommended: recommended,
+      dispatchMode: dispatchMode,
+      dispatchStatus: dispatchStatus,
+      maxPrice: maxPrice,
+      minDriverRating: minDriverRating,
+      autoAssign: autoAssign,
+      dispatchBatchSize: dispatchBatchSize,
+    );
+  }
+}
+
+/// A candidate driver ALIGO considered (and possibly sent an offer to)
+/// while auto-dispatching one listing — see `GET /api/cargo/:id/dispatch`.
+class DispatchOffer {
+  final String id;
+  final String driverId;
+  final String? driverName;
+  final double matchScore;
+  final String status;
+  final int round;
+  final String sentAt;
+  final String expiresAt;
+
+  const DispatchOffer({
+    required this.id,
+    required this.driverId,
+    this.driverName,
+    required this.matchScore,
+    required this.status,
+    required this.round,
+    required this.sentAt,
+    required this.expiresAt,
+  });
+
+  factory DispatchOffer.fromJson(Map<String, dynamic> json) {
+    return DispatchOffer(
+      id: json['id'].toString(),
+      driverId: json['driverId'].toString(),
+      driverName: json['driverName'] as String?,
+      matchScore: (json['matchScore'] as num).toDouble(),
+      status: json['status'] as String,
+      round: (json['round'] as num).toInt(),
+      sentAt: json['sentAt'] as String,
+      expiresAt: json['expiresAt'] as String,
+    );
+  }
+}
+
+/// "What is ALIGO currently doing for me?" for one listing — the data
+/// source behind DispatchStatusCard's contextual copy.
+class DispatchStatus {
+  final String dispatchMode;
+  final String dispatchStatus;
+  final int driversAnalyzed;
+  final List<DispatchOffer> offers;
+
+  const DispatchStatus({
+    required this.dispatchMode,
+    required this.dispatchStatus,
+    required this.driversAnalyzed,
+    this.offers = const [],
+  });
+
+  factory DispatchStatus.fromJson(Map<String, dynamic> json) {
+    return DispatchStatus(
+      dispatchMode: json['dispatchMode'] as String? ?? 'manual',
+      dispatchStatus: json['dispatchStatus'] as String? ?? 'idle',
+      driversAnalyzed: (json['driversAnalyzed'] as num?)?.toInt() ?? 0,
+      offers: (json['offers'] as List? ?? [])
+          .map((e) => DispatchOffer.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+}
+
+/// A system-sent offer waiting for a driver's response — "ALIGO brings
+/// work to you" — see `GET /api/cargo/offers/mine`.
+class PendingOffer {
+  final String id;
+  final String listingId;
+  final double matchScore;
+  final String expiresAt;
+  final String cargoType;
+  final String pickupLabel;
+  final String dropoffLabel;
+  final double price;
+
+  const PendingOffer({
+    required this.id,
+    required this.listingId,
+    required this.matchScore,
+    required this.expiresAt,
+    required this.cargoType,
+    required this.pickupLabel,
+    required this.dropoffLabel,
+    required this.price,
+  });
+
+  factory PendingOffer.fromJson(Map<String, dynamic> json) {
+    return PendingOffer(
+      id: json['id'].toString(),
+      listingId: json['listingId'].toString(),
+      matchScore: (json['matchScore'] as num).toDouble(),
+      expiresAt: json['expiresAt'] as String,
+      cargoType: json['cargoType'] as String,
+      pickupLabel: json['pickupLabel'] as String,
+      dropoffLabel: json['dropoffLabel'] as String,
+      price: (json['price'] as num).toDouble(),
     );
   }
 }

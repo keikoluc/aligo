@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../main.dart';
 import '../../models/user_model.dart';
 import '../settings/telegram_link_screen.dart';
+import 'driver_preferences_screen.dart';
 
 /// "Profil" tab of the Home dashboard — absorbs what used to live in the
 /// Home screen's side drawer (account summary, Telegram link, appearance
@@ -48,6 +49,19 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (user.role == UserRole.driver) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.tune),
+                    title: Text(l10n.driverPreferencesTitle),
+                    subtitle: Text(l10n.autoDispatchExplainer),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DriverPreferencesScreen(token: token),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

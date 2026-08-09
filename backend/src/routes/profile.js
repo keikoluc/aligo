@@ -5,6 +5,7 @@ const profileService = require('../services/profileService');
 const userService = require('../services/userService');
 const telegramLinkService = require('../services/telegramLinkService');
 const telegramClient = require('../services/telegramClient');
+const driverPreferencesService = require('../services/driverPreferencesService');
 const { t } = require('../i18n');
 
 const router = express.Router();
@@ -63,6 +64,39 @@ router.put('/availability', requireAuth, async (req, res) => {
     return res.status(400).json({ error: t(result.error, req.locale) });
   }
   return res.json({ user: userService.toPublicUser(result.user) });
+});
+
+// Dispatch-behavior preferences ("what work will ALIGO bring me") — kept
+// separate from the vehicle-capability fields on PUT / (saveVehicle),
+// since it's driven from its own settings screen, not onboarding.
+router.get('/preferences', requireAuth, async (req, res) => {
+  const preferences = await driverPreferencesService.getPreferences(req.userId);
+  return res.json({ preferences });
+});
+
+router.put('/preferences', requireAuth, async (req, res) => {
+  const {
+    autoOffersEnabled,
+    minPrice,
+    maxDistanceKm,
+    preferredRegions,
+    preferredCargoTypes,
+    workingHoursStart,
+    workingHoursEnd,
+  } = req.body || {};
+  const result = await driverPreferencesService.savePreferences(req.userId, {
+    autoOffersEnabled,
+    minPrice,
+    maxDistanceKm,
+    preferredRegions,
+    preferredCargoTypes,
+    workingHoursStart,
+    workingHoursEnd,
+  });
+  if (!result.ok) {
+    return res.status(400).json({ error: t(result.error, req.locale) });
+  }
+  return res.json({ preferences: result.preferences });
 });
 
 router.get('/telegram/status', requireAuth, async (req, res) => {

@@ -77,6 +77,26 @@ void main() {
       expect(listing.status, CargoListingStatus.open);
     });
 
+    test('sends contactPhone/contactPhone2 when provided', () async {
+      final client = MockClient((request) async {
+        final sent = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(sent['contactPhone'], '+998901234567');
+        expect(sent['contactPhone2'], '+998907654321');
+        return _json({'listing': _listingJson()}, statusCode: 201);
+      });
+      final api = CargoApi(client: client, baseUrl: 'http://test');
+
+      await api.createListing(
+        token: 't',
+        cargoType: 'general',
+        pickup: _pickup,
+        dropoff: _dropoff,
+        price: 50000,
+        contactPhone: '+998901234567',
+        contactPhone2: '+998907654321',
+      );
+    });
+
     test('throws ApiException with the server message on failure', () async {
       final client = MockClient((request) async {
         return _json({'error': 'Price must be a positive number.'}, statusCode: 400);
@@ -141,6 +161,20 @@ void main() {
 
       final listings = await api.fetchNearby('t');
       expect(listings.length, 2);
+    });
+
+    test('sends origin as lat/lng query params when provided', () async {
+      final client = MockClient((request) async {
+        expect(request.url.queryParameters['lat'], '41.33');
+        expect(request.url.queryParameters['lng'], '69.28');
+        return _json({'listings': []});
+      });
+      final api = CargoApi(client: client, baseUrl: 'http://test');
+
+      await api.fetchNearby(
+        't',
+        origin: const GeoPoint(label: 'Dropoff', lat: 41.33, lng: 69.28),
+      );
     });
   });
 

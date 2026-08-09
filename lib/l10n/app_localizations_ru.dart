@@ -22,6 +22,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cancel => 'Отмена';
 
   @override
+  String get doneButton => 'Готово';
+
+  @override
   String get submit => 'Отправить';
 
   @override
@@ -215,13 +218,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get enterPlateNumber => 'Введите госномер';
 
   @override
-  String get sizeCapacityLabel => 'Размер / грузоподъёмность';
+  String get sizeCapacityLabel => 'Тип кузова / размер';
 
   @override
-  String get sizeCapacityHintExample => 'До 3 тонн';
+  String get sizeCapacityHintExample => 'Закрытый фургон, средний размер';
 
   @override
   String get enterVehicleSize => 'Введите размер транспорта';
+
+  @override
+  String get vehicleCapacityLabel => 'Грузоподъёмность (тонн)';
+
+  @override
+  String get vehicleCapacityHint => 'например: 3.5';
+
+  @override
+  String get enterValidCapacity =>
+      'Введите корректную грузоподъёмность (до 200 тонн)';
 
   @override
   String get additionalAmenities => 'Дополнительные возможности';
@@ -348,6 +361,52 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String surchargePerKmAmount(String amount, String currency) {
+    return '+$amount $currency/км';
+  }
+
+  @override
+  String selectedExtrasTotalPerKm(String amount, String currency) {
+    return 'Итого за выбранные опции: +$amount $currency/км';
+  }
+
+  @override
+  String selectedExtrasTotalForRoute(
+    String amount,
+    String currency,
+    String total,
+  ) {
+    return 'Итого за выбранные опции: +$amount $currency/км — +$total $currency за этот маршрут';
+  }
+
+  @override
+  String get weightOptionalLabel => 'Вес (необязательно, тонн)';
+
+  @override
+  String get weightHint => 'например: 3.5';
+
+  @override
+  String get enterValidWeight => 'Введите корректный вес (до 200 тонн)';
+
+  @override
+  String get pickupDeadlineLabel => 'Срок забора груза (необязательно)';
+
+  @override
+  String get choosePickupDeadlineHint => 'Нажмите, чтобы выбрать дату и время';
+
+  @override
+  String get clearPickupDeadline => 'Убрать срок';
+
+  @override
+  String get contactPhoneLabel => 'Контактный номер (необязательно)';
+
+  @override
+  String get contactPhone2Label => 'Доп. номер (необязательно)';
+
+  @override
+  String get contactPhoneHint => '+998 90 123 45 67';
+
+  @override
   String get cargoGeneral => 'Обычный груз';
 
   @override
@@ -376,6 +435,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get nearbyLoadsTitle => 'Грузы поблизости';
+
+  @override
+  String get returnTripLoadsTitle => 'Грузы рядом с местом выгрузки';
+
+  @override
+  String get returnLoadsTitle => 'Не возвращайтесь пустым!';
+
+  @override
+  String returnLoadsBody(int count, String location) {
+    return 'Рядом с $location есть $count открытых грузов.';
+  }
+
+  @override
+  String get returnLoadsView => 'Посмотреть грузы';
+
+  @override
+  String get returnLoadsDismiss => 'Нет, спасибо';
 
   @override
   String get loadAccepted => 'Груз принят!';
@@ -461,6 +537,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get editLockedNotice =>
       'Это отправление больше нельзя редактировать — его уже принял водитель.';
+
+  @override
+  String get cancelAcceptedListingTitle => 'Отменить этот груз?';
+
+  @override
+  String get cancelAcceptedListingBody =>
+      'Этот груз уже принят водителем. Отмена уведомит его и снимет с него назначение.';
+
+  @override
+  String get confirmCancelListing => 'Да, отменить';
 
   @override
   String get myDeliveriesTitle => 'Мои доставки';
@@ -816,6 +902,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get marketOverviewTitle => 'Рынок сегодня';
 
   @override
+  String get monthlyStatsTitle => 'В этом месяце';
+
+  @override
+  String get monthlyEarningsLabel => 'Вы заработали';
+
+  @override
+  String get monthlySpendingLabel => 'Вы потратили';
+
+  @override
+  String get monthlyDeliveriesCountLabel => 'Доставок';
+
+  @override
+  String get monthlyShipmentsCountLabel => 'Грузов';
+
+  @override
   String get activeCargoLabel => 'Активные грузы';
 
   @override
@@ -906,4 +1007,119 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get searchButton => 'Искать';
+
+  @override
+  String get aligoTagline => 'Вы не ищете. ALIGO находит.';
+
+  @override
+  String get aligoTaglineSub =>
+      'Вы не занимаетесь логистикой. ALIGO делает это за вас.';
+
+  @override
+  String get dispatchStatusSearchingTitle => 'ALIGO ищет...';
+
+  @override
+  String get dispatchStatusSearchingBody =>
+      'Ищем лучшего водителя для вашего груза.';
+
+  @override
+  String get dispatchStatusOfferSentTitle => 'Предложение отправлено';
+
+  @override
+  String dispatchStatusOfferSentBody(int count) {
+    return 'Проанализировано водителей: $count — ждём ответа.';
+  }
+
+  @override
+  String get dispatchStatusMatchedTitle => 'Водитель найден!';
+
+  @override
+  String get dispatchStatusExhaustedTitle => 'Автосовпадение не найдено';
+
+  @override
+  String get dispatchStatusExhaustedBody =>
+      'Просмотрите вручную, чтобы выбрать водителя самостоятельно.';
+
+  @override
+  String dispatchDriversAnalyzedLabel(int count) {
+    return 'Проанализировано водителей: $count';
+  }
+
+  @override
+  String get browseManuallyLabel => 'Смотреть вручную';
+
+  @override
+  String get autoDispatchToggleLabel => 'Пусть ALIGO сам найдёт водителя';
+
+  @override
+  String get autoDispatchExplainer =>
+      'ALIGO ранжирует подходящих водителей и отправит им предложения от вашего имени.';
+
+  @override
+  String get maxPriceLabel => 'Максимальная цена';
+
+  @override
+  String get minDriverRatingLabel => 'Минимальный рейтинг водителя';
+
+  @override
+  String get dispatchBatchSizeLabel => 'Предложений за раз';
+
+  @override
+  String get driverPreferencesTitle => 'Настройки автодиспетчеризации';
+
+  @override
+  String get autoOffersEnabledLabel => 'Получать автоматические предложения';
+
+  @override
+  String get minPriceLabel => 'Минимальная приемлемая цена';
+
+  @override
+  String get maxDistanceLabel => 'Максимальное расстояние до загрузки (км)';
+
+  @override
+  String get preferredRegionsLabel => 'Предпочтительные регионы/маршруты';
+
+  @override
+  String get preferredRegionsHint => 'например: Самарканд, Бухара';
+
+  @override
+  String get workingHoursLabel => 'Рабочее время';
+
+  @override
+  String get savePreferencesButton => 'Сохранить';
+
+  @override
+  String get preferencesSavedMessage => 'Настройки сохранены.';
+
+  @override
+  String get newOfferTitle => 'Новое предложение от ALIGO';
+
+  @override
+  String get offerMatchLabel => 'Соответствие';
+
+  @override
+  String get offerAcceptButton => 'Принять';
+
+  @override
+  String get offerDeclineButton => 'Отклонить';
+
+  @override
+  String offerExpiresInLabel(int minutes) {
+    return 'Истекает через $minutes мин';
+  }
+
+  @override
+  String get offerNoLongerAvailable => 'Это предложение больше недоступно.';
+
+  @override
+  String get offerAcceptedMessage => 'Предложение принято!';
+
+  @override
+  String get offerDeclinedMessage => 'Предложение отклонено.';
+
+  @override
+  String get pendingOffersLabel => 'Ожидающие предложения';
+
+  @override
+  String get noPendingOffers => 'Сейчас нет ожидающих предложений.';
 }

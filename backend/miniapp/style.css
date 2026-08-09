@@ -214,6 +214,7 @@ p { color: var(--text-muted); font-size: 14px; line-height: 1.55; }
 .card-route { font-size: 13px; color: var(--text-muted); margin: 8px 0; display: flex; align-items: center; gap: 6px; }
 .card-route .arrow { color: var(--amber); }
 .card-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+.card-meta-warn { color: var(--error); font-weight: 600; }
 .card-price { font-weight: 700; color: var(--amber-dark); font-size: 15px; }
 .card-actions { display: flex; gap: 8px; margin-top: 10px; }
 .card-actions .btn { width: auto; flex: 1; }
