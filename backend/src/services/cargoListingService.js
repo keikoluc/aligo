@@ -822,6 +822,11 @@ function toPublicListing(row, viewerId) {
     routeDistanceKm: toNumberOrNull(row.route_distance_km),
     routeDurationMin: toNumberOrNull(row.route_duration_min),
     createdAt: row.created_at,
+    // Only set once, when completeListing() runs — distinct from
+    // createdAt (when the listing was *posted*). This is what a payment
+    // history screen sorts/displays by, since that's the date the
+    // transaction actually happened.
+    completedAt: row.completed_at ?? null,
     requiredFeatures: {
       refrigerated: !!row.requires_refrigeration,
       sideRearTent: !!row.requires_side_rear_tent,

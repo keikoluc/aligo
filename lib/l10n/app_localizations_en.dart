@@ -266,6 +266,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentsInvoices => 'Payments & Invoices';
 
   @override
+  String get noPaymentHistory => 'No completed transactions yet.';
+
+  @override
+  String get totalSpentAllTime => 'Total spent';
+
+  @override
+  String get totalEarnedAllTime => 'Total earned';
+
+  @override
   String get support => 'Support';
 
   @override

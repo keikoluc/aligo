@@ -268,6 +268,15 @@ class AppLocalizationsUz extends AppLocalizations {
   String get paymentsInvoices => 'To\'lovlar va hisob-fakturalar';
 
   @override
+  String get noPaymentHistory => 'Hozircha yakunlangan tranzaksiyalar yo\'q.';
+
+  @override
+  String get totalSpentAllTime => 'Jami sarflangan';
+
+  @override
+  String get totalEarnedAllTime => 'Jami ishlangan';
+
+  @override
   String get support => 'Yordam';
 
   @override

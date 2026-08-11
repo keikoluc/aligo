@@ -12,6 +12,7 @@ import '../../models/user_model.dart';
 import '../onboarding/profile_form_screen.dart';
 import '../settings/telegram_link_screen.dart';
 import 'driver_preferences_screen.dart';
+import 'payment_history_screen.dart';
 
 /// "Profil" tab of the Home dashboard — absorbs what used to live in the
 /// Home screen's side drawer (account summary, Telegram link, appearance
@@ -77,6 +78,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ListTile(
                   leading: const Icon(Icons.receipt_long_outlined),
                   title: Text(l10n.paymentsInvoices),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => PaymentHistoryScreen(token: widget.token, user: _user),
+                    ),
+                  ),
                 ),
                 const Divider(height: 1),
                 ListTile(

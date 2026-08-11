@@ -267,6 +267,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paymentsInvoices => 'Платежи и счета';
 
   @override
+  String get noPaymentHistory => 'Завершённых операций пока нет.';
+
+  @override
+  String get totalSpentAllTime => 'Всего потрачено';
+
+  @override
+  String get totalEarnedAllTime => 'Всего заработано';
+
+  @override
   String get support => 'Поддержка';
 
   @override

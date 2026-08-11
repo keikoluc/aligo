@@ -592,6 +592,24 @@ abstract class AppLocalizations {
   /// **'Payments & Invoices'**
   String get paymentsInvoices;
 
+  /// No description provided for @noPaymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed transactions yet.'**
+  String get noPaymentHistory;
+
+  /// No description provided for @totalSpentAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Total spent'**
+  String get totalSpentAllTime;
+
+  /// No description provided for @totalEarnedAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Total earned'**
+  String get totalEarnedAllTime;
+
   /// No description provided for @support.
   ///
   /// In en, this message translates to:

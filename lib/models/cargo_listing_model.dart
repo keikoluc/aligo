@@ -185,6 +185,11 @@ class CargoListingModel {
   final double? routeDistanceKm;
   final double? routeDurationMin;
   final String createdAt;
+  // Only set once the listing reaches 'completed' — see
+  // cargoListingService.completeListing on the backend. Distinct from
+  // createdAt (when the listing was *posted*); this is the date a
+  // payment-history view should sort/display by.
+  final String? completedAt;
   final ContactInfo? shipper;
   final ContactInfo? driver;
   final DriverLocation? driverLocation;
@@ -220,6 +225,7 @@ class CargoListingModel {
     this.routeDistanceKm,
     this.routeDurationMin,
     required this.createdAt,
+    this.completedAt,
     this.shipper,
     this.driver,
     this.driverLocation,
@@ -253,6 +259,7 @@ class CargoListingModel {
       routeDistanceKm: (json['routeDistanceKm'] as num?)?.toDouble(),
       routeDurationMin: (json['routeDurationMin'] as num?)?.toDouble(),
       createdAt: json['createdAt'] as String,
+      completedAt: json['completedAt'] as String?,
       recommended: json['recommended'] as bool? ?? false,
       shipper: json['shipper'] != null
           ? ContactInfo.fromJson(json['shipper'] as Map<String, dynamic>)
@@ -299,6 +306,7 @@ class CargoListingModel {
       routeDistanceKm: routeDistanceKm,
       routeDurationMin: routeDurationMin,
       createdAt: createdAt,
+      completedAt: completedAt,
       shipper: shipper,
       driver: driver,
       driverLocation: location,
