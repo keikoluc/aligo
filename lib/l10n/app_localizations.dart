@@ -400,6 +400,12 @@ abstract class AppLocalizations {
   /// **'Driver profile'**
   String get driverProfileTitle;
 
+  /// No description provided for @editProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfileTitle;
+
   /// No description provided for @shipperProfileTitle.
   ///
   /// In en, this message translates to:

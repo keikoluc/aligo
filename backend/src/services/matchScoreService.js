@@ -6,6 +6,7 @@ const {
   isPickupDeadlineExpired,
 } = require('./cargoListingService');
 const { parseJsonArray } = require('./driverPreferencesService');
+const { computeOnboardingStatus } = require('./onboardingService');
 
 // The single source of truth for "how good a fit is this driver for this
 // cargo?" — used both by the auto-dispatch engine (dispatchService) to
@@ -115,6 +116,18 @@ function computeMatchScore({ listing, driver, vehicle, driverPreferences, driver
   // --- Hard filters: any of these excludes the driver from the candidate
   // pool entirely, reusing the exact same eligibility rules the manual
   // browse/accept path already enforces (not re-derived here). ---
+  //
+  // An onboarding-incomplete driver (no role/profile, or — for a driver —
+  // no vehicle on file at all) never gets an auto-dispatch offer, same as
+  // they're excluded from the manual browse list (listNearby) and from
+  // acceptListing. A *missing* vehicle here is a hard "not eligible", not
+  // the lenient "unknown capacity, don't block" treatment
+  // driverCapacityExceeded below applies once a vehicle does exist —
+  // those are different questions (driverCapacityExceeded is about a
+  // registered legacy vehicle with no capacity_tons on file yet).
+  if (computeOnboardingStatus(driver, vehicle).onboardingStatus !== 'completed') {
+    return { total: 0, breakdown: null, hardFail: 'profile_incomplete' };
+  }
   if (!driverMeetsRequirements(vehicle, listing)) {
     return { total: 0, breakdown: null, hardFail: 'vehicle_mismatch' };
   }

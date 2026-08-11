@@ -111,6 +111,14 @@ const TRANSLATIONS = {
     uz: 'Bu taklif endi mavjud emas.',
     ru: 'Это предложение больше недоступно.',
   },
+  'Please complete your profile before doing this.': {
+    uz: "Buni amalga oshirishdan oldin profilingizni to'ldiring.",
+    ru: 'Прежде чем сделать это, заполните свой профиль.',
+  },
+  'Complete your profile before going online.': {
+    uz: "Onlayn bo'lishdan oldin profilingizni to'ldiring.",
+    ru: 'Прежде чем выйти на линию, заполните свой профиль.',
+  },
   'Invalid offer id.': {
     uz: "Taklif identifikatori noto'g'ri.",
     ru: 'Неверный идентификатор предложения.',

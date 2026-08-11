@@ -9,17 +9,50 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main.dart';
 import '../../models/user_model.dart';
+import '../onboarding/profile_form_screen.dart';
 import '../settings/telegram_link_screen.dart';
 import 'driver_preferences_screen.dart';
 
 /// "Profil" tab of the Home dashboard — absorbs what used to live in the
 /// Home screen's side drawer (account summary, Telegram link, appearance
 /// & language, logout) now that the drawer is gone in favor of bottom nav.
-class ProfileScreen extends StatelessWidget {
+///
+/// Stateful (not the plain display widget it used to be) so "Edit
+/// profile" can update what's shown here immediately after a save,
+/// without requiring a full app restart to pick up the change — see
+/// _openEditProfile below. A restart still fully re-syncs it either way
+/// (main.dart re-fetches the account on every launch).
+class ProfileScreen extends StatefulWidget {
   final String token;
   final UserModel user;
 
   const ProfileScreen({super.key, required this.token, required this.user});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  late UserModel _user = widget.user;
+
+  Future<void> _openEditProfile(BuildContext context) async {
+    final UserRole? role = _user.role;
+    if (role == null) return; // can't happen once onboarding is complete
+    final UserModel? updated = await Navigator.of(context).push<UserModel>(
+      MaterialPageRoute<UserModel>(
+        builder: (_) => ProfileFormScreen(
+          token: widget.token,
+          user: _user,
+          role: role,
+          existingVehicle: _user.vehicle,
+          isEditingCompletedProfile: true,
+        ),
+      ),
+    );
+    if (updated != null && mounted) {
+      setState(() => _user = updated);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,11 +63,17 @@ class ProfileScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          _AccountHeader(user: user, l10n: l10n),
+          _AccountHeader(user: _user, l10n: l10n),
           const SizedBox(height: AppSpacing.lg),
           Card(
             child: Column(
               children: [
+                ListTile(
+                  leading: const Icon(Icons.edit_outlined),
+                  title: Text(l10n.editProfileTitle),
+                  onTap: () => _openEditProfile(context),
+                ),
+                const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.receipt_long_outlined),
                   title: Text(l10n.paymentsInvoices),
@@ -45,11 +84,11 @@ class ProfileScreen extends StatelessWidget {
                   title: Text(l10n.telegramTitle),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => TelegramLinkScreen(token: token, user: user),
+                      builder: (_) => TelegramLinkScreen(token: widget.token, user: _user),
                     ),
                   ),
                 ),
-                if (user.role == UserRole.driver) ...[
+                if (_user.role == UserRole.driver) ...[
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.tune),
@@ -57,7 +96,7 @@ class ProfileScreen extends StatelessWidget {
                     subtitle: Text(l10n.autoDispatchExplainer),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => DriverPreferencesScreen(token: token),
+                        builder: (_) => DriverPreferencesScreen(token: widget.token),
                       ),
                     ),
                   ),
@@ -90,7 +129,6 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _AccountHeader extends StatelessWidget {

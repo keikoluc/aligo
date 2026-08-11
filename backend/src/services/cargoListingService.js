@@ -1,5 +1,6 @@
 const db = require('../db');
 const userService = require('./userService');
+const onboardingService = require('./onboardingService');
 const { emitListingUpdated, emitListingLocation } = require('../realtime');
 const { sendPush } = require('./pushService');
 const telegramClient = require('./telegramClient');
@@ -210,6 +211,15 @@ async function computeRoute(pickup, dropoff) {
 }
 
 async function createListing(shipperId, payload) {
+  // A shipper who never finished onboarding (no phone/address on file)
+  // can't be reached once a driver matches with them — block posting
+  // rather than letting a listing go out with a dead contact.
+  const shipper = await userService.findById(shipperId);
+  const shipperStatus = await onboardingService.getOnboardingStatus(shipper);
+  if (shipperStatus.onboardingStatus !== 'completed') {
+    return { ok: false, reason: 'profile_incomplete', onboardingStatus: shipperStatus.onboardingStatus };
+  }
+
   const error = validateListing(payload);
   if (error) {
     return { ok: false, error };
@@ -367,6 +377,18 @@ async function updateListing(shipperId, listingId, payload) {
 // profile. Falls back to the profile address when GPS wasn't available
 // (permission denied, unsupported, or the caller just didn't send one).
 async function listNearby(driverId, overrideLocation) {
+  // A driver who never finished onboarding (no vehicle on file, or an
+  // incomplete profile) isn't a real operational driver yet — surfaced as
+  // a distinct, structured reason rather than either silently showing
+  // them every load (missing vehicle used to be treated as "unknown,
+  // don't block" purely for *matching*, not for "should this account be
+  // browsing at all") or a vague error.
+  const driver = await userService.findById(driverId);
+  const driverStatus = await onboardingService.getOnboardingStatus(driver);
+  if (driverStatus.onboardingStatus !== 'completed') {
+    return { ok: false, reason: 'profile_incomplete', onboardingStatus: driverStatus.onboardingStatus };
+  }
+
   let originLat;
   let originLng;
   if (
@@ -376,16 +398,17 @@ async function listNearby(driverId, overrideLocation) {
   ) {
     originLat = overrideLocation.lat;
     originLng = overrideLocation.lng;
-  } else {
-    const driver = await userService.findById(driverId);
-    if (driver.lat == null || driver.lng == null) {
-      return {
-        ok: false,
-        error: 'Complete your profile address to see nearby loads.',
-      };
-    }
+  } else if (driver.lat != null && driver.lng != null) {
     originLat = driver.lat;
     originLng = driver.lng;
+  } else {
+    // Onboarding is "complete" (location is informational-only there —
+    // see onboardingService) but there's still no coordinate to measure
+    // distance from and no live GPS override either.
+    return {
+      ok: false,
+      error: 'Complete your profile address to see nearby loads.',
+    };
   }
 
   const vehicle = await db.get('SELECT * FROM driver_vehicles WHERE user_id = ?', [
@@ -425,6 +448,15 @@ async function acceptListing(driverId, listingId) {
   ]);
   if (!listingRow) {
     return { ok: false, reason: 'not_found' };
+  }
+  // Defense in depth again: an auto-dispatch offer or the browse list
+  // already excludes an onboarding-incomplete driver (see
+  // matchScoreService/dispatchService and listNearby above), but this
+  // endpoint is reachable directly too.
+  const driver = await userService.findById(driverId);
+  const driverStatus = await onboardingService.getOnboardingStatus(driver);
+  if (driverStatus.onboardingStatus !== 'completed') {
+    return { ok: false, reason: 'profile_incomplete', onboardingStatus: driverStatus.onboardingStatus };
   }
   const vehicle = await db.get('SELECT * FROM driver_vehicles WHERE user_id = ?', [
     driverId,

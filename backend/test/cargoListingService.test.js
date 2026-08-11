@@ -7,6 +7,13 @@ const userService = require('../src/services/userService');
 const cargoListingService = require('../src/services/cargoListingService');
 
 let userCounter = 0;
+// A plain `makeUser('driver')` is a *fully onboarded* driver by default
+// (profile fields + a vehicle) — that's the implicit assumption almost
+// every test in this file already made before onboarding gating existed
+// (cargoListingService.createListing/acceptListing/listNearby now all
+// reject an onboarding-incomplete account, see onboardingService.js).
+// Tests that specifically care about a missing/particular vehicle call
+// makeVehicle themselves (which overwrites this default) or delete it.
 async function makeUser(role) {
   userCounter += 1;
   const user = await userService.createUser({
@@ -14,12 +21,14 @@ async function makeUser(role) {
     authProvider: 'email',
     isVerified: true,
   });
-  await db.run('UPDATE users SET role = ?, lat = ?, lng = ? WHERE id = ?', [
-    role,
-    41.3,
-    69.24,
-    user.id,
-  ]);
+  await db.run(
+    `UPDATE users SET role = ?, lat = ?, lng = ?, full_name = ?, phone = ?, address = ?, age = ?
+     WHERE id = ?`,
+    [role, 41.3, 69.24, `Test ${role}`, '+998900000000', 'Tashkent', 30, user.id]
+  );
+  if (role === 'driver') {
+    await makeVehicle(user.id, {}, 20);
+  }
   return userService.findById(user.id);
 }
 
@@ -29,6 +38,10 @@ const ROUTE = {
 };
 
 async function makeVehicle(driverId, amenities = {}, capacityTons = null) {
+  // Replaces makeUser's default row rather than adding a second one —
+  // driver_vehicles.user_id is UNIQUE, and several tests call this after
+  // makeUser already created the default.
+  await db.run('DELETE FROM driver_vehicles WHERE user_id = ?', [driverId]);
   await db.run(
     `INSERT INTO driver_vehicles
        (user_id, brand_model, color, plate_number, size_label,
@@ -43,6 +56,10 @@ async function makeVehicle(driverId, amenities = {}, capacityTons = null) {
       capacityTons,
     ]
   );
+}
+
+async function removeVehicle(driverId) {
+  await db.run('DELETE FROM driver_vehicles WHERE user_id = ?', [driverId]);
 }
 
 async function makeListing(shipperId, overrides = {}) {
@@ -398,18 +415,21 @@ test('listNearby shows a listing to a driver whose vehicle has the required feat
   );
 });
 
-test('listNearby hides a listing from a driver with no vehicle on file when a feature is required', async () => {
+test('listNearby rejects a driver with no vehicle on file as onboarding-incomplete', async () => {
+  // A driver with literally no vehicle row isn't just filtered out of
+  // this one listing anymore — see onboardingService.js, they can't
+  // browse at all until onboarding (which now requires a vehicle) is
+  // finished. makeVehicle-equipped drivers below are unaffected.
   const shipper = await makeUser('shipper');
   const noVehicleDriver = await makeUser('driver');
+  await removeVehicle(noVehicleDriver.id);
 
-  const created = await makeListing(shipper.id, { requiredFeatures: { lift: true } });
+  await makeListing(shipper.id, { requiredFeatures: { lift: true } });
 
   const result = await cargoListingService.listNearby(noVehicleDriver.id);
-  assert.equal(result.ok, true);
-  assert.equal(
-    result.listings.some((l) => l.id === created.listing.id),
-    false
-  );
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'profile_incomplete');
+  assert.equal(result.onboardingStatus, 'vehicle_required');
 });
 
 test('acceptListing rejects a driver whose vehicle does not meet the requirement', async () => {

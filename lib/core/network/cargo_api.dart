@@ -51,6 +51,13 @@ class CargoApi {
           body['error'] as String? ?? currentL10n.somethingWentWrong,
         );
       }
+      if (body['code'] == 'PROFILE_INCOMPLETE') {
+        throw ProfileIncompleteException(
+          body['error'] as String? ?? currentL10n.somethingWentWrong,
+          onboardingStatus: body['onboardingStatus'] as String?,
+          statusCode: response.statusCode,
+        );
+      }
       throw ApiException(
         body['error'] as String? ?? currentL10n.somethingWentWrong,
       );

@@ -2,7 +2,7 @@ const express = require('express');
 
 const telegramAuthService = require('../services/telegramAuthService');
 const telegramLinkService = require('../services/telegramLinkService');
-const userService = require('../services/userService');
+const onboardingService = require('../services/onboardingService');
 const { issueToken } = require('../services/tokenService');
 const { requireAuth } = require('../middleware/auth');
 const { t } = require('../i18n');
@@ -26,7 +26,7 @@ router.post('/auth', async (req, res) => {
   return res.json({
     linked: true,
     token: issueToken(user),
-    user: userService.toPublicUser(user),
+    user: await onboardingService.toPublicUserWithOnboarding(user),
   });
 });
 
@@ -50,7 +50,7 @@ router.post('/link', async (req, res) => {
   return res.json({
     linked: true,
     token: issueToken(result.user),
-    user: userService.toPublicUser(result.user),
+    user: await onboardingService.toPublicUserWithOnboarding(result.user),
   });
 });
 

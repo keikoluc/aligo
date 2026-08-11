@@ -65,6 +65,7 @@
   "registrationExpired": "This session expired. Please verify your email again.",
 
   "driverProfileTitle": "Driver profile",
+  "editProfileTitle": "Edit profile",
   "shipperProfileTitle": "Shipper profile",
   "tellUsAboutYourself": "Tell us about yourself",
   "phoneNumberLabel": "Phone number",

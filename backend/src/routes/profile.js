@@ -6,18 +6,22 @@ const userService = require('../services/userService');
 const telegramLinkService = require('../services/telegramLinkService');
 const telegramClient = require('../services/telegramClient');
 const driverPreferencesService = require('../services/driverPreferencesService');
+const onboardingService = require('../services/onboardingService');
 const { t } = require('../i18n');
 
 const router = express.Router();
 
-// Lets the app resume a session on launch (it only persists a token,
-// not the profile) instead of always dropping back to the login screen.
+// Lets the app resume a session on launch (it only persists a token, not
+// the profile) instead of always dropping back to the login screen — and,
+// since this is also the very first thing the app calls on every launch,
+// it's the single place onboardingStatus needs to be right for startup
+// routing to work at all.
 router.get('/', requireAuth, async (req, res) => {
   const user = await userService.findById(req.userId);
   if (!user) {
     return res.status(404).json({ error: t('User not found.', req.locale) });
   }
-  return res.json({ user: userService.toPublicUser(user) });
+  return res.json({ user: await onboardingService.toPublicUserWithOnboarding(user) });
 });
 
 router.put('/', requireAuth, async (req, res) => {
@@ -39,7 +43,7 @@ router.put('/', requireAuth, async (req, res) => {
     return res.status(400).json({ error: t(result.error, req.locale) });
   }
 
-  return res.json({ user: userService.toPublicUser(result.user) });
+  return res.json({ user: await onboardingService.toPublicUserWithOnboarding(result.user) });
 });
 
 router.put('/push-token', requireAuth, async (req, res) => {
@@ -61,6 +65,13 @@ router.put('/availability', requireAuth, async (req, res) => {
     departsAt,
   });
   if (!result.ok) {
+    if (result.reason === 'profile_incomplete') {
+      return res.status(403).json({
+        error: t(result.error, req.locale),
+        code: 'PROFILE_INCOMPLETE',
+        onboardingStatus: result.onboardingStatus,
+      });
+    }
     return res.status(400).json({ error: t(result.error, req.locale) });
   }
   return res.json({ user: userService.toPublicUser(result.user) });

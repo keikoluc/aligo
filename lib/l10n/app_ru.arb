@@ -59,6 +59,7 @@
   "registrationExpired": "Сессия истекла. Подтвердите email ещё раз.",
 
   "driverProfileTitle": "Профиль водителя",
+  "editProfileTitle": "Редактировать профиль",
   "shipperProfileTitle": "Профиль отправителя",
   "tellUsAboutYourself": "Расскажите о себе",
   "phoneNumberLabel": "Номер телефона",

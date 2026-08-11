@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/network/auth_api.dart';
+import '../../core/onboarding_routing.dart';
 import '../../core/storage/session_storage.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/primary_button.dart';
-import '../home/home_screen.dart';
-import '../onboarding/role_select_screen.dart';
 import 'register_screen.dart';
 
 /// Six-digit email verification step. Submits the code to the Aligo
@@ -74,11 +73,10 @@ class _OtpScreenState extends State<OtpScreen> {
       final AuthResult authResult = result.authResult!;
       await _sessionStorage.saveToken(authResult.token);
       if (!mounted) return;
-      final Widget destination = authResult.user.role == null
-          ? RoleSelectScreen(token: authResult.token, user: authResult.user)
-          : HomeScreen(token: authResult.token, user: authResult.user);
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => destination),
+        MaterialPageRoute<void>(
+          builder: (_) => routeForOnboarding(token: authResult.token, user: authResult.user),
+        ),
         (route) => false,
       );
     } on ApiException catch (e) {

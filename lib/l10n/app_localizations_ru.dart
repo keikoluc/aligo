@@ -170,6 +170,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get driverProfileTitle => 'Профиль водителя';
 
   @override
+  String get editProfileTitle => 'Редактировать профиль';
+
+  @override
   String get shipperProfileTitle => 'Профиль отправителя';
 
   @override

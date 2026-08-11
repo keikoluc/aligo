@@ -11,18 +11,33 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/primary_button.dart';
 import '../home/home_screen.dart';
 
-/// Second onboarding step: collects the profile fields common to every
-/// role, plus vehicle details when [role] is [UserRole.driver].
+/// Collects the profile fields common to every role, plus vehicle details
+/// when [role] is [UserRole.driver]. Serves three call sites with one
+/// form:
+///  - fresh onboarding, right after RegisterScreen/RoleSelectScreen (no
+///    existing data — the common case, controllers start empty)
+///  - *resuming* onboarding after the app was closed partway through (see
+///    routeForOnboarding) — [existingVehicle] and whatever [user] fields
+///    already made it to the backend get prefilled, so nothing already
+///    entered has to be retyped
+///  - editing an already-complete profile from ProfileScreen
+///    ([isEditingCompletedProfile] true) — same form, fully prefilled,
+///    but submitting pops back to the caller instead of funneling into
+///    HomeScreen, and never restarts onboarding or asks for OTP.
 class ProfileFormScreen extends StatefulWidget {
   final String token;
   final UserModel user;
   final UserRole role;
+  final DriverVehicleModel? existingVehicle;
+  final bool isEditingCompletedProfile;
 
   const ProfileFormScreen({
     super.key,
     required this.token,
     required this.user,
     required this.role,
+    this.existingVehicle,
+    this.isEditingCompletedProfile = false,
   });
 
   @override
@@ -35,16 +50,34 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
   late final _fullNameController = TextEditingController(
     text: widget.user.fullName ?? '',
   );
-  final _phoneController = TextEditingController();
-  final _addressController = TextEditingController();
-  final _ageController = TextEditingController();
+  late final _phoneController = TextEditingController(
+    text: widget.user.phoneNumber ?? '',
+  );
+  late final _addressController = TextEditingController(
+    text: widget.user.address ?? '',
+  );
+  late final _ageController = TextEditingController(
+    text: widget.user.age?.toString() ?? '',
+  );
 
-  final _brandModelController = TextEditingController();
-  final _colorController = TextEditingController();
-  final _plateNumberController = TextEditingController();
-  final _sizeLabelController = TextEditingController();
-  final _capacityController = TextEditingController();
-  final Set<VehicleAmenity> _amenities = {};
+  late final _brandModelController = TextEditingController(
+    text: widget.existingVehicle?.brandModel ?? '',
+  );
+  late final _colorController = TextEditingController(
+    text: widget.existingVehicle?.color ?? '',
+  );
+  late final _plateNumberController = TextEditingController(
+    text: widget.existingVehicle?.plateNumber ?? '',
+  );
+  late final _sizeLabelController = TextEditingController(
+    text: widget.existingVehicle?.sizeLabel ?? '',
+  );
+  late final _capacityController = TextEditingController(
+    text: widget.existingVehicle?.capacityTons?.toString() ?? '',
+  );
+  late final Set<VehicleAmenity> _amenities = {
+    ...?widget.existingVehicle?.amenities,
+  };
 
   final _profileApi = ProfileApi();
   bool _isSubmitting = false;
@@ -107,8 +140,12 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
             )
           : null;
 
-      double? geocodedLat;
-      double? geocodedLng;
+      // Falls back to whatever coordinates the account already had (not
+      // null) if geocoding comes up empty — otherwise a momentary
+      // network hiccup while *editing* an unrelated field (e.g. phone
+      // number) would silently wipe an already-working saved location.
+      double? geocodedLat = widget.user.lat;
+      double? geocodedLng = widget.user.lng;
       try {
         final candidates = await GeocodingService().search(
           _addressController.text.trim(),
@@ -118,7 +155,8 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
           geocodedLng = candidates.first.lng;
         }
       } catch (_) {
-        // Non-fatal — submit without coordinates rather than blocking.
+        // Non-fatal — submit with whatever coordinates we already had
+        // (possibly none, for a fresh signup) rather than blocking.
       }
 
       final UserModel savedUser = await _profileApi.saveProfile(
@@ -134,12 +172,16 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
       );
 
       if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (_) => HomeScreen(token: widget.token, user: savedUser),
-        ),
-        (route) => false,
-      );
+      if (widget.isEditingCompletedProfile) {
+        Navigator.of(context).pop(savedUser);
+      } else {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute<void>(
+            builder: (_) => HomeScreen(token: widget.token, user: savedUser),
+          ),
+          (route) => false,
+        );
+      }
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -158,7 +200,9 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _isDriver ? l10n.driverProfileTitle : l10n.shipperProfileTitle,
+          widget.isEditingCompletedProfile
+              ? l10n.editProfileTitle
+              : (_isDriver ? l10n.driverProfileTitle : l10n.shipperProfileTitle),
         ),
       ),
       body: SafeArea(

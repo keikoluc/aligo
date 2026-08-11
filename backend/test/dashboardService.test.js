@@ -9,6 +9,10 @@ const profileService = require('../src/services/profileService');
 const dashboardService = require('../src/services/dashboardService');
 
 let userCounter = 0;
+// A fully onboarding-complete user by default — cargoListingService's
+// createListing/acceptListing (used throughout this file to set up
+// listings) now reject an onboarding-incomplete account (see
+// onboardingService.js).
 async function makeUser(role) {
   userCounter += 1;
   const user = await userService.createUser({
@@ -16,12 +20,18 @@ async function makeUser(role) {
     authProvider: 'email',
     isVerified: true,
   });
-  await db.run('UPDATE users SET role = ?, lat = ?, lng = ? WHERE id = ?', [
-    role,
-    41.3,
-    69.24,
-    user.id,
-  ]);
+  await db.run(
+    `UPDATE users SET role = ?, lat = ?, lng = ?, full_name = ?, phone = ?, address = ?, age = ?
+     WHERE id = ?`,
+    [role, 41.3, 69.24, `Test ${role}`, '+998900000000', 'Tashkent', 30, user.id]
+  );
+  if (role === 'driver') {
+    await db.run(
+      `INSERT INTO driver_vehicles (user_id, brand_model, color, plate_number, size_label, capacity_tons)
+       VALUES (?, 'Truck', 'White', '01A123AA', 'Medium', 20)`,
+      [user.id]
+    );
+  }
   return userService.findById(user.id);
 }
 

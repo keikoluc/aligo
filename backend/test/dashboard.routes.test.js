@@ -8,18 +8,27 @@ const db = require('../src/db');
 const userService = require('../src/services/userService');
 const { issueToken } = require('../src/services/tokenService');
 
+// A fully onboarding-complete user by default — PUT /api/profile/availability
+// (below) now rejects an onboarding-incomplete driver going online (see
+// onboardingService.js / profileService.setAvailability).
 async function makeAuthedUser(role) {
   const user = await userService.createUser({
     email: `${role}-dash-route-${Math.random().toString(36).slice(2)}@test.com`,
     authProvider: 'email',
     isVerified: true,
   });
-  await db.run('UPDATE users SET role = ?, lat = ?, lng = ? WHERE id = ?', [
-    role,
-    41.3,
-    69.24,
-    user.id,
-  ]);
+  await db.run(
+    `UPDATE users SET role = ?, lat = ?, lng = ?, full_name = ?, phone = ?, address = ?, age = ?
+     WHERE id = ?`,
+    [role, 41.3, 69.24, `Test ${role}`, '+998900000000', 'Tashkent', 30, user.id]
+  );
+  if (role === 'driver') {
+    await db.run(
+      `INSERT INTO driver_vehicles (user_id, brand_model, color, plate_number, size_label, capacity_tons)
+       VALUES (?, 'Truck', 'White', '01A123AA', 'Medium', 20)`,
+      [user.id]
+    );
+  }
   const fresh = await userService.findById(user.id);
   return { user: fresh, token: issueToken(fresh) };
 }

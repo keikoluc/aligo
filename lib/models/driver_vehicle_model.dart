@@ -52,6 +52,24 @@ class DriverVehicleModel {
     this.capacityTons,
   });
 
+  /// Mirrors toJson()'s shape — see onboardingService.toPublicVehicle on
+  /// the backend. Used to prefill the edit/resume form with a driver's
+  /// already-registered vehicle instead of asking them to re-type it.
+  factory DriverVehicleModel.fromJson(Map<String, dynamic> json) {
+    final amenitiesJson = json['amenities'] as Map<String, dynamic>? ?? const {};
+    return DriverVehicleModel(
+      brandModel: json['brandModel'] as String? ?? '',
+      color: json['color'] as String? ?? '',
+      plateNumber: json['plateNumber'] as String? ?? '',
+      sizeLabel: json['sizeLabel'] as String? ?? '',
+      amenities: {
+        for (final amenity in VehicleAmenity.values)
+          if (amenitiesJson[amenity.apiKey] == true) amenity,
+      },
+      capacityTons: (json['capacityTons'] as num?)?.toDouble(),
+    );
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'brandModel': brandModel,

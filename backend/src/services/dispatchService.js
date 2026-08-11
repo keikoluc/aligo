@@ -46,9 +46,10 @@ async function findEligibleCandidates(listing) {
   const excludeIds = await alreadyConsideredDriverIds(listing.id);
 
   const rows = await db.all(`
-    SELECT u.id, u.full_name, u.phone, u.lat, u.lng, u.is_available,
+    SELECT u.id, u.role, u.full_name, u.phone, u.address, u.age, u.lat, u.lng, u.is_available,
            u.fcm_token, u.telegram_chat_id,
            u.available_dropoff_lat, u.available_dropoff_lng,
+           dv.brand_model, dv.color, dv.plate_number, dv.size_label,
            dv.has_refrigeration, dv.has_side_rear_tent, dv.has_lift, dv.has_tie_down_straps,
            dv.capacity_tons,
            dp.auto_offers_enabled, dp.min_price, dp.max_distance_km, dp.preferred_regions,

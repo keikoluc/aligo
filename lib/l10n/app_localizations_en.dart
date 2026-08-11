@@ -170,6 +170,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverProfileTitle => 'Driver profile';
 
   @override
+  String get editProfileTitle => 'Edit profile';
+
+  @override
   String get shipperProfileTitle => 'Shipper profile';
 
   @override

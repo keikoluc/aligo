@@ -1,4 +1,5 @@
 import 'cargo_listing_model.dart' show GeoPoint;
+import 'driver_vehicle_model.dart';
 
 /// Which side of the marketplace an Aligo user operates on.
 enum UserRole {
@@ -31,6 +32,16 @@ class UserModel {
   final bool isAvailable;
   final GeoPoint? availableDropoff;
   final String? availableDepartsAt;
+  // Where onboarding currently stands — 'role_required' | 'profile_required'
+  // | 'vehicle_required' | 'completed' (see backend onboardingService.js).
+  // Null only means an older response that predates this field; treated as
+  // complete so it never traps an otherwise-normal session.
+  final String? onboardingStatus;
+  final List<String> missingFields;
+  // The driver's registered vehicle, when role == driver and one exists —
+  // lets the profile edit/resume form prefill it instead of asking the
+  // driver to re-type a truck they already registered.
+  final DriverVehicleModel? vehicle;
 
   const UserModel({
     required this.id,
@@ -47,7 +58,13 @@ class UserModel {
     this.isAvailable = false,
     this.availableDropoff,
     this.availableDepartsAt,
+    this.onboardingStatus,
+    this.missingFields = const [],
+    this.vehicle,
   });
+
+  bool get onboardingComplete =>
+      onboardingStatus == null || onboardingStatus == 'completed';
 
   UserModel copyWith({
     String? id,
@@ -64,6 +81,9 @@ class UserModel {
     bool? isAvailable,
     GeoPoint? availableDropoff,
     String? availableDepartsAt,
+    String? onboardingStatus,
+    List<String>? missingFields,
+    DriverVehicleModel? vehicle,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -80,6 +100,9 @@ class UserModel {
       isAvailable: isAvailable ?? this.isAvailable,
       availableDropoff: availableDropoff ?? this.availableDropoff,
       availableDepartsAt: availableDepartsAt ?? this.availableDepartsAt,
+      onboardingStatus: onboardingStatus ?? this.onboardingStatus,
+      missingFields: missingFields ?? this.missingFields,
+      vehicle: vehicle ?? this.vehicle,
     );
   }
 
@@ -101,6 +124,13 @@ class UserModel {
           ? GeoPoint.fromJson(json['availableDropoff'] as Map<String, dynamic>)
           : null,
       availableDepartsAt: json['availableDepartsAt'] as String?,
+      onboardingStatus: json['onboardingStatus'] as String?,
+      missingFields: (json['missingFields'] as List? ?? [])
+          .map((e) => e.toString())
+          .toList(),
+      vehicle: json['vehicle'] != null
+          ? DriverVehicleModel.fromJson(json['vehicle'] as Map<String, dynamic>)
+          : null,
     );
   }
 

@@ -18,8 +18,12 @@ class RoleSelectScreen extends StatelessWidget {
   void _selectRole(BuildContext context, UserRole role) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            ProfileFormScreen(token: token, user: user, role: role),
+        builder: (_) => ProfileFormScreen(
+          token: token,
+          user: user,
+          role: role,
+          existingVehicle: user.vehicle,
+        ),
       ),
     );
   }

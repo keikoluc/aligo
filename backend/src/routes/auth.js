@@ -10,6 +10,7 @@ const {
   verifyRegistrationToken,
 } = require('../services/tokenService');
 const userService = require('../services/userService');
+const onboardingService = require('../services/onboardingService');
 const { t, localeFromRequest } = require('../i18n');
 
 const router = express.Router();
@@ -111,7 +112,7 @@ router.post('/otp/verify', otpVerifyLimiter, async (req, res) => {
   return res.json({
     needsRegistration: false,
     token,
-    user: userService.toPublicUser(user),
+    user: await onboardingService.toPublicUserWithOnboarding(user),
   });
 });
 
@@ -152,7 +153,7 @@ router.post('/register', otpVerifyLimiter, async (req, res) => {
   }
 
   const token = issueToken(user);
-  return res.json({ token, user: userService.toPublicUser(user) });
+  return res.json({ token, user: await onboardingService.toPublicUserWithOnboarding(user) });
 });
 
 router.post('/google', async (req, res) => {
@@ -184,7 +185,7 @@ router.post('/google', async (req, res) => {
     }
 
     const token = issueToken(user);
-    return res.json({ token, user: userService.toPublicUser(user) });
+    return res.json({ token, user: await onboardingService.toPublicUserWithOnboarding(user) });
   } catch (err) {
     console.error('Google token verification failed:', err.message);
     return res

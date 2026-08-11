@@ -12,13 +12,24 @@ const ROUTE = {
   dropoff: { label: 'B', lat: 41.33, lng: 69.28 },
 };
 
+// cargoListingService.createListing now rejects an onboarding-incomplete
+// shipper (see onboardingService.js) — every test below that posts a
+// listing needs a complete profile first, not just a role.
+async function completeShipperProfile(userId) {
+  await db.run(
+    `UPDATE users SET role = 'shipper', full_name = 'Test Shipper', phone = '+998900000000',
+       address = 'Tashkent', age = 30 WHERE id = ?`,
+    [userId]
+  );
+}
+
 test('getStats aggregates users by role and listings by status', async () => {
   const shipper = await userService.createUser({
     email: 'stats-shipper@test.com',
     authProvider: 'email',
     isVerified: true,
   });
-  await db.run("UPDATE users SET role = 'shipper' WHERE id = ?", [shipper.id]);
+  await completeShipperProfile(shipper.id);
   await cargoListingService.createListing(shipper.id, {
     cargoType: 'general',
     price: 1000,
@@ -53,6 +64,7 @@ test('getAnalytics buckets signups/listings by day and summarizes cargo types', 
     authProvider: 'email',
     isVerified: true,
   });
+  await completeShipperProfile(shipper.id);
   await cargoListingService.createListing(shipper.id, {
     cargoType: 'furniture',
     price: 5000,
@@ -94,6 +106,7 @@ test('forceCancelListing cancels an open listing', async () => {
     authProvider: 'email',
     isVerified: true,
   });
+  await completeShipperProfile(shipper.id);
   const created = await cargoListingService.createListing(shipper.id, {
     cargoType: 'general',
     price: 1000,
@@ -115,6 +128,7 @@ test('forceCancelListing refuses to touch a completed listing', async () => {
     authProvider: 'email',
     isVerified: true,
   });
+  await completeShipperProfile(shipper.id);
   const created = await cargoListingService.createListing(shipper.id, {
     cargoType: 'general',
     price: 1000,

@@ -9,13 +9,28 @@ const otpService = require('../src/services/otpService');
 const userService = require('../src/services/userService');
 const { issueToken } = require('../src/services/tokenService');
 
+// A fully onboarding-complete user by default — POST/PUT /api/cargo and
+// friends now reject an onboarding-incomplete account (see
+// onboardingService.js), and almost every test in this file that touches
+// those routes implicitly assumed a normal, fully-registered user existed.
 async function makeAuthedUser(role) {
   const user = await userService.createUser({
     email: `${role}-route-${Math.random().toString(36).slice(2)}@test.com`,
     authProvider: 'email',
     isVerified: true,
   });
-  await db.run('UPDATE users SET role = ? WHERE id = ?', [role, user.id]);
+  await db.run(
+    `UPDATE users SET role = ?, full_name = ?, phone = ?, address = ?, age = ?, lat = ?, lng = ?
+     WHERE id = ?`,
+    [role, `Test ${role}`, '+998900000000', 'Tashkent', 30, 41.3, 69.24, user.id]
+  );
+  if (role === 'driver') {
+    await db.run(
+      `INSERT INTO driver_vehicles (user_id, brand_model, color, plate_number, size_label, capacity_tons)
+       VALUES (?, 'Truck', 'White', '01A123AA', 'Medium', 20)`,
+      [user.id]
+    );
+  }
   const fresh = await userService.findById(user.id);
   return { user: fresh, token: issueToken(fresh) };
 }

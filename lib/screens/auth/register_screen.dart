@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/network/auth_api.dart';
+import '../../core/onboarding_routing.dart';
 import '../../core/storage/session_storage.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -9,7 +10,6 @@ import '../../l10n/app_localizations.dart';
 import '../../models/user_model.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/primary_button.dart';
-import '../onboarding/profile_form_screen.dart';
 
 /// Step 3 of the auth flow — shown only when [OtpScreen] reports that a
 /// verified email has no account yet. Collects the one thing an
@@ -72,17 +72,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
       await _sessionStorage.saveToken(result.token);
       if (!mounted) return;
-      // Account now exists with a name and role — hand off to the
-      // existing profile-completion step (phone, address, and vehicle
-      // details for drivers) rather than dropping the user straight
-      // into the dashboard without that information.
+      // Account now exists with a name and role (onboardingStatus is
+      // 'profile_required' at this point — see onboardingService.js) —
+      // routeForOnboarding hands off to the profile-completion step
+      // (phone, address, and vehicle details for drivers) rather than
+      // dropping the user straight into the dashboard without that
+      // information. Going through the same shared router (instead of
+      // pushing ProfileFormScreen directly) is what makes closing the app
+      // right here and reopening it later resume at this exact step
+      // instead of skipping straight to Home — see main.dart/_resumeSession.
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute<void>(
-          builder: (_) => ProfileFormScreen(
-            token: result.token,
-            user: result.user,
-            role: _selectedRole!,
-          ),
+          builder: (_) => routeForOnboarding(token: result.token, user: result.user),
         ),
         (route) => false,
       );

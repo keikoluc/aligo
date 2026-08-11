@@ -171,6 +171,9 @@ class AppLocalizationsUz extends AppLocalizations {
   String get driverProfileTitle => 'Haydovchi profili';
 
   @override
+  String get editProfileTitle => 'Profilni tahrirlash';
+
+  @override
   String get shipperProfileTitle => 'Jo\'natuvchi profili';
 
   @override

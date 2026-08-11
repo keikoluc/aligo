@@ -6,6 +6,7 @@ import 'core/current_locale.dart';
 import 'core/current_theme_mode.dart';
 import 'core/network/api_exception.dart';
 import 'core/network/profile_api.dart';
+import 'core/onboarding_routing.dart';
 import 'core/storage/locale_storage.dart';
 import 'core/storage/session_storage.dart';
 import 'core/storage/theme_storage.dart';
@@ -14,9 +15,7 @@ import 'core/web/session_handoff.dart';
 import 'l10n/app_localizations.dart';
 import 'models/user_model.dart';
 import 'screens/auth/login_screen.dart';
-import 'screens/home/home_screen.dart';
 import 'screens/language/language_picker_screen.dart';
-import 'screens/onboarding/role_select_screen.dart';
 import 'widgets/aligo_map_view.dart';
 import 'widgets/primary_button.dart';
 
@@ -152,9 +151,7 @@ class _AligoAppState extends State<AligoApp> {
     for (int attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         final UserModel user = await ProfileApi().getMe(token: token);
-        return user.role == null
-            ? RoleSelectScreen(token: token, user: user)
-            : HomeScreen(token: token, user: user);
+        return routeForOnboarding(token: token, user: user);
       } catch (err) {
         if (err is ApiException && err.statusCode == 401) {
           await _sessionStorage.clear();

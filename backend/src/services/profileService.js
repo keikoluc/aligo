@@ -1,5 +1,6 @@
 const db = require('../db');
 const userService = require('./userService');
+const onboardingService = require('./onboardingService');
 
 const VALID_ROLES = ['driver', 'shipper'];
 const VEHICLE_FIELDS = ['brandModel', 'color', 'plateNumber', 'sizeLabel'];
@@ -142,6 +143,16 @@ async function setAvailability(userId, { isAvailable, lat, lng, dropoff, departs
     (typeof lat !== 'number' || typeof lng !== 'number')
   ) {
     return { ok: false, error: 'Current location is required to go online.' };
+  }
+  // Going online is an operational action, same as accepting a load — an
+  // onboarding-incomplete driver (no vehicle on file, say) shouldn't be
+  // able to present themselves to shippers as available. Going offline is
+  // always allowed regardless.
+  if (isAvailable) {
+    const status = await onboardingService.getOnboardingStatus(user);
+    if (status.onboardingStatus !== 'completed') {
+      return { ok: false, error: 'Complete your profile before going online.', reason: 'profile_incomplete', onboardingStatus: status.onboardingStatus };
+    }
   }
   const hasDropoff = isAvailable && dropoff && typeof dropoff.label === 'string' && dropoff.label.trim();
 

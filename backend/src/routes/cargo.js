@@ -43,6 +43,19 @@ function parseBool(value) {
   return value === true || value === 'true';
 }
 
+// Structured, machine-readable form of "finish onboarding first" — reused
+// everywhere cargoListingService/profileService return reason:
+// 'profile_incomplete', so the app can route straight to the right
+// onboarding step (see onboardingService.js) instead of just showing a
+// generic error string.
+function sendProfileIncomplete(res, req, result) {
+  return res.status(403).json({
+    error: t('Please complete your profile before doing this.', req.locale),
+    code: 'PROFILE_INCOMPLETE',
+    onboardingStatus: result.onboardingStatus,
+  });
+}
+
 function requiredFeaturesFromQuery(query) {
   return {
     refrigerated: parseBool(query.refrigerated),
@@ -150,6 +163,9 @@ router.post('/', requireAuth, async (req, res) => {
   });
 
   if (!result.ok) {
+    if (result.reason === 'profile_incomplete') {
+      return sendProfileIncomplete(res, req, result);
+    }
     return res.status(400).json({ error: t(result.error, req.locale) });
   }
   return res
@@ -218,6 +234,9 @@ router.get('/nearby', requireAuth, async (req, res) => {
 
   const result = await cargoListingService.listNearby(req.userId, overrideLocation);
   if (!result.ok) {
+    if (result.reason === 'profile_incomplete') {
+      return sendProfileIncomplete(res, req, result);
+    }
     return res.status(400).json({ error: t(result.error, req.locale) });
   }
   return res.json({
@@ -238,6 +257,9 @@ router.post('/:id/accept', requireAuth, async (req, res) => {
   if (!result.ok) {
     if (result.reason === 'not_found') {
       return res.status(404).json({ error: t('Listing not found.', req.locale) });
+    }
+    if (result.reason === 'profile_incomplete') {
+      return sendProfileIncomplete(res, req, result);
     }
     if (result.reason === 'vehicle_mismatch') {
       return res.status(409).json({

@@ -19,12 +19,17 @@ async function makeDriver({ lat = 41.3, lng = 69.24 } = {}) {
     authProvider: 'email',
     isVerified: true,
   });
-  await db.run('UPDATE users SET role = ?, lat = ?, lng = ?, is_available = 1 WHERE id = ?', [
-    'driver',
-    lat,
-    lng,
-    user.id,
-  ]);
+  await db.run(
+    `UPDATE users SET role = ?, lat = ?, lng = ?, is_available = 1,
+       full_name = ?, phone = ?, address = ?, age = ?
+     WHERE id = ?`,
+    ['driver', lat, lng, 'Test Driver', '+998900000000', 'Tashkent', 30, user.id]
+  );
+  await db.run(
+    `INSERT INTO driver_vehicles (user_id, brand_model, color, plate_number, size_label, capacity_tons)
+     VALUES (?, 'Truck', 'White', '01A123AA', 'Medium', 30)`,
+    [user.id]
+  );
   return userService.findById(user.id);
 }
 
@@ -35,7 +40,10 @@ async function makeShipper() {
     authProvider: 'email',
     isVerified: true,
   });
-  await db.run('UPDATE users SET role = ? WHERE id = ?', ['shipper', user.id]);
+  await db.run(
+    `UPDATE users SET role = ?, full_name = ?, phone = ?, address = ?, age = ? WHERE id = ?`,
+    ['shipper', 'Test Shipper', '+998900000001', 'Tashkent', 30, user.id]
+  );
   return userService.findById(user.id);
 }
 

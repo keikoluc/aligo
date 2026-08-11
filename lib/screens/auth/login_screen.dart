@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/network/auth_api.dart';
 import '../../core/network/google_auth_service.dart';
+import '../../core/onboarding_routing.dart';
 import '../../core/storage/session_storage.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -11,8 +12,6 @@ import '../../widgets/aligo_logo.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/google_logo.dart';
 import '../../widgets/primary_button.dart';
-import '../home/home_screen.dart';
-import '../onboarding/role_select_screen.dart';
 import 'otp_screen.dart';
 
 /// Production login/signup surface for the Aligo logistics ecosystem.
@@ -89,11 +88,10 @@ class _LoginScreenState extends State<LoginScreen> {
       await _sessionStorage.saveToken(result.token);
       if (!mounted) return;
 
-      final Widget destination = result.user.role == null
-          ? RoleSelectScreen(token: result.token, user: result.user)
-          : HomeScreen(token: result.token, user: result.user);
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => destination),
+        MaterialPageRoute<void>(
+          builder: (_) => routeForOnboarding(token: result.token, user: result.user),
+        ),
       );
     } on ApiException catch (e) {
       if (!mounted) return;

@@ -66,10 +66,10 @@ function genericBrowseListing(originLat, originLng) {
 
 async function listNearbyDrivers(originLat, originLng, limit = 10) {
   const rows = await db.all(`
-    SELECT u.id, u.full_name, u.phone, u.lat, u.lng, u.is_available,
+    SELECT u.id, u.role, u.full_name, u.phone, u.address, u.age, u.lat, u.lng, u.is_available,
            u.available_dropoff_label, u.available_dropoff_lat, u.available_dropoff_lng,
            u.available_departs_at, u.availability_updated_at,
-           dv.brand_model, dv.color, dv.size_label, dv.capacity_tons,
+           dv.brand_model, dv.color, dv.plate_number, dv.size_label, dv.capacity_tons,
            dv.has_refrigeration, dv.has_side_rear_tent, dv.has_lift, dv.has_tie_down_straps,
            dp.auto_offers_enabled, dp.min_price, dp.max_distance_km, dp.preferred_regions,
            dr.avg_stars AS rating_avg, dr.rating_count AS rating_count

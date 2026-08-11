@@ -24,8 +24,18 @@ const BASE_LISTING = {
   excluded_driver_ids: null,
 };
 
+// A fully onboarding-complete driver by default — computeMatchScore's
+// onboarding hard-filter (see onboardingService.js) now runs before any
+// of the other checks, so every fixture below needs enough profile
+// fields to pass it; individual tests override just the field they're
+// actually exercising.
 const BASE_DRIVER = {
   id: 42,
+  role: 'driver',
+  full_name: 'Test Driver',
+  phone: '+998900000000',
+  address: 'Tashkent',
+  age: 30,
   lat: 41.3,
   lng: 69.24,
   is_available: 1,
@@ -34,11 +44,23 @@ const BASE_DRIVER = {
   available_dropoff_lng: null,
 };
 
+const BASE_VEHICLE = {
+  brand_model: 'Isuzu NPR',
+  color: 'White',
+  plate_number: '01A123AA',
+  size_label: 'Medium',
+  has_refrigeration: 0,
+  has_side_rear_tent: 0,
+  has_lift: 0,
+  has_tie_down_straps: 0,
+  capacity_tons: 20,
+};
+
 test('computeMatchScore: a fully generic driver/listing pair scores in range with no hard failure', () => {
   const { total, breakdown, hardFail } = computeMatchScore({
     listing: BASE_LISTING,
     driver: BASE_DRIVER,
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: null,
   });
   assert.equal(hardFail, null);
@@ -51,7 +73,7 @@ test('computeMatchScore: vehicle capability mismatch is a hard filter', () => {
   const { hardFail } = computeMatchScore({
     listing,
     driver: BASE_DRIVER,
-    vehicle: { has_refrigeration: 0 },
+    vehicle: { ...BASE_VEHICLE, has_refrigeration: 0 },
     driverPreferences: null,
   });
   assert.equal(hardFail, 'vehicle_mismatch');
@@ -62,7 +84,7 @@ test('computeMatchScore: capacity exceeded is a hard filter', () => {
   const { hardFail } = computeMatchScore({
     listing,
     driver: BASE_DRIVER,
-    vehicle: { capacity_tons: 10 },
+    vehicle: { ...BASE_VEHICLE, capacity_tons: 10 },
     driverPreferences: null,
   });
   assert.equal(hardFail, 'capacity_mismatch');
@@ -73,7 +95,7 @@ test('computeMatchScore: expired pickup deadline is a hard filter', () => {
   const { hardFail } = computeMatchScore({
     listing,
     driver: BASE_DRIVER,
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: null,
   });
   assert.equal(hardFail, 'deadline_passed');
@@ -84,7 +106,7 @@ test('computeMatchScore: shipper-excluded driver is filtered out', () => {
   const { hardFail } = computeMatchScore({
     listing,
     driver: BASE_DRIVER,
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: null,
   });
   assert.equal(hardFail, 'excluded_by_shipper');
@@ -94,7 +116,7 @@ test('computeMatchScore: offline driver is filtered out', () => {
   const { hardFail } = computeMatchScore({
     listing: BASE_LISTING,
     driver: { ...BASE_DRIVER, is_available: 0 },
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: null,
   });
   assert.equal(hardFail, 'driver_offline');
@@ -104,7 +126,7 @@ test('computeMatchScore: driver who disabled auto-offers is filtered out', () =>
   const { hardFail } = computeMatchScore({
     listing: BASE_LISTING,
     driver: BASE_DRIVER,
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: { auto_offers_enabled: 0 },
   });
   assert.equal(hardFail, 'auto_offers_disabled');
@@ -114,7 +136,7 @@ test('computeMatchScore: listing price below the driver\'s declared minimum is f
   const { hardFail } = computeMatchScore({
     listing: { ...BASE_LISTING, price: 100 },
     driver: BASE_DRIVER,
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: { auto_offers_enabled: 1, min_price: 1000 },
   });
   assert.equal(hardFail, 'below_driver_min_price');
@@ -125,7 +147,7 @@ test('computeMatchScore: pickup beyond the driver\'s declared max distance is fi
   const { hardFail } = computeMatchScore({
     listing,
     driver: BASE_DRIVER,
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: { auto_offers_enabled: 1, max_distance_km: 5 },
   });
   assert.equal(hardFail, 'too_far');
@@ -136,7 +158,7 @@ test('computeMatchScore: minimum driver rating filter lets unrated drivers throu
   const { hardFail } = computeMatchScore({
     listing,
     driver: { ...BASE_DRIVER, rating_avg: null },
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: null,
   });
   assert.equal(hardFail, null); // unknown rating doesn't block, same as capacity philosophy
@@ -147,7 +169,7 @@ test('computeMatchScore: minimum driver rating filter blocks a known low rating'
   const { hardFail } = computeMatchScore({
     listing,
     driver: { ...BASE_DRIVER, rating_avg: 3.2 },
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: null,
   });
   assert.equal(hardFail, 'rating_too_low');
@@ -157,13 +179,13 @@ test('computeMatchScore: closer driver scores higher than a farther one, all els
   const near = computeMatchScore({
     listing: BASE_LISTING,
     driver: { ...BASE_DRIVER, lat: 41.31, lng: 69.25 },
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: null,
   });
   const far = computeMatchScore({
     listing: BASE_LISTING,
     driver: { ...BASE_DRIVER, lat: 41.9, lng: 70.1 },
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: null,
   });
   assert.ok(near.total > far.total);
@@ -174,13 +196,13 @@ test('computeMatchScore: preferred-driver bonus nudges the score up without domi
   const withoutBonus = computeMatchScore({
     listing: BASE_LISTING,
     driver: BASE_DRIVER,
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: null,
   });
   const withBonus = computeMatchScore({
     listing,
     driver: BASE_DRIVER,
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: null,
   });
   assert.ok(withBonus.total > withoutBonus.total);
@@ -192,7 +214,7 @@ test('computeMatchScore: total is always clamped to [0, 1]', () => {
   const { total } = computeMatchScore({
     listing,
     driver: { ...BASE_DRIVER, rating_avg: 5 },
-    vehicle: null,
+    vehicle: BASE_VEHICLE,
     driverPreferences: null,
   });
   assert.ok(total >= 0 && total <= 1);
