@@ -49,11 +49,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get loginWelcomeTitle => 'Войти или зарегистрироваться';
+  String get loginWelcomeTitle => 'С возвращением';
 
   @override
   String get loginWelcomeSubtitle =>
-      'Введите email. Если аккаунт уже есть — вы войдёте в систему, если нет — начнётся создание нового аккаунта.';
+      'Войдите с помощью номера телефона и пароля.';
 
   @override
   String get emailAddressLabel => 'Электронная почта';
@@ -150,11 +150,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Разместите заявку и найдите водителя поблизости.';
 
   @override
-  String get registerTitle => 'Почти готово';
+  String get registerTitle => 'Создайте аккаунт';
 
   @override
-  String get registerSubtitle =>
-      'Этот email новый для Aligo — создайте аккаунт, чтобы продолжить.';
+  String get registerSubtitle => 'Введите свои данные, чтобы начать.';
 
   @override
   String get createAccountButton => 'Создать аккаунт';
@@ -165,6 +164,124 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get registrationExpired =>
       'Сессия истекла. Подтвердите email ещё раз.';
+
+  @override
+  String get passwordLabel => 'Пароль';
+
+  @override
+  String get passwordHint => 'Минимум 8 символов';
+
+  @override
+  String get enterPassword => 'Введите пароль';
+
+  @override
+  String get passwordConfirmLabel => 'Подтвердите пароль';
+
+  @override
+  String get enterPasswordConfirm => 'Подтвердите свой пароль';
+
+  @override
+  String get passwordsDoNotMatchClient => 'Пароли не совпадают.';
+
+  @override
+  String get passwordTooShortClient =>
+      'Пароль должен содержать не менее 8 символов.';
+
+  @override
+  String get forgotPasswordLink => 'Забыли пароль?';
+
+  @override
+  String get noAccountYet => 'Нет аккаунта?';
+
+  @override
+  String get createAccountLink => 'Создать аккаунт';
+
+  @override
+  String get loginButton => 'Войти';
+
+  @override
+  String get loggingInLabel => 'Вход...';
+
+  @override
+  String get alreadyHaveAccount => 'Уже есть аккаунт?';
+
+  @override
+  String get logInLink => 'Войти';
+
+  @override
+  String get phoneNumberHint => '+998 90 123 45 67';
+
+  @override
+  String get forgotPasswordTitle => 'Забыли пароль';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Введите номер телефона, и мы отправим код подтверждения на email вашего аккаунта.';
+
+  @override
+  String get sendCodeButton => 'Отправить код';
+
+  @override
+  String get sendingCodeLabel => 'Отправка...';
+
+  @override
+  String get newPasswordTitle => 'Создайте новый пароль';
+
+  @override
+  String get newPasswordSubtitle =>
+      'Выберите новый пароль для своего аккаунта.';
+
+  @override
+  String get resetPasswordButton => 'Сбросить пароль';
+
+  @override
+  String get resettingPasswordLabel => 'Сброс...';
+
+  @override
+  String get backToLoginLink => 'Вернуться ко входу';
+
+  @override
+  String get otpSentToEmailOnFile =>
+      'Мы отправили 6-значный код на email вашего аккаунта.';
+
+  @override
+  String get changePhoneLink => 'Изменить номер телефона';
+
+  @override
+  String retryAfterSecondsMessage(int seconds) {
+    return 'Подождите $seconds с, прежде чем запросить новый код.';
+  }
+
+  @override
+  String get changePasswordMenuLabel => 'Изменить пароль';
+
+  @override
+  String get setPasswordMenuLabel => 'Задать пароль';
+
+  @override
+  String get changePasswordTitle => 'Изменить пароль';
+
+  @override
+  String get setPasswordTitle => 'Задать пароль';
+
+  @override
+  String get setPasswordSubtitle =>
+      'Создайте пароль, чтобы входить по номеру телефона.';
+
+  @override
+  String get currentPasswordLabel => 'Текущий пароль';
+
+  @override
+  String get enterCurrentPassword => 'Введите текущий пароль';
+
+  @override
+  String get passwordChangedMessage => 'Пароль обновлён.';
+
+  @override
+  String get saveButton => 'Сохранить';
+
+  @override
+  String get savingLabel => 'Сохранение...';
 
   @override
   String get driverProfileTitle => 'Профиль водителя';

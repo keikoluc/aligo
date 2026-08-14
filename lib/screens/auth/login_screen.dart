@@ -12,16 +12,14 @@ import '../../widgets/aligo_logo.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/google_logo.dart';
 import '../../widgets/primary_button.dart';
-import 'otp_screen.dart';
+import 'forgot_password_screen.dart';
+import 'register_screen.dart';
 
-/// Production login/signup surface for the Aligo logistics ecosystem.
-///
-/// A single email-then-code flow: the same backend endpoints both sign
-/// in a returning user and, only once the code is verified and the
-/// email turns out to be brand-new, hand off to [OtpScreen] to collect
-/// a name and role — this screen never asks for anything but the email,
-/// since asking for a name before verifying is done here would mean
-/// asking a returning user to "re-introduce" themselves.
+/// Daily login — phone number + password, no OTP. OTP only ever shows
+/// up during registration (email verification) or password recovery
+/// (see RegisterScreen/ForgotPasswordScreen) — never as a normal
+/// sign-in step, so a returning user never waits on a code just to open
+/// the app.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -31,7 +29,8 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _passwordController = TextEditingController();
 
   final _authApi = AuthApi();
   final _sessionStorage = SessionStorage();
@@ -41,38 +40,54 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _phoneController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
-  String? _validateEmail(String? value) {
-    final RegExp emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
-    if (value == null || !emailPattern.hasMatch(value.trim())) {
-      return AppLocalizations.of(context)!.invalidEmail;
+  String? _validatePhone(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return AppLocalizations.of(context)!.enterPhoneNumber;
     }
     return null;
   }
 
-  Future<void> _handleContinue() async {
+  String? _validatePassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return AppLocalizations.of(context)!.enterPassword;
+    }
+    return null;
+  }
+
+  Future<void> _handleLogin() async {
     if (_isSubmitting) return;
     FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isSubmitting = true);
     try {
-      final String email = _emailController.text.trim();
-      await _authApi.sendOtp(email);
+      final result = await _authApi.login(
+        phone: _phoneController.text.trim(),
+        password: _passwordController.text,
+      );
+      await _sessionStorage.saveToken(result.token);
       if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => routeForOnboarding(token: result.token, user: result.user),
+        ),
+      );
+    } on NoPasswordSetException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
       Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => OtpScreen(email: email)),
+        MaterialPageRoute<void>(
+          builder: (_) => ForgotPasswordScreen(initialPhone: _phoneController.text.trim()),
+        ),
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -153,21 +168,57 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: AppSpacing.xl),
                         AppTextField(
-                          controller: _emailController,
-                          label: l10n.emailAddressLabel,
-                          hint: l10n.emailAddressHint,
-                          prefixIcon: Icons.email_outlined,
-                          keyboardType: TextInputType.emailAddress,
+                          controller: _phoneController,
+                          label: l10n.phoneNumberLabel,
+                          hint: l10n.phoneNumberHint,
+                          prefixIcon: Icons.phone_outlined,
+                          keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.next,
+                          validator: _validatePhone,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        AppTextField(
+                          controller: _passwordController,
+                          label: l10n.passwordLabel,
+                          hint: l10n.enterPassword,
+                          prefixIcon: Icons.lock_outline,
+                          isPassword: true,
                           textInputAction: TextInputAction.done,
-                          validator: _validateEmail,
+                          validator: _validatePassword,
                           onChanged: (_) {},
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: AppSpacing.sm),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const ForgotPasswordScreen()),
+                            ),
+                            child: Text(l10n.forgotPasswordLink),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
                         PrimaryButton(
-                          label: l10n.continueWithEmail,
+                          label: l10n.loginButton,
                           isLoading: _isSubmitting,
-                          loadingLabel: l10n.sending,
-                          onPressed: _handleContinue,
+                          loadingLabel: l10n.loggingInLabel,
+                          onPressed: _handleLogin,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Center(
+                          child: Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(l10n.noAccountYet, style: textTheme.bodyMedium),
+                              TextButton(
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
+                                ),
+                                child: Text(l10n.createAccountLink),
+                              ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         Row(

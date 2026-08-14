@@ -5,7 +5,6 @@ const request = require('supertest');
 
 const app = require('../src/app');
 const db = require('../src/db');
-const otpService = require('../src/services/otpService');
 const userService = require('../src/services/userService');
 const { issueToken } = require('../src/services/tokenService');
 
@@ -13,7 +12,11 @@ const { issueToken } = require('../src/services/tokenService');
 // friends now reject an onboarding-incomplete account (see
 // onboardingService.js), and almost every test in this file that touches
 // those routes implicitly assumed a normal, fully-registered user existed.
+// Phone must be unique per user (see the idx_users_phone migration) —
+// derived from the same random suffix already used for a unique email.
+let phoneCounter = 0;
 async function makeAuthedUser(role) {
+  phoneCounter += 1;
   const user = await userService.createUser({
     email: `${role}-route-${Math.random().toString(36).slice(2)}@test.com`,
     authProvider: 'email',
@@ -22,7 +25,16 @@ async function makeAuthedUser(role) {
   await db.run(
     `UPDATE users SET role = ?, full_name = ?, phone = ?, address = ?, age = ?, lat = ?, lng = ?
      WHERE id = ?`,
-    [role, `Test ${role}`, '+998900000000', 'Tashkent', 30, 41.3, 69.24, user.id]
+    [
+      role,
+      `Test ${role}`,
+      `+99890${(1000000 + phoneCounter).toString().slice(-7)}`,
+      'Tashkent',
+      30,
+      41.3,
+      69.24,
+      user.id,
+    ]
   );
   if (role === 'driver') {
     await db.run(
@@ -39,103 +51,6 @@ test('GET /health responds ok', async () => {
   const res = await request(app).get('/health');
   assert.equal(res.status, 200);
   assert.equal(res.body.status, 'ok');
-});
-
-test('POST /api/auth/otp/verify returns needsRegistration for a brand-new email, without creating a user', async () => {
-  const email = 'newuser-route@test.com';
-  const code = await otpService.createOtp(email);
-
-  const res = await request(app)
-    .post('/api/auth/otp/verify')
-    .send({ email, code });
-
-  assert.equal(res.status, 200);
-  assert.equal(res.body.needsRegistration, true);
-  assert.ok(res.body.registrationToken);
-  assert.equal(res.body.user, undefined);
-  const stillNoUser = await userService.findByEmail(email);
-  assert.equal(stillNoUser, undefined);
-});
-
-test('POST /api/auth/register creates the account and logs in using the registrationToken', async () => {
-  const email = 'newuser-register-route@test.com';
-  const code = await otpService.createOtp(email);
-
-  const verify = await request(app)
-    .post('/api/auth/otp/verify')
-    .send({ email, code });
-  assert.equal(verify.body.needsRegistration, true);
-
-  const res = await request(app).post('/api/auth/register').send({
-    registrationToken: verify.body.registrationToken,
-    fullName: 'New User',
-    role: 'shipper',
-  });
-
-  assert.equal(res.status, 200);
-  assert.equal(res.body.user.email, email);
-  assert.equal(res.body.user.fullName, 'New User');
-  assert.equal(res.body.user.role, 'shipper');
-  assert.ok(res.body.token);
-});
-
-test('POST /api/auth/otp/verify logs an existing user in directly, without a registrationToken', async () => {
-  const email = 'case-test-route@test.com';
-  const firstCode = await otpService.createOtp(email);
-
-  const verify = await request(app)
-    .post('/api/auth/otp/verify')
-    .send({ email: 'CASE-TEST-ROUTE@test.com', code: firstCode });
-  assert.equal(verify.body.needsRegistration, true);
-  const first = await request(app).post('/api/auth/register').send({
-    registrationToken: verify.body.registrationToken,
-    fullName: 'Case Test',
-    role: 'shipper',
-  });
-  assert.equal(first.status, 200);
-  assert.equal(first.body.user.email, email);
-
-  const secondCode = await otpService.createOtp(email);
-  const second = await request(app)
-    .post('/api/auth/otp/verify')
-    .send({ email: 'Case-Test-Route@Test.com', code: secondCode });
-  assert.equal(second.status, 200);
-  assert.equal(second.body.needsRegistration, false);
-  assert.equal(second.body.user.id, first.body.user.id);
-});
-
-test('POST /api/auth/register rejects a missing or expired registrationToken', async () => {
-  const res = await request(app)
-    .post('/api/auth/register')
-    .send({ registrationToken: 'not-a-real-token', fullName: 'Someone', role: 'shipper' });
-
-  assert.equal(res.status, 400);
-});
-
-test('POST /api/auth/register requires a role', async () => {
-  const email = 'norole-route@test.com';
-  const code = await otpService.createOtp(email);
-  const verify = await request(app).post('/api/auth/otp/verify').send({ email, code });
-
-  const res = await request(app).post('/api/auth/register').send({
-    registrationToken: verify.body.registrationToken,
-    fullName: 'No Role',
-  });
-
-  assert.equal(res.status, 400);
-  const stillNoUser = await userService.findByEmail(email);
-  assert.equal(stillNoUser, undefined);
-});
-
-test('POST /api/auth/otp/verify rejects an incorrect code', async () => {
-  const email = 'baduser-route@test.com';
-  await otpService.createOtp(email);
-
-  const res = await request(app)
-    .post('/api/auth/otp/verify')
-    .send({ email, code: '000000' });
-
-  assert.equal(res.status, 400);
 });
 
 test('cargo routes require authentication', async () => {

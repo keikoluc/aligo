@@ -50,11 +50,11 @@ class AppLocalizationsUz extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get loginWelcomeTitle => 'Kirish yoki ro\'yxatdan o\'tish';
+  String get loginWelcomeTitle => 'Xush kelibsiz';
 
   @override
   String get loginWelcomeSubtitle =>
-      'Email manzilingizni kiriting. Hisobingiz mavjud bo\'lsa tizimga kirasiz, aks holda yangi hisob yaratish jarayoni boshlanadi.';
+      'Telefon raqami va parol bilan tizimga kiring.';
 
   @override
   String get emailAddressLabel => 'Email manzil';
@@ -151,11 +151,10 @@ class AppLocalizationsUz extends AppLocalizations {
       'Yuk e\'lonini joylashtiring va yaqin atrofdan haydovchi toping.';
 
   @override
-  String get registerTitle => 'Deyarli tayyor';
+  String get registerTitle => 'Hisob yarating';
 
   @override
-  String get registerSubtitle =>
-      'Bu email Aligo\'da yangi — davom etish uchun hisob yarating.';
+  String get registerSubtitle => 'Boshlash uchun ma\'lumotlaringizni kiriting.';
 
   @override
   String get createAccountButton => 'Hisob yaratish';
@@ -166,6 +165,123 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get registrationExpired =>
       'Sessiya muddati tugadi. Emailingizni qayta tasdiqlang.';
+
+  @override
+  String get passwordLabel => 'Parol';
+
+  @override
+  String get passwordHint => 'Kamida 8 ta belgi';
+
+  @override
+  String get enterPassword => 'Parolingizni kiriting';
+
+  @override
+  String get passwordConfirmLabel => 'Parolni tasdiqlang';
+
+  @override
+  String get enterPasswordConfirm => 'Parolingizni tasdiqlang';
+
+  @override
+  String get passwordsDoNotMatchClient => 'Parollar mos kelmadi.';
+
+  @override
+  String get passwordTooShortClient =>
+      'Parol kamida 8 ta belgidan iborat bo\'lishi kerak.';
+
+  @override
+  String get forgotPasswordLink => 'Parolni unutdingizmi?';
+
+  @override
+  String get noAccountYet => 'Hisobingiz yo\'qmi?';
+
+  @override
+  String get createAccountLink => 'Ro\'yxatdan o\'tish';
+
+  @override
+  String get loginButton => 'Kirish';
+
+  @override
+  String get loggingInLabel => 'Kirilmoqda...';
+
+  @override
+  String get alreadyHaveAccount => 'Hisobingiz bormi?';
+
+  @override
+  String get logInLink => 'Kirish';
+
+  @override
+  String get phoneNumberHint => '+998 90 123 45 67';
+
+  @override
+  String get forgotPasswordTitle => 'Parolni unutdingizmi';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Telefon raqamingizni kiriting — hisobingizdagi emailga tasdiqlash kodi yuboramiz.';
+
+  @override
+  String get sendCodeButton => 'Kod yuborish';
+
+  @override
+  String get sendingCodeLabel => 'Yuborilmoqda...';
+
+  @override
+  String get newPasswordTitle => 'Yangi parol yarating';
+
+  @override
+  String get newPasswordSubtitle => 'Hisobingiz uchun yangi parol tanlang.';
+
+  @override
+  String get resetPasswordButton => 'Parolni tiklash';
+
+  @override
+  String get resettingPasswordLabel => 'Tiklanmoqda...';
+
+  @override
+  String get backToLoginLink => 'Kirishga qaytish';
+
+  @override
+  String get otpSentToEmailOnFile =>
+      'Hisobingizdagi emailga 6 xonali kod yuborildi.';
+
+  @override
+  String get changePhoneLink => 'Telefon raqamini o\'zgartirish';
+
+  @override
+  String retryAfterSecondsMessage(int seconds) {
+    return 'Yangi kod so\'rashdan oldin $seconds soniya kuting.';
+  }
+
+  @override
+  String get changePasswordMenuLabel => 'Parolni o\'zgartirish';
+
+  @override
+  String get setPasswordMenuLabel => 'Parol o\'rnatish';
+
+  @override
+  String get changePasswordTitle => 'Parolni o\'zgartirish';
+
+  @override
+  String get setPasswordTitle => 'Parol o\'rnatish';
+
+  @override
+  String get setPasswordSubtitle =>
+      'Telefon raqamingiz bilan kirish uchun parol yarating.';
+
+  @override
+  String get currentPasswordLabel => 'Joriy parol';
+
+  @override
+  String get enterCurrentPassword => 'Joriy parolingizni kiriting';
+
+  @override
+  String get passwordChangedMessage => 'Parol yangilandi.';
+
+  @override
+  String get saveButton => 'Saqlash';
+
+  @override
+  String get savingLabel => 'Saqlanmoqda...';
 
   @override
   String get driverProfileTitle => 'Haydovchi profili';

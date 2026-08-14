@@ -7,6 +7,14 @@ const userService = require('../src/services/userService');
 const cargoListingService = require('../src/services/cargoListingService');
 
 let userCounter = 0;
+// Phone must be unique per user now (see the idx_users_phone migration) —
+// deterministic per-call-site so tests that need a *specific known*
+// value can still ask for one explicitly without colliding with anyone
+// else in this file's shared in-memory DB.
+function uniquePhone(n) {
+  return `+99890${(1000000 + n).toString().slice(-7)}`;
+}
+
 // A plain `makeUser('driver')` is a *fully onboarded* driver by default
 // (profile fields + a vehicle) — that's the implicit assumption almost
 // every test in this file already made before onboarding gating existed
@@ -24,7 +32,7 @@ async function makeUser(role) {
   await db.run(
     `UPDATE users SET role = ?, lat = ?, lng = ?, full_name = ?, phone = ?, address = ?, age = ?
      WHERE id = ?`,
-    [role, 41.3, 69.24, `Test ${role}`, '+998900000000', 'Tashkent', 30, user.id]
+    [role, 41.3, 69.24, `Test ${role}`, uniquePhone(userCounter), 'Tashkent', 30, user.id]
   );
   if (role === 'driver') {
     await makeVehicle(user.id, {}, 20);
@@ -330,9 +338,8 @@ test("toPublicListing hides an open listing's contact phone from a non-owner (or
 });
 
 test("a matched driver sees the listing's contact phone (not the shipper's account phone) once accepted", async () => {
-  const shipper = await makeUser('shipper');
+  const shipper = await makeUser('shipper'); // already has an account phone via makeUser
   const driver = await makeUser('driver');
-  await db.run('UPDATE users SET phone = ? WHERE id = ?', ['+998900000000', shipper.id]);
   const created = await makeListing(shipper.id, {
     contactPhone: '+998901234567',
     contactPhone2: '+998907654321',
@@ -348,14 +355,13 @@ test("a matched driver sees the listing's contact phone (not the shipper's accou
 });
 
 test("a matched driver falls back to the shipper's account phone when no per-listing contact phone was set", async () => {
-  const shipper = await makeUser('shipper');
+  const shipper = await makeUser('shipper'); // already has an account phone via makeUser
   const driver = await makeUser('driver');
-  await db.run('UPDATE users SET phone = ? WHERE id = ?', ['+998900000000', shipper.id]);
   const created = await makeListing(shipper.id);
 
   const accepted = await cargoListingService.acceptListing(driver.id, created.listing.id);
   const driverView = cargoListingService.toPublicListing(accepted.listing, driver.id);
-  assert.equal(driverView.shipper.phone, '+998900000000');
+  assert.equal(driverView.shipper.phone, shipper.phone);
   assert.equal(driverView.shipper.phone2, null);
 });
 

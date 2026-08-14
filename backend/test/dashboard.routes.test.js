@@ -8,6 +8,13 @@ const db = require('../src/db');
 const userService = require('../src/services/userService');
 const { issueToken } = require('../src/services/tokenService');
 
+// Phone must be unique per user now (see the idx_users_phone migration).
+let phoneCounter = 0;
+function uniquePhone() {
+  phoneCounter += 1;
+  return `+99890${(1000000 + phoneCounter).toString().slice(-7)}`;
+}
+
 // A fully onboarding-complete user by default — PUT /api/profile/availability
 // (below) now rejects an onboarding-incomplete driver going online (see
 // onboardingService.js / profileService.setAvailability).
@@ -20,7 +27,7 @@ async function makeAuthedUser(role) {
   await db.run(
     `UPDATE users SET role = ?, lat = ?, lng = ?, full_name = ?, phone = ?, address = ?, age = ?
      WHERE id = ?`,
-    [role, 41.3, 69.24, `Test ${role}`, '+998900000000', 'Tashkent', 30, user.id]
+    [role, 41.3, 69.24, `Test ${role}`, uniquePhone(), 'Tashkent', 30, user.id]
   );
   if (role === 'driver') {
     await db.run(

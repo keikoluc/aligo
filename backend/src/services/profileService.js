@@ -12,8 +12,8 @@ function validate({ role, fullName, phone, address, age, vehicle }) {
   if (typeof fullName !== 'string' || !fullName.trim()) {
     return 'Full name is required.';
   }
-  if (typeof phone !== 'string' || !phone.trim()) {
-    return 'Phone number is required.';
+  if (userService.normalizePhone(phone) == null) {
+    return 'A valid phone number is required.';
   }
   if (typeof address !== 'string' || !address.trim()) {
     return 'Address is required.';
@@ -93,13 +93,23 @@ async function saveProfile(userId, payload) {
   }
 
   const { role, fullName, phone, address, age, vehicle, lat, lng } = payload;
+  const normalizedPhone = userService.normalizePhone(phone);
+
+  // Someone else already has this phone — the UNIQUE index (see
+  // db/postgres.js, db/sqlite.js) would reject the write anyway; check
+  // first so this comes back as a normal validation error instead of an
+  // unhandled constraint-violation exception.
+  const existingOwner = await userService.findByPhone(normalizedPhone);
+  if (existingOwner && existingOwner.id !== userId) {
+    return { ok: false, error: 'This phone number is already registered to another account.' };
+  }
 
   await db.run(
     'UPDATE users SET role = ?, full_name = ?, phone = ?, address = ?, age = ?, lat = ?, lng = ? WHERE id = ?',
     [
       role,
       fullName.trim(),
-      phone.trim(),
+      normalizedPhone,
       address.trim(),
       age,
       typeof lat === 'number' ? lat : null,

@@ -42,6 +42,11 @@ class UserModel {
   // lets the profile edit/resume form prefill it instead of asking the
   // driver to re-type a truck they already registered.
   final DriverVehicleModel? vehicle;
+  // Whether the account already has a password set (see
+  // passwordService.js) — false for a Google-only account that never
+  // set one. Drives whether ProfileScreen offers "Change password" or
+  // "Set a password".
+  final bool hasPassword;
 
   const UserModel({
     required this.id,
@@ -61,6 +66,7 @@ class UserModel {
     this.onboardingStatus,
     this.missingFields = const [],
     this.vehicle,
+    this.hasPassword = false,
   });
 
   bool get onboardingComplete =>
@@ -84,6 +90,7 @@ class UserModel {
     String? onboardingStatus,
     List<String>? missingFields,
     DriverVehicleModel? vehicle,
+    bool? hasPassword,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -103,6 +110,7 @@ class UserModel {
       onboardingStatus: onboardingStatus ?? this.onboardingStatus,
       missingFields: missingFields ?? this.missingFields,
       vehicle: vehicle ?? this.vehicle,
+      hasPassword: hasPassword ?? this.hasPassword,
     );
   }
 
@@ -131,6 +139,7 @@ class UserModel {
       vehicle: json['vehicle'] != null
           ? DriverVehicleModel.fromJson(json['vehicle'] as Map<String, dynamic>)
           : null,
+      hasPassword: json['hasPassword'] as bool? ?? false,
     );
   }
 

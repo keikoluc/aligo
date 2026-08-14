@@ -7,6 +7,7 @@ const telegramLinkService = require('../services/telegramLinkService');
 const telegramClient = require('../services/telegramClient');
 const driverPreferencesService = require('../services/driverPreferencesService');
 const onboardingService = require('../services/onboardingService');
+const passwordService = require('../services/passwordService');
 const { t } = require('../i18n');
 
 const router = express.Router();
@@ -44,6 +45,34 @@ router.put('/', requireAuth, async (req, res) => {
   }
 
   return res.json({ user: await onboardingService.toPublicUserWithOnboarding(result.user) });
+});
+
+// Setting a password for the first time (Google-only or legacy accounts
+// — see onboardingService's hasPassword flag) doesn't need the current
+// one, since holding a valid session token already proves identity;
+// *changing* an existing password does, as a standard extra check.
+router.put('/password', requireAuth, async (req, res) => {
+  const { currentPassword, newPassword, newPasswordConfirm } = req.body || {};
+  const user = await userService.findById(req.userId);
+
+  if (user.password_hash) {
+    const currentOk = await passwordService.verifyPassword(currentPassword, user.password_hash);
+    if (!currentOk) {
+      return res.status(401).json({ error: t('Incorrect current password.', req.locale) });
+    }
+  }
+
+  const passwordError = passwordService.validatePassword(newPassword);
+  if (passwordError) {
+    return res.status(400).json({ error: t(passwordError, req.locale) });
+  }
+  if (newPassword !== newPasswordConfirm) {
+    return res.status(400).json({ error: t('Passwords do not match.', req.locale) });
+  }
+
+  const passwordHash = await passwordService.hashPassword(newPassword);
+  await userService.setPasswordHash(user.id, passwordHash);
+  return res.json({ user: await onboardingService.toPublicUserWithOnboarding(await userService.findById(user.id)) });
 });
 
 router.put('/push-token', requireAuth, async (req, res) => {

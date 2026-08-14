@@ -50,11 +50,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get loginWelcomeTitle => 'Log in or sign up';
+  String get loginWelcomeTitle => 'Welcome back';
 
   @override
   String get loginWelcomeSubtitle =>
-      'Enter your email. If you already have an account you\'ll be signed in, otherwise we\'ll start creating a new one.';
+      'Log in with your phone number and password.';
 
   @override
   String get emailAddressLabel => 'Email address';
@@ -150,11 +150,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shipperRoleSubtitle => 'Post shipments and find a driver nearby.';
 
   @override
-  String get registerTitle => 'Almost there';
+  String get registerTitle => 'Create your account';
 
   @override
-  String get registerSubtitle =>
-      'This email is new to Aligo — set up your account to continue.';
+  String get registerSubtitle => 'Enter your details to get started.';
 
   @override
   String get createAccountButton => 'Create account';
@@ -165,6 +164,123 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get registrationExpired =>
       'This session expired. Please verify your email again.';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordHint => 'At least 8 characters';
+
+  @override
+  String get enterPassword => 'Enter your password';
+
+  @override
+  String get passwordConfirmLabel => 'Confirm password';
+
+  @override
+  String get enterPasswordConfirm => 'Confirm your password';
+
+  @override
+  String get passwordsDoNotMatchClient => 'Passwords do not match.';
+
+  @override
+  String get passwordTooShortClient =>
+      'Password must be at least 8 characters.';
+
+  @override
+  String get forgotPasswordLink => 'Forgot password?';
+
+  @override
+  String get noAccountYet => 'Don\'t have an account?';
+
+  @override
+  String get createAccountLink => 'Create account';
+
+  @override
+  String get loginButton => 'Log in';
+
+  @override
+  String get loggingInLabel => 'Logging in...';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get logInLink => 'Log in';
+
+  @override
+  String get phoneNumberHint => '+998 90 123 45 67';
+
+  @override
+  String get forgotPasswordTitle => 'Forgot password';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Enter your phone number and we\'ll send a verification code to the email on your account.';
+
+  @override
+  String get sendCodeButton => 'Send code';
+
+  @override
+  String get sendingCodeLabel => 'Sending...';
+
+  @override
+  String get newPasswordTitle => 'Create a new password';
+
+  @override
+  String get newPasswordSubtitle => 'Choose a new password for your account.';
+
+  @override
+  String get resetPasswordButton => 'Reset password';
+
+  @override
+  String get resettingPasswordLabel => 'Resetting...';
+
+  @override
+  String get backToLoginLink => 'Back to login';
+
+  @override
+  String get otpSentToEmailOnFile =>
+      'We sent a 6-digit code to the email on your account.';
+
+  @override
+  String get changePhoneLink => 'Change phone number';
+
+  @override
+  String retryAfterSecondsMessage(int seconds) {
+    return 'Please wait ${seconds}s before requesting another code.';
+  }
+
+  @override
+  String get changePasswordMenuLabel => 'Change password';
+
+  @override
+  String get setPasswordMenuLabel => 'Set a password';
+
+  @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get setPasswordTitle => 'Set a password';
+
+  @override
+  String get setPasswordSubtitle =>
+      'Create a password so you can log in with your phone number.';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get enterCurrentPassword => 'Enter your current password';
+
+  @override
+  String get passwordChangedMessage => 'Password updated.';
+
+  @override
+  String get saveButton => 'Save';
+
+  @override
+  String get savingLabel => 'Saving...';
 
   @override
   String get driverProfileTitle => 'Driver profile';

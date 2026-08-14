@@ -2,30 +2,23 @@ import 'package:flutter/material.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/network/auth_api.dart';
-import '../../core/onboarding_routing.dart';
-import '../../core/storage/session_storage.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/user_model.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/primary_button.dart';
+import 'email_verification_screen.dart';
 
-/// Step 3 of the auth flow — shown only when [OtpScreen] reports that a
-/// verified email has no account yet. Collects the one thing an
-/// existing user already has on file (a name) and the one thing every
-/// account needs before it's usable (a role), then creates the account.
-///
-/// A returning user's [OtpScreen] call never routes here.
+/// Registration collects only the common fields ALIGO needs from
+/// everyone (name/phone/email/password/role) — role-specific business
+/// data (vehicle, address, etc.) is deferred to the existing onboarding
+/// funnel (see routeForOnboarding/ProfileFormScreen), which
+/// EmailVerificationScreen hands off to once the email is confirmed.
+/// The account is created in a pending, unverified state on submit; it
+/// isn't usable to log in until that OTP is confirmed.
 class RegisterScreen extends StatefulWidget {
-  final String email;
-  final String registrationToken;
-
-  const RegisterScreen({
-    super.key,
-    required this.email,
-    required this.registrationToken,
-  });
+  const RegisterScreen({super.key});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -34,9 +27,12 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _passwordConfirmController = TextEditingController();
 
   final _authApi = AuthApi();
-  final _sessionStorage = SessionStorage();
 
   UserRole? _selectedRole;
   bool _isSubmitting = false;
@@ -45,6 +41,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     _fullNameController.dispose();
+    _phoneController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _passwordConfirmController.dispose();
     super.dispose();
   }
 
@@ -52,6 +52,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (value == null || value.trim().isEmpty) {
       return AppLocalizations.of(context)!.enterFullName;
     }
+    return null;
+  }
+
+  String? _validatePhone(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return AppLocalizations.of(context)!.enterPhoneNumber;
+    }
+    return null;
+  }
+
+  String? _validateEmail(String? value) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    if (value == null || value.trim().isEmpty) return l10n.invalidEmail;
+    if (!value.contains('@') || !value.contains('.')) return l10n.invalidEmail;
+    return null;
+  }
+
+  String? _validatePassword(String? value) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    if (value == null || value.length < 8) return l10n.passwordTooShortClient;
+    return null;
+  }
+
+  String? _validatePasswordConfirm(String? value) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    if (value != _passwordController.text) return l10n.passwordsDoNotMatchClient;
     return null;
   }
 
@@ -65,27 +91,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     setState(() => _isSubmitting = true);
     try {
-      final AuthResult result = await _authApi.register(
-        registrationToken: widget.registrationToken,
+      final RegisterResult result = await _authApi.register(
         fullName: _fullNameController.text.trim(),
+        phone: _phoneController.text.trim(),
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        passwordConfirm: _passwordConfirmController.text,
         role: _selectedRole!,
       );
-      await _sessionStorage.saveToken(result.token);
       if (!mounted) return;
-      // Account now exists with a name and role (onboardingStatus is
-      // 'profile_required' at this point — see onboardingService.js) —
-      // routeForOnboarding hands off to the profile-completion step
-      // (phone, address, and vehicle details for drivers) rather than
-      // dropping the user straight into the dashboard without that
-      // information. Going through the same shared router (instead of
-      // pushing ProfileFormScreen directly) is what makes closing the app
-      // right here and reopening it later resume at this exact step
-      // instead of skipping straight to Home — see main.dart/_resumeSession.
-      Navigator.of(context).pushAndRemoveUntil(
+      // The account exists but is pending until the emailed code is
+      // confirmed — EmailVerificationScreen takes it from here and,
+      // once verified, hands off to routeForOnboarding() for the
+      // role/profile/vehicle steps this form deliberately skipped.
+      Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => routeForOnboarding(token: result.token, user: result.user),
+          builder: (_) => EmailVerificationScreen(email: result.email),
         ),
-        (route) => false,
       );
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -120,8 +142,48 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   hint: l10n.fullNameHint,
                   prefixIcon: Icons.person_outline,
                   textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.done,
+                  textInputAction: TextInputAction.next,
                   validator: _validateName,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  controller: _phoneController,
+                  label: l10n.phoneNumberLabel,
+                  hint: l10n.phoneNumberHint,
+                  prefixIcon: Icons.phone_outlined,
+                  keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.next,
+                  validator: _validatePhone,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  controller: _emailController,
+                  label: l10n.emailAddressLabel,
+                  hint: l10n.emailAddressHint,
+                  prefixIcon: Icons.email_outlined,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  validator: _validateEmail,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  controller: _passwordController,
+                  label: l10n.passwordLabel,
+                  hint: l10n.passwordHint,
+                  prefixIcon: Icons.lock_outline,
+                  isPassword: true,
+                  textInputAction: TextInputAction.next,
+                  validator: _validatePassword,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  controller: _passwordConfirmController,
+                  label: l10n.passwordConfirmLabel,
+                  hint: l10n.enterPasswordConfirm,
+                  prefixIcon: Icons.lock_outline,
+                  isPassword: true,
+                  textInputAction: TextInputAction.done,
+                  validator: _validatePasswordConfirm,
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(l10n.roleSelectTitle, style: textTheme.titleSmall),

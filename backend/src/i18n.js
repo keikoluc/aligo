@@ -303,6 +303,62 @@ const TRANSLATIONS = {
     uz: 'Rolni tanlang.',
     ru: 'Выберите роль.',
   },
+  'A valid phone number is required.': {
+    uz: "To'g'ri telefon raqami kerak.",
+    ru: 'Требуется корректный номер телефона.',
+  },
+  'Passwords do not match.': {
+    uz: 'Parollar mos kelmadi.',
+    ru: 'Пароли не совпадают.',
+  },
+  'Password must be at least 8 characters.': {
+    uz: "Parol kamida 8 ta belgidan iborat bo'lishi kerak.",
+    ru: 'Пароль должен содержать не менее 8 символов.',
+  },
+  'An account with this email already exists. Please log in instead.': {
+    uz: "Bu email bilan hisob allaqachon mavjud. Iltimos, tizimga kiring.",
+    ru: 'Аккаунт с этим email уже существует. Пожалуйста, войдите в систему.',
+  },
+  'An account with this phone number already exists.': {
+    uz: 'Bu telefon raqami bilan hisob allaqachon mavjud.',
+    ru: 'Аккаунт с этим номером телефона уже существует.',
+  },
+  'Verification code sent.': {
+    uz: 'Tasdiqlash kodi yuborildi.',
+    ru: 'Код подтверждения отправлен.',
+  },
+  'Please wait before requesting another code.': {
+    uz: "Yangi kod so'rashdan oldin biroz kuting.",
+    ru: 'Подождите, прежде чем запрашивать новый код.',
+  },
+  'If a pending registration exists for this email, a new code was sent.': {
+    uz: "Agar bu email uchun kutilayotgan ro'yxatdan o'tish bo'lsa, yangi kod yuborildi.",
+    ru: 'Если для этого email есть незавершённая регистрация, новый код отправлен.',
+  },
+  'Incorrect phone number or password.': {
+    uz: "Telefon raqami yoki parol noto'g'ri.",
+    ru: 'Неверный номер телефона или пароль.',
+  },
+  'This account has no password set yet. Use "Forgot password" to create one.': {
+    uz: "Bu hisobda hali parol o'rnatilmagan. Uni yaratish uchun \"Parolni unutdingizmi\"dan foydalaning.",
+    ru: 'Для этого аккаунта пароль ещё не задан. Используйте «Забыли пароль», чтобы его создать.',
+  },
+  'Please verify your email before logging in.': {
+    uz: "Tizimga kirishdan oldin emailingizni tasdiqlang.",
+    ru: 'Подтвердите свой email перед входом в систему.',
+  },
+  'If that account exists, a verification code was sent.': {
+    uz: "Agar bunday hisob mavjud bo'lsa, tasdiqlash kodi yuborildi.",
+    ru: 'Если такой аккаунт существует, код подтверждения отправлен.',
+  },
+  'Too many login attempts. Please try again later.': {
+    uz: "Juda ko'p kirish urinishi. Keyinroq qayta urinib ko'ring.",
+    ru: 'Слишком много попыток входа. Попробуйте позже.',
+  },
+  'Incorrect current password.': {
+    uz: "Joriy parol noto'g'ri.",
+    ru: 'Неверный текущий пароль.',
+  },
 };
 
 const SUPPORTED_LOCALES = ['uz', 'ru', 'en'];

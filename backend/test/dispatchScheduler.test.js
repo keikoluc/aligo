@@ -12,6 +12,11 @@ test.beforeEach(async () => {
 });
 
 let userCounter = 0;
+// Phone must be unique per user now (see the idx_users_phone migration).
+function uniquePhone(n) {
+  return `+99890${(1000000 + n).toString().slice(-7)}`;
+}
+
 async function makeDriver({ lat = 41.3, lng = 69.24 } = {}) {
   userCounter += 1;
   const user = await userService.createUser({
@@ -23,7 +28,7 @@ async function makeDriver({ lat = 41.3, lng = 69.24 } = {}) {
     `UPDATE users SET role = ?, lat = ?, lng = ?, is_available = 1,
        full_name = ?, phone = ?, address = ?, age = ?
      WHERE id = ?`,
-    ['driver', lat, lng, 'Test Driver', '+998900000000', 'Tashkent', 30, user.id]
+    ['driver', lat, lng, 'Test Driver', uniquePhone(userCounter), 'Tashkent', 30, user.id]
   );
   await db.run(
     `INSERT INTO driver_vehicles (user_id, brand_model, color, plate_number, size_label, capacity_tons)
@@ -42,7 +47,7 @@ async function makeShipper() {
   });
   await db.run(
     `UPDATE users SET role = ?, full_name = ?, phone = ?, address = ?, age = ? WHERE id = ?`,
-    ['shipper', 'Test Shipper', '+998900000001', 'Tashkent', 30, user.id]
+    ['shipper', 'Test Shipper', uniquePhone(userCounter), 'Tashkent', 30, user.id]
   );
   return userService.findById(user.id);
 }

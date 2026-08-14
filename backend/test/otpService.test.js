@@ -34,3 +34,14 @@ test('verifyOtp locks out after too many wrong attempts', async () => {
   assert.equal(result.ok, false);
   assert.equal(result.reason, 'too_many_attempts');
 });
+
+test('secondsUntilResendAllowed is 0 for an email that never requested a code', async () => {
+  const seconds = await otpService.secondsUntilResendAllowed('never-resent@test.com');
+  assert.equal(seconds, 0);
+});
+
+test('secondsUntilResendAllowed is > 0 right after a code was just created', async () => {
+  await otpService.createOtp('resend-cooldown@test.com');
+  const seconds = await otpService.secondsUntilResendAllowed('resend-cooldown@test.com');
+  assert.ok(seconds > 0 && seconds <= 60);
+});

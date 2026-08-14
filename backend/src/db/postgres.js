@@ -46,6 +46,20 @@ const SCHEMA = `
   ALTER TABLE users ADD COLUMN IF NOT EXISTS notifications_last_read_at TIMESTAMPTZ;
   ALTER TABLE users ADD COLUMN IF NOT EXISTS support_last_read_at TIMESTAMPTZ;
 
+  -- Phone+password is now the normal login method (see routes/auth.js);
+  -- email OTP is verification/recovery only. password_hash is nullable —
+  -- an account created before this (or via Google, which never needed
+  -- one) simply hasn't set one yet; forgot-password is also how such an
+  -- account sets its first one, not just how it recovers a lost one.
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+  -- One-time backfill so the unique index below doesn't collide on old
+  -- rows that stored "no phone yet" as '' instead of NULL.
+  UPDATE users SET phone = NULL WHERE phone = '';
+  -- Partial unique index (NULLs excluded) — phone is the login
+  -- identifier now, so it must be unique, but plenty of existing/legacy
+  -- rows still have no phone on file at all.
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_users_phone ON users(phone) WHERE phone IS NOT NULL;
+
   CREATE TABLE IF NOT EXISTS driver_vehicles (
     id SERIAL PRIMARY KEY,
     user_id INTEGER NOT NULL UNIQUE REFERENCES users(id),

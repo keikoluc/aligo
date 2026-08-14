@@ -14,12 +14,15 @@ const ROUTE = {
 
 // cargoListingService.createListing now rejects an onboarding-incomplete
 // shipper (see onboardingService.js) — every test below that posts a
-// listing needs a complete profile first, not just a role.
+// listing needs a complete profile first, not just a role. Phone must be
+// unique per user now too (see the idx_users_phone migration).
+let phoneCounter = 0;
 async function completeShipperProfile(userId) {
+  phoneCounter += 1;
   await db.run(
-    `UPDATE users SET role = 'shipper', full_name = 'Test Shipper', phone = '+998900000000',
-       address = 'Tashkent', age = 30 WHERE id = ?`,
-    [userId]
+    `UPDATE users SET role = 'shipper', full_name = 'Test Shipper',
+       phone = ?, address = 'Tashkent', age = 30 WHERE id = ?`,
+    [`+99890${(1000000 + phoneCounter).toString().slice(-7)}`, userId]
   );
 }
 

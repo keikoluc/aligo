@@ -181,13 +181,13 @@ abstract class AppLocalizations {
   /// No description provided for @loginWelcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Log in or sign up'**
+  /// **'Welcome back'**
   String get loginWelcomeTitle;
 
   /// No description provided for @loginWelcomeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter your email. If you already have an account you\'ll be signed in, otherwise we\'ll start creating a new one.'**
+  /// **'Log in with your phone number and password.'**
   String get loginWelcomeSubtitle;
 
   /// No description provided for @emailAddressLabel.
@@ -367,13 +367,13 @@ abstract class AppLocalizations {
   /// No description provided for @registerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Almost there'**
+  /// **'Create your account'**
   String get registerTitle;
 
   /// No description provided for @registerSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'This email is new to Aligo — set up your account to continue.'**
+  /// **'Enter your details to get started.'**
   String get registerSubtitle;
 
   /// No description provided for @createAccountButton.
@@ -393,6 +393,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This session expired. Please verify your email again.'**
   String get registrationExpired;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get passwordHint;
+
+  /// No description provided for @enterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get enterPassword;
+
+  /// No description provided for @passwordConfirmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get passwordConfirmLabel;
+
+  /// No description provided for @enterPasswordConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your password'**
+  String get enterPasswordConfirm;
+
+  /// No description provided for @passwordsDoNotMatchClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get passwordsDoNotMatchClient;
+
+  /// No description provided for @passwordTooShortClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters.'**
+  String get passwordTooShortClient;
+
+  /// No description provided for @forgotPasswordLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPasswordLink;
+
+  /// No description provided for @noAccountYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get noAccountYet;
+
+  /// No description provided for @createAccountLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccountLink;
+
+  /// No description provided for @loginButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get loginButton;
+
+  /// No description provided for @loggingInLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging in...'**
+  String get loggingInLabel;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @logInLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get logInLink;
+
+  /// No description provided for @phoneNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+998 90 123 45 67'**
+  String get phoneNumberHint;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number and we\'ll send a verification code to the email on your account.'**
+  String get forgotPasswordSubtitle;
+
+  /// No description provided for @sendCodeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCodeButton;
+
+  /// No description provided for @sendingCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending...'**
+  String get sendingCodeLabel;
+
+  /// No description provided for @newPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new password'**
+  String get newPasswordTitle;
+
+  /// No description provided for @newPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password for your account.'**
+  String get newPasswordSubtitle;
+
+  /// No description provided for @resetPasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPasswordButton;
+
+  /// No description provided for @resettingPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Resetting...'**
+  String get resettingPasswordLabel;
+
+  /// No description provided for @backToLoginLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to login'**
+  String get backToLoginLink;
+
+  /// No description provided for @otpSentToEmailOnFile.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to the email on your account.'**
+  String get otpSentToEmailOnFile;
+
+  /// No description provided for @changePhoneLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Change phone number'**
+  String get changePhoneLink;
+
+  /// No description provided for @retryAfterSecondsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait {seconds}s before requesting another code.'**
+  String retryAfterSecondsMessage(int seconds);
+
+  /// No description provided for @changePasswordMenuLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordMenuLabel;
+
+  /// No description provided for @setPasswordMenuLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a password'**
+  String get setPasswordMenuLabel;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @setPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a password'**
+  String get setPasswordTitle;
+
+  /// No description provided for @setPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a password so you can log in with your phone number.'**
+  String get setPasswordSubtitle;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @enterCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password'**
+  String get enterCurrentPassword;
+
+  /// No description provided for @passwordChangedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated.'**
+  String get passwordChangedMessage;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveButton;
+
+  /// No description provided for @savingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get savingLabel;
 
   /// No description provided for @driverProfileTitle.
   ///

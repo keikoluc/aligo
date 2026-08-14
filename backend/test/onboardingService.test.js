@@ -113,7 +113,7 @@ test('getOnboardingStatus: a driver stays vehicle_required until saveProfile sto
     isVerified: true,
   });
   await db.run(
-    `UPDATE users SET role = 'driver', full_name = 'D', phone = '+998900000000', address = 'Tashkent', age = 30
+    `UPDATE users SET role = 'driver', full_name = 'D', phone = '+998901000001', address = 'Tashkent', age = 30
      WHERE id = ?`,
     [driver.id]
   );
@@ -123,7 +123,7 @@ test('getOnboardingStatus: a driver stays vehicle_required until saveProfile sto
   await profileService.saveProfile(driver.id, {
     role: 'driver',
     fullName: 'D',
-    phone: '+998900000000',
+    phone: '+998901000001',
     address: 'Tashkent',
     age: 30,
     vehicle: {
@@ -201,7 +201,7 @@ test('acceptListing rejects an onboarding-incomplete driver even if a listing ex
     isVerified: true,
   });
   await db.run(
-    `UPDATE users SET role = 'shipper', full_name = 'S', phone = '+998900000000', address = 'Tashkent', age = 30
+    `UPDATE users SET role = 'shipper', full_name = 'S', phone = '+998901000002', address = 'Tashkent', age = 30
      WHERE id = ?`,
     [shipper.id]
   );
@@ -218,7 +218,7 @@ test('acceptListing rejects an onboarding-incomplete driver even if a listing ex
     isVerified: true,
   });
   await db.run(
-    `UPDATE users SET role = 'driver', full_name = 'D', phone = '+998900000001', address = 'Tashkent', age = 30
+    `UPDATE users SET role = 'driver', full_name = 'D', phone = '+998901000003', address = 'Tashkent', age = 30
      WHERE id = ?`,
     [driver.id]
   ); // driver profile complete, but no vehicle row at all
@@ -250,7 +250,7 @@ test('setAvailability refuses to bring an onboarding-incomplete driver online', 
     isVerified: true,
   });
   await db.run(
-    `UPDATE users SET role = 'driver', full_name = 'D', phone = '+998900000000', address = 'Tashkent', age = 30
+    `UPDATE users SET role = 'driver', full_name = 'D', phone = '+998901000004', address = 'Tashkent', age = 30
      WHERE id = ?`,
     [driver.id]
   ); // still no vehicle

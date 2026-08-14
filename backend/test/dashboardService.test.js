@@ -9,6 +9,11 @@ const profileService = require('../src/services/profileService');
 const dashboardService = require('../src/services/dashboardService');
 
 let userCounter = 0;
+// Phone must be unique per user now (see the idx_users_phone migration).
+function uniquePhone(n) {
+  return `+99890${(1000000 + n).toString().slice(-7)}`;
+}
+
 // A fully onboarding-complete user by default — cargoListingService's
 // createListing/acceptListing (used throughout this file to set up
 // listings) now reject an onboarding-incomplete account (see
@@ -23,7 +28,7 @@ async function makeUser(role) {
   await db.run(
     `UPDATE users SET role = ?, lat = ?, lng = ?, full_name = ?, phone = ?, address = ?, age = ?
      WHERE id = ?`,
-    [role, 41.3, 69.24, `Test ${role}`, '+998900000000', 'Tashkent', 30, user.id]
+    [role, 41.3, 69.24, `Test ${role}`, uniquePhone(userCounter), 'Tashkent', 30, user.id]
   );
   if (role === 'driver') {
     await db.run(

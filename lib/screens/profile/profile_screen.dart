@@ -11,6 +11,7 @@ import '../../main.dart';
 import '../../models/user_model.dart';
 import '../onboarding/profile_form_screen.dart';
 import '../settings/telegram_link_screen.dart';
+import 'change_password_screen.dart';
 import 'driver_preferences_screen.dart';
 import 'payment_history_screen.dart';
 
@@ -107,6 +108,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ],
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.password_outlined),
+                  title: Text(
+                    _user.hasPassword ? l10n.changePasswordMenuLabel : l10n.setPasswordMenuLabel,
+                  ),
+                  onTap: () async {
+                    final bool? changed = await Navigator.of(context).push<bool>(
+                      MaterialPageRoute<bool>(
+                        builder: (_) => ChangePasswordScreen(token: widget.token, user: _user),
+                      ),
+                    );
+                    if (changed == true && mounted) {
+                      setState(() => _user = _user.copyWith(hasPassword: true));
+                    }
+                  },
+                ),
               ],
             ),
           ),

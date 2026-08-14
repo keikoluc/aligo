@@ -145,4 +145,33 @@ class ProfileApi {
     }
     _decode(response);
   }
+
+  /// Changes (or, for a Google-only account with no `password_hash` yet,
+  /// sets for the first time) the account's password — see
+  /// `PUT /api/profile/password`. [currentPassword] is only required
+  /// when [UserModel.hasPassword] is already true; the backend enforces
+  /// that too, so omitting it for a passwordless account is fine.
+  Future<UserModel> changePassword({
+    required String token,
+    String? currentPassword,
+    required String newPassword,
+    required String newPasswordConfirm,
+  }) async {
+    final http.Response response;
+    try {
+      response = await _client.put(
+        _endpoint('/api/profile/password'),
+        headers: _headers(token),
+        body: jsonEncode({
+          'currentPassword': ?currentPassword,
+          'newPassword': newPassword,
+          'newPasswordConfirm': newPasswordConfirm,
+        }),
+      );
+    } on http.ClientException {
+      throw ApiException(currentL10n.couldNotReachServer);
+    }
+    final Map<String, dynamic> body = _decode(response);
+    return UserModel.fromJson(body['user'] as Map<String, dynamic>);
+  }
 }

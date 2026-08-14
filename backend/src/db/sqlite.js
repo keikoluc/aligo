@@ -180,11 +180,22 @@ for (const [name, type] of Object.entries({
   availability_updated_at: 'TEXT',
   notifications_last_read_at: 'TEXT',
   support_last_read_at: 'TEXT',
+  // Phone+password is now the normal login method (see routes/auth.js);
+  // email OTP is verification/recovery only. Nullable — an account
+  // created before this (or via Google) simply hasn't set one yet.
+  password_hash: 'TEXT',
 })) {
   if (!existingUserColumns.has(name)) {
     db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
   }
 }
+
+// One-time backfill so the unique index below doesn't collide on old
+// rows that stored "no phone yet" as '' instead of NULL, then the index
+// itself — phone is the login identifier now, so it must be unique, but
+// plenty of existing/legacy rows still have no phone on file at all.
+db.exec("UPDATE users SET phone = NULL WHERE phone = ''");
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_phone ON users(phone) WHERE phone IS NOT NULL');
 
 const existingCargoColumns = new Set(
   db.prepare('PRAGMA table_info(cargo_listings)').all().map((c) => c.name)
