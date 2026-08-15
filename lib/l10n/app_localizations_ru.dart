@@ -56,6 +56,23 @@ class AppLocalizationsRu extends AppLocalizations {
       'Войдите с помощью номера телефона и пароля.';
 
   @override
+  String get loginSidePanelHeadline =>
+      'Ваш груз под контролем от начала до конца';
+
+  @override
+  String get loginSidePanelSubtitle =>
+      'ALIGO автоматически подбирает водителя и груз, а затем отслеживает доставку до самого конца.';
+
+  @override
+  String get registerStepBasicInfo => 'Основные данные';
+
+  @override
+  String get registerStepVerifyEmail => 'Подтверждение email';
+
+  @override
+  String get registerStepCompleteProfile => 'Заполнение профиля';
+
+  @override
   String get emailAddressLabel => 'Электронная почта';
 
   @override

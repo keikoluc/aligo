@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 /// Premium design system for the Aligo logistics ecosystem.
@@ -75,7 +76,14 @@ class AppTheme {
     final Color cardColor = isDark ? AppColors.surfaceDark : AppColors.white;
     final Color hintColor = isDark ? AppColors.slateAsh : AppColors.slateSteel;
 
-    final TextTheme textTheme = _buildTextTheme(scheme.onSurface, hintColor);
+    // Inter — the same UI font as the landing page (landing/style.css),
+    // swapped in via GoogleFonts.interTextTheme so every existing
+    // size/weight/color in _buildTextTheme is preserved and only the
+    // glyphs change. No call site elsewhere needs to change since
+    // everything already reads fonts through Theme.of(context).textTheme.
+    final TextTheme textTheme = GoogleFonts.interTextTheme(
+      _buildTextTheme(scheme.onSurface, hintColor),
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -113,8 +121,8 @@ class AppTheme {
         filled: true,
         fillColor: isDark ? AppColors.slateLight : AppColors.offWhite,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 18,
+          horizontal: 18,
+          vertical: 14,
         ),
         hintStyle: textTheme.bodyMedium?.copyWith(color: hintColor),
         labelStyle: textTheme.bodyMedium?.copyWith(color: hintColor),
@@ -145,7 +153,7 @@ class AppTheme {
           backgroundColor: scheme.secondary,
           foregroundColor: scheme.onSecondary,
           disabledBackgroundColor: hintColor.withValues(alpha: 0.3),
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size.fromHeight(52),
           elevation: 0,
           textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(
@@ -156,7 +164,7 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: scheme.onSurface,
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size.fromHeight(52),
           side: BorderSide(color: scheme.outline),
           textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(
@@ -343,7 +351,11 @@ class AppShadows {
   ];
 
   static List<BoxShadow> glow(Color color) => [
-    BoxShadow(color: color.withValues(alpha: 0.18), blurRadius: 20, offset: const Offset(0, 6)),
+    BoxShadow(
+      color: color.withValues(alpha: 0.18),
+      blurRadius: 20,
+      offset: const Offset(0, 6),
+    ),
   ];
 }
 

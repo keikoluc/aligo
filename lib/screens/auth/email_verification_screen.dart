@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../core/network/auth_api.dart';
 import '../../core/onboarding_routing.dart';
 import '../../core/storage/session_storage.dart';
-import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/auth/auth_form_scaffold.dart';
+import '../../widgets/auth/auth_route_map.dart';
+import '../../widgets/auth/auth_side_panel.dart';
 import '../../widgets/otp_code_form.dart';
 
 /// Registration's final step: confirms the email OTP sent by
@@ -18,7 +20,8 @@ class EmailVerificationScreen extends StatefulWidget {
   const EmailVerificationScreen({super.key, required this.email});
 
   @override
-  State<EmailVerificationScreen> createState() => _EmailVerificationScreenState();
+  State<EmailVerificationScreen> createState() =>
+      _EmailVerificationScreenState();
 }
 
 class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
@@ -31,7 +34,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(
-        builder: (_) => routeForOnboarding(token: result.token, user: result.user),
+        builder: (_) =>
+            routeForOnboarding(token: result.token, user: result.user),
       ),
       (route) => false,
     );
@@ -41,24 +45,25 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.verifyEmailTitle)),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: OtpCodeForm(
-            title: l10n.enterCodeTitle,
-            subtitle: l10n.otpSentTo(widget.email),
-            submitLabel: l10n.verifyAndContinue,
-            submittingLabel: l10n.verifyingLabel,
-            onSubmit: _handleVerify,
-            onResend: () => _authApi.resendVerification(widget.email),
-            changeIdentifierLabel: l10n.changeEmail,
-            // The email field is still filled in on RegisterScreen
-            // underneath — popping back to it is the fix for a typo.
-            onChangeIdentifier: () => Navigator.of(context).pop(),
-          ),
+    return AuthFormScaffold(
+      title: l10n.verifyEmailTitle,
+      sidePanel: AuthSidePanel(
+        child: AuthRouteMap(
+          headline: l10n.loginSidePanelHeadline,
+          subtext: l10n.loginSidePanelSubtitle,
         ),
+      ),
+      formContent: OtpCodeForm(
+        title: l10n.enterCodeTitle,
+        subtitle: l10n.otpSentTo(widget.email),
+        submitLabel: l10n.verifyAndContinue,
+        submittingLabel: l10n.verifyingLabel,
+        onSubmit: _handleVerify,
+        onResend: () => _authApi.resendVerification(widget.email),
+        changeIdentifierLabel: l10n.changeEmail,
+        // The email field is still filled in on RegisterScreen
+        // underneath — popping back to it is the fix for a typo.
+        onChangeIdentifier: () => Navigator.of(context).pop(),
       ),
     );
   }

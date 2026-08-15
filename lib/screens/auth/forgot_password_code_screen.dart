@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/network/auth_api.dart';
-import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/auth/auth_form_scaffold.dart';
+import '../../widgets/auth/auth_route_map.dart';
+import '../../widgets/auth/auth_side_panel.dart';
 import '../../widgets/otp_code_form.dart';
 import 'new_password_screen.dart';
 
@@ -23,28 +25,29 @@ class ForgotPasswordCodeScreen extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final AuthApi authApi = AuthApi();
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.forgotPasswordTitle)),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: OtpCodeForm(
-            title: l10n.enterCodeTitle,
-            subtitle: l10n.otpSentToEmailOnFile,
-            submitLabel: l10n.continueButton,
-            submittingLabel: l10n.sending,
-            onSubmit: (code) async {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => NewPasswordScreen(phone: phone, code: code),
-                ),
-              );
-            },
-            onResend: () => authApi.forgotPassword(phone),
-            changeIdentifierLabel: l10n.changePhoneLink,
-            onChangeIdentifier: () => Navigator.of(context).pop(),
-          ),
+    return AuthFormScaffold(
+      title: l10n.forgotPasswordTitle,
+      sidePanel: AuthSidePanel(
+        child: AuthRouteMap(
+          headline: l10n.loginSidePanelHeadline,
+          subtext: l10n.loginSidePanelSubtitle,
         ),
+      ),
+      formContent: OtpCodeForm(
+        title: l10n.enterCodeTitle,
+        subtitle: l10n.otpSentToEmailOnFile,
+        submitLabel: l10n.continueButton,
+        submittingLabel: l10n.sending,
+        onSubmit: (code) async {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => NewPasswordScreen(phone: phone, code: code),
+            ),
+          );
+        },
+        onResend: () => authApi.forgotPassword(phone),
+        changeIdentifierLabel: l10n.changePhoneLink,
+        onChangeIdentifier: () => Navigator.of(context).pop(),
       ),
     );
   }

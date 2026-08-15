@@ -42,9 +42,9 @@
     downloadApk: { uz: 'APK yuklab olish', ru: 'Скачать APK', en: 'Download APK' },
     loginBtn: { uz: 'Kirish', ru: 'Войти', en: 'Sign in' },
     heroEyebrow: {
-      uz: 'Yuk tashish platformasi',
-      ru: 'Платформа грузоперевозок',
-      en: 'Freight platform',
+      uz: 'Aqlli moslashtirish platformasi',
+      ru: 'Платформа умного подбора',
+      en: 'Intelligent matching platform',
     },
     heroTitle: {
       uz: 'Aligo – yangi davr logistikasi',
@@ -52,9 +52,9 @@
       en: 'Aligo — logistics for a new era',
     },
     heroSubtitle: {
-      uz: "Komissiyasiz, bepul yuk beruvchi va haydovchilarni bog'laydigan onlayn platforma.",
-      ru: 'Бесплатная онлайн-платформа без комиссии, объединяющая грузоотправителей и водителей.',
-      en: 'A free, commission-free online platform connecting shippers and drivers.',
+      uz: "Siz qidirmaysiz — ALIGO mos yuk yoki haydovchini o'zi topib beradi, so'ng yetkazib berishni oxirigacha kuzatadi.",
+      ru: 'Вам не нужно искать — ALIGO сам подбирает подходящий груз или водителя и отслеживает доставку до конца.',
+      en: "You don't search — ALIGO automatically finds the right match and tracks the delivery all the way through.",
     },
     heroCtaSecondary: { uz: 'Hisobga kirish', ru: 'Войти в аккаунт', en: 'Sign in' },
     heroStat1Value: { uz: "0%", ru: '0%', en: '0%' },
@@ -64,6 +64,11 @@
     heroStat3Value: { uz: '100%', ru: '100%', en: '100%' },
     heroStat3Label: { uz: 'Shaffof narx', ru: 'Прозрачная цена', en: 'Transparent pricing' },
     heroFloatingBadge: { uz: 'Jonli kuzatuv', ru: 'В реальном времени', en: 'Live tracking' },
+    heroMatchBadge: {
+      uz: 'Mos haydovchi topildi',
+      ru: 'Подходящий водитель найден',
+      en: 'Matching driver found',
+    },
     heroFloatingCardTitle: { uz: 'Yetkazib berildi', ru: 'Доставлено', en: 'Delivered' },
     heroFloatingCardBody: { uz: '12 daqiqada', ru: 'за 12 минут', en: 'in 12 minutes' },
     aboutTitle: { uz: 'Biz haqimizda', ru: 'О нас', en: 'About us' },

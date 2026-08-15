@@ -19,6 +19,11 @@
 
   "loginWelcomeTitle": "Xush kelibsiz",
   "loginWelcomeSubtitle": "Telefon raqami va parol bilan tizimga kiring.",
+  "loginSidePanelHeadline": "Yukingiz boshidan oxirigacha nazoratda",
+  "loginSidePanelSubtitle": "ALIGO haydovchi va yukni avtomatik moslashtiradi, so'ng yetkazib berishni oxirigacha kuzatadi.",
+  "registerStepBasicInfo": "Asosiy ma'lumotlar",
+  "registerStepVerifyEmail": "Email tasdiqlash",
+  "registerStepCompleteProfile": "Profilni to'ldirish",
   "emailAddressLabel": "Email manzil",
   "emailAddressHint": "siz@example.com",
   "continueWithEmail": "Email orqali davom etish",

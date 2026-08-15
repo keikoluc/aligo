@@ -19,6 +19,11 @@
 
   "loginWelcomeTitle": "Welcome back",
   "loginWelcomeSubtitle": "Log in with your phone number and password.",
+  "loginSidePanelHeadline": "Your cargo, tracked end to end",
+  "loginSidePanelSubtitle": "ALIGO automatically matches drivers and shipments, then tracks the delivery all the way through.",
+  "registerStepBasicInfo": "Basic details",
+  "registerStepVerifyEmail": "Verify email",
+  "registerStepCompleteProfile": "Complete profile",
   "emailAddressLabel": "Email address",
   "emailAddressHint": "you@example.com",
   "continueWithEmail": "Continue with email",

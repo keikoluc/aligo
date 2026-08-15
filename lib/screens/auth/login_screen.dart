@@ -10,6 +10,9 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/aligo_logo.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/auth/auth_form_scaffold.dart';
+import '../../widgets/auth/auth_route_map.dart';
+import '../../widgets/auth/auth_side_panel.dart';
 import '../../widgets/google_logo.dart';
 import '../../widgets/primary_button.dart';
 import 'forgot_password_screen.dart';
@@ -74,20 +77,26 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => routeForOnboarding(token: result.token, user: result.user),
+          builder: (_) =>
+              routeForOnboarding(token: result.token, user: result.user),
         ),
       );
     } on NoPasswordSetException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => ForgotPasswordScreen(initialPhone: _phoneController.text.trim()),
+          builder: (_) =>
+              ForgotPasswordScreen(initialPhone: _phoneController.text.trim()),
         ),
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -105,7 +114,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => routeForOnboarding(token: result.token, user: result.user),
+          builder: (_) =>
+              routeForOnboarding(token: result.token, user: result.user),
         ),
       );
     } on ApiException catch (e) {
@@ -131,163 +141,146 @@ class _LoginScreenState extends State<LoginScreen> {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final AppLocalizations l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.lg,
+    return AuthFormScaffold(
+      sidePanel: AuthSidePanel(
+        child: AuthRouteMap(
+          headline: l10n.loginSidePanelHeadline,
+          subtext: l10n.loginSidePanelSubtitle,
+        ),
+      ),
+      formContent: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: AppSpacing.lg),
+            const Center(child: AligoLogo()),
+            const SizedBox(height: AppSpacing.lg),
+            Center(
+              child: Text(
+                l10n.loginWelcomeTitle,
+                style: textTheme.headlineMedium,
+                textAlign: TextAlign.center,
               ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: AppSpacing.lg),
-                        const Center(child: AligoLogo()),
-                        const SizedBox(height: AppSpacing.lg),
-                        Center(
-                          child: Text(
-                            l10n.loginWelcomeTitle,
-                            style: textTheme.headlineMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Center(
-                          child: Text(
-                            l10n.loginWelcomeSubtitle,
-                            style: textTheme.bodyMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
-                        AppTextField(
-                          controller: _phoneController,
-                          label: l10n.phoneNumberLabel,
-                          hint: l10n.phoneNumberHint,
-                          prefixIcon: Icons.phone_outlined,
-                          keyboardType: TextInputType.phone,
-                          textInputAction: TextInputAction.next,
-                          validator: _validatePhone,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        AppTextField(
-                          controller: _passwordController,
-                          label: l10n.passwordLabel,
-                          hint: l10n.enterPassword,
-                          prefixIcon: Icons.lock_outline,
-                          isPassword: true,
-                          textInputAction: TextInputAction.done,
-                          validator: _validatePassword,
-                          onChanged: (_) {},
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(builder: (_) => const ForgotPasswordScreen()),
-                            ),
-                            child: Text(l10n.forgotPasswordLink),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        PrimaryButton(
-                          label: l10n.loginButton,
-                          isLoading: _isSubmitting,
-                          loadingLabel: l10n.loggingInLabel,
-                          onPressed: _handleLogin,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Center(
-                          child: Wrap(
-                            alignment: WrapAlignment.center,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(l10n.noAccountYet, style: textTheme.bodyMedium),
-                              TextButton(
-                                onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
-                                ),
-                                child: Text(l10n.createAccountLink),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        Row(
-                          children: [
-                            Expanded(child: Divider(color: scheme.outline)),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                              child: Text(
-                                l10n.orContinueWith,
-                                style: textTheme.bodySmall,
-                              ),
-                            ),
-                            Expanded(child: Divider(color: scheme.outline)),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _isGoogleSubmitting
-                                    ? null
-                                    : _handleGoogleSignIn,
-                                icon: _isGoogleSubmitting
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : const GoogleLogo(size: 18),
-                                label: Text(l10n.google),
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: () {},
-                                icon: const Icon(Icons.apple, size: 20),
-                                label: Text(l10n.apple),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const Spacer(),
-                        const SizedBox(height: AppSpacing.lg),
-                        if (kIsWeb) ...[
-                          const SizedBox(height: AppSpacing.sm),
-                          Center(
-                            child: TextButton.icon(
-                              onPressed: () => launchUrl(
-                                Uri.parse('https://aligoo.uz/download/'),
-                                mode: LaunchMode.externalApplication,
-                              ),
-                              icon: const Icon(Icons.android, size: 18),
-                              label: Text(l10n.getAndroidApp),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
+            ),
+            const SizedBox(height: 8),
+            Center(
+              child: Text(
+                l10n.loginWelcomeSubtitle,
+                style: textTheme.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            AppTextField(
+              controller: _phoneController,
+              label: l10n.phoneNumberLabel,
+              hint: l10n.phoneNumberHint,
+              prefixIcon: Icons.phone_outlined,
+              keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.next,
+              validator: _validatePhone,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              controller: _passwordController,
+              label: l10n.passwordLabel,
+              hint: l10n.enterPassword,
+              prefixIcon: Icons.lock_outline,
+              isPassword: true,
+              textInputAction: TextInputAction.done,
+              validator: _validatePassword,
+              onChanged: (_) {},
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ForgotPasswordScreen(),
                   ),
                 ),
+                child: Text(l10n.forgotPasswordLink),
               ),
-            );
-          },
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            PrimaryButton(
+              label: l10n.loginButton,
+              isLoading: _isSubmitting,
+              loadingLabel: l10n.loggingInLabel,
+              onPressed: _handleLogin,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(l10n.noAccountYet, style: textTheme.bodyMedium),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const RegisterScreen(),
+                      ),
+                    ),
+                    child: Text(l10n.createAccountLink),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Row(
+              children: [
+                Expanded(child: Divider(color: scheme.outline)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(l10n.orContinueWith, style: textTheme.bodySmall),
+                ),
+                Expanded(child: Divider(color: scheme.outline)),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _isGoogleSubmitting ? null : _handleGoogleSignIn,
+                    icon: _isGoogleSubmitting
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const GoogleLogo(size: 18),
+                    label: Text(l10n.google),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.apple, size: 20),
+                    label: Text(l10n.apple),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            if (kIsWeb) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Center(
+                child: TextButton.icon(
+                  onPressed: () => launchUrl(
+                    Uri.parse('https://aligoo.uz/download/'),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                  icon: const Icon(Icons.android, size: 18),
+                  label: Text(l10n.getAndroidApp),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

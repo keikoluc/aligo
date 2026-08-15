@@ -42,16 +42,20 @@ class VehicleCard extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.amber : scheme.surface,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
+                color: isSelected
+                    ? AppColors.amber.withValues(alpha: isDark ? 0.22 : 0.16)
+                    : scheme.outline.withValues(alpha: isDark ? 0.4 : 0.6),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Icon(
                 vehicle.icon,
-                color: isSelected ? AppColors.slate : scheme.onSurfaceVariant,
-                size: 28,
+                color: isSelected
+                    ? AppColors.amberDark
+                    : scheme.onSurfaceVariant,
+                size: 22,
               ),
             ),
             const SizedBox(width: AppSpacing.md),

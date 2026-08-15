@@ -57,6 +57,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Log in with your phone number and password.';
 
   @override
+  String get loginSidePanelHeadline => 'Your cargo, tracked end to end';
+
+  @override
+  String get loginSidePanelSubtitle =>
+      'ALIGO automatically matches drivers and shipments, then tracks the delivery all the way through.';
+
+  @override
+  String get registerStepBasicInfo => 'Basic details';
+
+  @override
+  String get registerStepVerifyEmail => 'Verify email';
+
+  @override
+  String get registerStepCompleteProfile => 'Complete profile';
+
+  @override
   String get emailAddressLabel => 'Email address';
 
   @override

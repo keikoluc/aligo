@@ -19,6 +19,11 @@
 
   "loginWelcomeTitle": "С возвращением",
   "loginWelcomeSubtitle": "Войдите с помощью номера телефона и пароля.",
+  "loginSidePanelHeadline": "Ваш груз под контролем от начала до конца",
+  "loginSidePanelSubtitle": "ALIGO автоматически подбирает водителя и груз, а затем отслеживает доставку до самого конца.",
+  "registerStepBasicInfo": "Основные данные",
+  "registerStepVerifyEmail": "Подтверждение email",
+  "registerStepCompleteProfile": "Заполнение профиля",
   "emailAddressLabel": "Электронная почта",
   "emailAddressHint": "you@example.com",
   "continueWithEmail": "Продолжить с почтой",

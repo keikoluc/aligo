@@ -57,6 +57,22 @@ class AppLocalizationsUz extends AppLocalizations {
       'Telefon raqami va parol bilan tizimga kiring.';
 
   @override
+  String get loginSidePanelHeadline => 'Yukingiz boshidan oxirigacha nazoratda';
+
+  @override
+  String get loginSidePanelSubtitle =>
+      'ALIGO haydovchi va yukni avtomatik moslashtiradi, so\'ng yetkazib berishni oxirigacha kuzatadi.';
+
+  @override
+  String get registerStepBasicInfo => 'Asosiy ma\'lumotlar';
+
+  @override
+  String get registerStepVerifyEmail => 'Email tasdiqlash';
+
+  @override
+  String get registerStepCompleteProfile => 'Profilni to\'ldirish';
+
+  @override
   String get emailAddressLabel => 'Email manzil';
 
   @override

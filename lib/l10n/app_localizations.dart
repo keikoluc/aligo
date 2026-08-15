@@ -190,6 +190,36 @@ abstract class AppLocalizations {
   /// **'Log in with your phone number and password.'**
   String get loginWelcomeSubtitle;
 
+  /// No description provided for @loginSidePanelHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cargo, tracked end to end'**
+  String get loginSidePanelHeadline;
+
+  /// No description provided for @loginSidePanelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ALIGO automatically matches drivers and shipments, then tracks the delivery all the way through.'**
+  String get loginSidePanelSubtitle;
+
+  /// No description provided for @registerStepBasicInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic details'**
+  String get registerStepBasicInfo;
+
+  /// No description provided for @registerStepVerifyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify email'**
+  String get registerStepVerifyEmail;
+
+  /// No description provided for @registerStepCompleteProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete profile'**
+  String get registerStepCompleteProfile;
+
   /// No description provided for @emailAddressLabel.
   ///
   /// In en, this message translates to:

@@ -7,6 +7,9 @@ import '../../core/storage/session_storage.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/auth/auth_form_scaffold.dart';
+import '../../widgets/auth/auth_route_map.dart';
+import '../../widgets/auth/auth_side_panel.dart';
 import '../../widgets/primary_button.dart';
 
 /// Last step of password recovery: the phone was verified via an emailed
@@ -50,7 +53,9 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
 
   String? _validatePasswordConfirm(String? value) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
-    if (value != _passwordController.text) return l10n.passwordsDoNotMatchClient;
+    if (value != _passwordController.text) {
+      return l10n.passwordsDoNotMatchClient;
+    }
     return null;
   }
 
@@ -71,13 +76,16 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute<void>(
-          builder: (_) => routeForOnboarding(token: result.token, user: result.user),
+          builder: (_) =>
+              routeForOnboarding(token: result.token, user: result.user),
         ),
         (route) => false,
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -88,47 +96,48 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final AppLocalizations l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.newPasswordTitle)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.newPasswordSubtitle, style: textTheme.bodyMedium),
-                const SizedBox(height: AppSpacing.xl),
-                AppTextField(
-                  controller: _passwordController,
-                  label: l10n.passwordLabel,
-                  hint: l10n.passwordHint,
-                  prefixIcon: Icons.lock_outline,
-                  isPassword: true,
-                  textInputAction: TextInputAction.next,
-                  validator: _validatePassword,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AppTextField(
-                  controller: _passwordConfirmController,
-                  label: l10n.passwordConfirmLabel,
-                  hint: l10n.enterPasswordConfirm,
-                  prefixIcon: Icons.lock_outline,
-                  isPassword: true,
-                  textInputAction: TextInputAction.done,
-                  validator: _validatePasswordConfirm,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                PrimaryButton(
-                  label: l10n.resetPasswordButton,
-                  isLoading: _isSubmitting,
-                  loadingLabel: l10n.resettingPasswordLabel,
-                  onPressed: _handleReset,
-                ),
-              ],
+    return AuthFormScaffold(
+      title: l10n.newPasswordTitle,
+      sidePanel: AuthSidePanel(
+        child: AuthRouteMap(
+          headline: l10n.loginSidePanelHeadline,
+          subtext: l10n.loginSidePanelSubtitle,
+        ),
+      ),
+      formContent: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.newPasswordSubtitle, style: textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.xl),
+            AppTextField(
+              controller: _passwordController,
+              label: l10n.passwordLabel,
+              hint: l10n.passwordHint,
+              prefixIcon: Icons.lock_outline,
+              isPassword: true,
+              textInputAction: TextInputAction.next,
+              validator: _validatePassword,
             ),
-          ),
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              controller: _passwordConfirmController,
+              label: l10n.passwordConfirmLabel,
+              hint: l10n.enterPasswordConfirm,
+              prefixIcon: Icons.lock_outline,
+              isPassword: true,
+              textInputAction: TextInputAction.done,
+              validator: _validatePasswordConfirm,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            PrimaryButton(
+              label: l10n.resetPasswordButton,
+              isLoading: _isSubmitting,
+              loadingLabel: l10n.resettingPasswordLabel,
+              onPressed: _handleReset,
+            ),
+          ],
         ),
       ),
     );
