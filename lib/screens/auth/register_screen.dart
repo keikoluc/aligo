@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/network/auth_api.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/user_model.dart';
@@ -258,6 +257,7 @@ class _RegisterStepTracker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
 
     return Column(
@@ -273,15 +273,13 @@ class _RegisterStepTracker extends StatelessWidget {
                 height: 28,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: i == 0
-                      ? AppColors.amber
-                      : AppColors.slateLighter.withValues(alpha: 0.6),
+                  color: i == 0 ? scheme.secondary : scheme.outline,
                   shape: BoxShape.circle,
                 ),
                 child: Text(
                   '${i + 1}',
                   style: textTheme.labelMedium?.copyWith(
-                    color: i == 0 ? AppColors.slate : AppColors.slateAsh,
+                    color: i == 0 ? scheme.onSecondary : scheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -292,7 +290,7 @@ class _RegisterStepTracker extends StatelessWidget {
                   child: Text(
                     steps[i],
                     style: textTheme.bodyLarge?.copyWith(
-                      color: i == 0 ? AppColors.white : AppColors.slateAsh,
+                      color: i == 0 ? scheme.onSurface : scheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -305,7 +303,7 @@ class _RegisterStepTracker extends StatelessWidget {
               child: SizedBox(
                 height: AppSpacing.lg,
                 child: VerticalDivider(
-                  color: AppColors.slateLighter.withValues(alpha: 0.6),
+                  color: scheme.outline,
                   width: 1,
                   thickness: 1.5,
                 ),
