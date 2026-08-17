@@ -11,7 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/aligo_logo.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/auth/auth_form_scaffold.dart';
-import '../../widgets/auth/auth_route_map.dart';
+import '../../widgets/auth/auth_panel_highlight.dart';
 import '../../widgets/auth/auth_side_panel.dart';
 import '../../widgets/google_logo.dart';
 import '../../widgets/primary_button.dart';
@@ -143,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return AuthFormScaffold(
       sidePanel: AuthSidePanel(
-        child: AuthRouteMap(
+        child: AuthPanelHighlight(
           headline: l10n.loginSidePanelHeadline,
           subtext: l10n.loginSidePanelSubtitle,
         ),

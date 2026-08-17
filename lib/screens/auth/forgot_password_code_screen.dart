@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/network/auth_api.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/auth/auth_form_scaffold.dart';
-import '../../widgets/auth/auth_route_map.dart';
+import '../../widgets/auth/auth_panel_highlight.dart';
 import '../../widgets/auth/auth_side_panel.dart';
 import '../../widgets/otp_code_form.dart';
 import 'new_password_screen.dart';
@@ -28,7 +28,7 @@ class ForgotPasswordCodeScreen extends StatelessWidget {
     return AuthFormScaffold(
       title: l10n.forgotPasswordTitle,
       sidePanel: AuthSidePanel(
-        child: AuthRouteMap(
+        child: AuthPanelHighlight(
           headline: l10n.loginSidePanelHeadline,
           subtext: l10n.loginSidePanelSubtitle,
         ),

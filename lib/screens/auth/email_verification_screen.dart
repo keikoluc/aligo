@@ -5,7 +5,7 @@ import '../../core/onboarding_routing.dart';
 import '../../core/storage/session_storage.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/auth/auth_form_scaffold.dart';
-import '../../widgets/auth/auth_route_map.dart';
+import '../../widgets/auth/auth_panel_highlight.dart';
 import '../../widgets/auth/auth_side_panel.dart';
 import '../../widgets/otp_code_form.dart';
 
@@ -48,7 +48,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     return AuthFormScaffold(
       title: l10n.verifyEmailTitle,
       sidePanel: AuthSidePanel(
-        child: AuthRouteMap(
+        child: AuthPanelHighlight(
           headline: l10n.loginSidePanelHeadline,
           subtext: l10n.loginSidePanelSubtitle,
         ),

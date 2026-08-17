@@ -279,7 +279,9 @@ class _RegisterStepTracker extends StatelessWidget {
                 child: Text(
                   '${i + 1}',
                   style: textTheme.labelMedium?.copyWith(
-                    color: i == 0 ? scheme.onSecondary : scheme.onSurfaceVariant,
+                    color: i == 0
+                        ? scheme.onSecondary
+                        : scheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -290,7 +292,9 @@ class _RegisterStepTracker extends StatelessWidget {
                   child: Text(
                     steps[i],
                     style: textTheme.bodyLarge?.copyWith(
-                      color: i == 0 ? scheme.onSurface : scheme.onSurfaceVariant,
+                      color: i == 0
+                          ? scheme.onSurface
+                          : scheme.onSurfaceVariant,
                     ),
                   ),
                 ),
