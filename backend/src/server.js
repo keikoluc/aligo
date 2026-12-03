@@ -1,5 +1,19 @@
 require('dotenv').config();
 
+// Production runs only on the Aligo server (api.aligoo.uz, docker compose
+// in /opt/aligo). An old Render deployment of this repo must never come
+// back to life: a second instance would long-poll the same Telegram bot
+// (stealing updates from production) and run its own dispatch scheduler.
+// Render sets RENDER=true in every service's environment, so refuse to
+// boot there.
+if (process.env.RENDER) {
+  console.error(
+    'Aligo backend: refusing to start on Render. Production runs only on ' +
+      'the Aligo server (api.aligoo.uz).',
+  );
+  process.exit(1);
+}
+
 const http = require('http');
 const app = require('./app');
 const { initRealtime } = require('./realtime');
