@@ -4,55 +4,72 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Aligo — Android ilovasini yuklab olish</title>
+<meta name="description" content="Aligo yuk tashish ilovasini Android uchun bepul yuklab oling: komissiyasiz, jonli kuzatuv, shaffof narx." />
+<link rel="canonical" href="https://aligoo.uz/download/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Aligo" />
+<meta property="og:title" content="Aligo — Android ilovasini yuklab olish" />
+<meta property="og:url" content="https://aligoo.uz/download/" />
+<meta property="og:image" content="https://aligoo.uz/assets/og-image.png" />
+<meta name="theme-color" content="#0047d1" />
+<link rel="icon" type="image/png" href="/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 <style>
+  :root {
+    --bg: #f8fafc; --card: #fff; --text: #0f172a; --muted: #64748b;
+    --border: #e2e8f0; --accent: #2563eb; --accent-hover: #1d4ed8; --accent-soft: #eff6ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1220; --card: #111a2e; --text: #f1f5f9; --muted: #94a3b8;
+      --border: #1e293b; --accent: #2563eb; --accent-hover: #3b82f6; --accent-soft: #172554;
+    }
+    .logo { filter: brightness(0) invert(1); }
+  }
+  * { box-sizing: border-box; }
   body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: #0d0d0d;
-    color: #fff;
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
   }
   .card {
-    max-width: 360px;
-    text-align: center;
-    padding: 32px;
+    width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px; text-align: center;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06);
   }
-  .logo {
-    width: 88px;
-    height: 88px;
-    border-radius: 24px;
-    background: linear-gradient(135deg, #0F172A, #1E293B);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 20px;
-    font-size: 40px;
-  }
+  .logo { height: 30px; width: auto; margin-bottom: 24px; }
   h1 { font-size: 22px; margin: 0 0 8px; }
-  p { color: #94A3B8; font-size: 14px; margin: 0 0 28px; line-height: 1.5; }
-  a.btn {
-    display: block;
-    background: #F59E0B;
-    color: #0F172A;
-    font-weight: 700;
-    text-decoration: none;
-    padding: 16px;
-    border-radius: 12px;
-    font-size: 15px;
+  .lead { color: var(--muted); font-size: 15px; margin: 0 0 24px; line-height: 1.5; }
+  .btn {
+    display: block; background: var(--accent); color: #fff; font-weight: 700;
+    text-decoration: none; padding: 16px; border-radius: 12px; font-size: 16px;
+    transition: background .15s;
   }
-  .note { margin-top: 16px; font-size: 12px; color: #64748B; }
+  .btn:hover, .btn:focus-visible { background: var(--accent-hover); }
+  .meta { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+  ol {
+    text-align: left; margin: 24px 0 0; padding: 16px 16px 16px 36px;
+    background: var(--accent-soft); border-radius: 12px; font-size: 14px; line-height: 1.6;
+  }
+  .back { margin-top: 20px; font-size: 14px; }
+  .back a { color: var(--accent); text-decoration: none; }
+  .back a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="logo">🚚</div>
+  <main class="card">
+    <img class="logo" src="/assets/aligo_wordmark.png" alt="Aligo" width="110" height="30" />
     <h1>Aligo — Android uchun</h1>
-    <p>Tugmani bosib APK faylni yuklab oling, so'ng uni oching va o'rnatishga ruxsat bering ("noma'lum manbalar" so'ralsa, tasdiqlang).</p>
+    <p class="lead">Ro'yxatdan o'tish bepul, komissiya yo'q. Ilovani yuklab oling va bir necha daqiqada ishni boshlang.</p>
     <a class="btn" href="/download/aligo.apk" download>APK yuklab olish</a>
-    <p class="note">arm64 qurilmalar uchun (2018-yildan keyingi deyarli barcha telefonlar)</p>
-  </div>
+    <p class="meta">Android 7+ · arm64 (2018-yildan keyingi deyarli barcha telefonlar)</p>
+    <ol>
+      <li>Tugmani bosib <b>aligo.apk</b> faylni yuklab oling.</li>
+      <li>Faylni oching. "Noma'lum manbalar" ruxsati so'ralsa, tasdiqlang.</li>
+      <li>O'rnatib bo'lgach, ilovani oching va hisob yarating.</li>
+    </ol>
+  </main>
+  <p class="back"><a href="/">← Bosh sahifaga qaytish</a></p>
 </body>
 </html>

@@ -63,7 +63,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="style.css?v=20261203" />
 </head>
 <body>
   <!-- Shared icon set — referenced by <use> throughout the page so every
@@ -96,7 +96,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#top">
-        <img src="assets/aligo_wordmark.png" alt="Aligo" class="brand-logo" />
+        <img src="assets/aligo_wordmark.png" alt="Aligo" class="brand-logo" width="96" height="26" />
       </a>
       <nav class="site-nav" id="site-nav">
         <a href="#about" data-i18n="navAbout">Biz haqimizda</a>
@@ -114,10 +114,9 @@
           <span class="theme-icon" aria-hidden="true">🌓</span>
         </button>
         <button class="icon-toggle" id="lang-toggle" type="button" aria-label="Tilni almashtirish">UZ</button>
-        <a class="btn btn-ghost" id="download-link-nav" href="/download/" data-i18n="downloadApk">APK yuklab olish</a>
         <a class="btn btn-primary" href="/app/" data-i18n="loginBtn">Kirish</a>
       </div>
-      <button class="nav-burger" id="nav-burger" type="button" aria-label="Menyu">☰</button>
+      <button class="nav-burger" id="nav-burger" type="button" aria-label="Menyu" aria-controls="site-nav" aria-expanded="false">☰</button>
     </div>
   </header>
 
@@ -125,14 +124,14 @@
     <section class="hero">
       <div class="hero-grid">
         <div class="hero-copy">
-          <div class="eyebrow" data-i18n="heroEyebrow">Yuk tashish platformasi</div>
+          <div class="eyebrow" data-i18n="heroEyebrow">Aqlli moslashtirish platformasi</div>
           <h1 data-i18n="heroTitle">Aligo – yangi davr logistikasi</h1>
           <p class="hero-subtitle" data-i18n="heroSubtitle">
-            Komissiyasiz, bepul yuk beruvchi va haydovchilarni bog'laydigan onlayn platforma.
+            Siz qidirmaysiz — ALIGO mos yuk yoki haydovchini o'zi topib beradi, so'ng yetkazib berishni oxirigacha kuzatadi.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="/download/" data-i18n="downloadApk">APK yuklab olish</a>
-            <a class="btn btn-outline btn-lg" href="/app/" data-i18n="heroCtaSecondary">Hisobga kirish</a>
+            <a class="btn btn-primary btn-lg" href="/app/" data-i18n="getStarted">Bepul boshlash</a>
+            <a class="btn btn-outline btn-lg" href="#calculator" data-i18n="navCalculator">Narxni hisoblash</a>
           </div>
           <div class="hero-stats">
             <div class="hero-stat">
@@ -286,17 +285,17 @@
       <div class="calc-card reveal">
         <div class="calc-grid">
           <div class="field">
-            <label data-i18n="pickupLabel">Qayerdan</label>
+            <label for="pickup-search" data-i18n="pickupLabel">Qayerdan</label>
             <input id="pickup-search" type="text" data-i18n-placeholder="searchAddress" placeholder="Manzil qidirish..." autocomplete="off" />
             <div class="suggestions" id="pickup-suggestions" hidden></div>
           </div>
           <div class="field">
-            <label data-i18n="dropoffLabel">Qayerga</label>
+            <label for="dropoff-search" data-i18n="dropoffLabel">Qayerga</label>
             <input id="dropoff-search" type="text" data-i18n-placeholder="searchAddress" placeholder="Manzil qidirish..." autocomplete="off" />
             <div class="suggestions" id="dropoff-suggestions" hidden></div>
           </div>
           <div class="field">
-            <label data-i18n="cargoType">Yuk turi</label>
+            <label for="cargo-type" data-i18n="cargoType">Yuk turi</label>
             <select id="cargo-type"></select>
           </div>
         </div>
@@ -304,8 +303,8 @@
           <label data-i18n="specialRequirements">Qo'shimcha talablar</label>
           <div id="features" class="features-list"></div>
         </div>
-        <button class="btn btn-primary" id="calc-btn" data-i18n="calcButton">Hisoblash</button>
-        <div class="calc-result" id="calc-result" hidden>
+        <button class="btn btn-primary" id="calc-btn" type="button" data-i18n="calcButton">Hisoblash</button>
+        <div class="calc-result" id="calc-result" aria-live="polite" hidden>
           <div class="calc-result-row">
             <span data-i18n="calcDistance">Masofa</span>
             <strong id="calc-distance">—</strong>
@@ -322,21 +321,21 @@
             Bu taxminiy narx. Ilovada yuk joylaganda narxni o'zingiz belgilashingiz mumkin.
           </p>
         </div>
-        <p class="calc-error" id="calc-error" hidden></p>
+        <p class="calc-error" id="calc-error" role="alert" hidden></p>
       </div>
     </section>
 
     <section class="section" id="download">
       <div class="download-inner">
         <div class="download-copy reveal">
-          <h2 data-i18n="downloadTitle">Aligo ilovasini yuklab oling</h2>
-          <p data-i18n="downloadBody">Android uchun (arm64 qurilmalar, 2018-yildan keyingi deyarli barcha telefonlar).</p>
+          <h2 data-i18n="downloadTitle">Aligo bilan bugun boshlang</h2>
+          <p data-i18n="downloadBody">Hech narsa o'rnatish shart emas — Aligo to'g'ridan-to'g'ri brauzerda ishlaydi, telefonda ham, kompyuterda ham.</p>
           <ul class="download-features">
             <li><svg><use href="#icon-check" /></svg><span data-i18n="downloadFeature1">Ro'yxatdan o'tish bepul</span></li>
             <li><svg><use href="#icon-check" /></svg><span data-i18n="downloadFeature2">Komissiyasiz</span></li>
             <li><svg><use href="#icon-check" /></svg><span data-i18n="downloadFeature3">Jonli kuzatuv real vaqtda</span></li>
           </ul>
-          <a class="btn btn-primary btn-lg" href="/download/" data-i18n="downloadApk">APK yuklab olish</a>
+          <a class="btn btn-primary btn-lg" href="/app/" data-i18n="getStarted">Bepul boshlash</a>
         </div>
         <div class="reveal">
           <div class="phone-mockup" aria-hidden="true">
@@ -431,7 +430,7 @@
 
   <footer class="site-footer" id="contact">
     <div class="footer-inner">
-      <img src="assets/aligo_wordmark.png" alt="Aligo" class="footer-logo" />
+      <img src="assets/aligo_wordmark.png" alt="Aligo" class="footer-logo" width="88" height="24" loading="lazy" />
       <div class="footer-contacts">
         <h3 data-i18n="contactTitle">Aloqa</h3>
         <a href="https://t.me/Aligoo_Logistic_bot" target="_blank" rel="noopener">Telegram: @Aligoo_Logistic_bot</a>
@@ -442,6 +441,6 @@
     <p class="footer-copyright"><span id="footer-year"></span> Aligo. <span data-i18n="allRightsReserved">Barcha huquqlar himoyalangan.</span></p>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261203"></script>
 </body>
 </html>

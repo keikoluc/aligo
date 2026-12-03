@@ -31,7 +31,15 @@
     const nav = (navigator.language || 'uz').slice(0, 2);
     return nav === 'ru' ? 'ru' : nav === 'en' ? 'en' : 'uz';
   }
-  let LANG = localStorage.getItem(LANG_STORAGE_KEY) || detectLocale();
+  const storage = {
+    get(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, value); } catch { /* storage disabled */ }
+    },
+  };
+  let LANG = storage.get(LANG_STORAGE_KEY) || detectLocale();
 
   const STR = {
     navAbout: { uz: 'Biz haqimizda', ru: 'О нас', en: 'About us' },
@@ -39,7 +47,7 @@
     navHow: { uz: 'Qanday ishlaydi', ru: 'Как это работает', en: 'How it works' },
     navCalculator: { uz: 'Narxni hisoblash', ru: 'Расчёт стоимости', en: 'Calculate price' },
     navContact: { uz: 'Aloqa', ru: 'Контакты', en: 'Contact' },
-    downloadApk: { uz: 'APK yuklab olish', ru: 'Скачать APK', en: 'Download APK' },
+    getStarted: { uz: 'Bepul boshlash', ru: 'Начать бесплатно', en: 'Get started free' },
     loginBtn: { uz: 'Kirish', ru: 'Войти', en: 'Sign in' },
     heroEyebrow: {
       uz: 'Aqlli moslashtirish platformasi',
@@ -152,6 +160,10 @@
       ru: 'Это ориентировочная цена. При размещении груза в приложении вы можете указать свою цену.',
       en: 'This is only an estimate — you can still set your own price when posting the load in the app.',
     },
+    unitKm: { uz: 'km', ru: 'км', en: 'km' },
+    unitMin: { uz: 'daqiqa', ru: 'мин', en: 'min' },
+    unitHour: { uz: 'soat', ru: 'ч', en: 'h' },
+    currency: { uz: "so'm", ru: 'сум', en: 'UZS' },
     calcFillFields: {
       uz: 'Ikkala manzilni ham tanlang.',
       ru: 'Выберите оба адреса.',
@@ -162,11 +174,11 @@
       ru: 'Не удалось рассчитать цену. Повторите попытку позже.',
       en: 'Could not calculate a price. Please try again shortly.',
     },
-    downloadTitle: { uz: 'Aligo ilovasini yuklab oling', ru: 'Скачайте приложение Aligo', en: 'Download the Aligo app' },
+    downloadTitle: { uz: 'Aligo bilan bugun boshlang', ru: 'Начните работать с Aligo сегодня', en: 'Start with Aligo today' },
     downloadBody: {
-      uz: 'Android uchun (arm64 qurilmalar, 2018-yildan keyingi deyarli barcha telefonlar).',
-      ru: 'Для Android (устройства arm64 — почти все телефоны после 2018 года).',
-      en: 'For Android (arm64 devices — nearly every phone since 2018).',
+      uz: "Hech narsa o'rnatish shart emas — Aligo to'g'ridan-to'g'ri brauzerda ishlaydi, telefonda ham, kompyuterda ham.",
+      ru: 'Ничего устанавливать не нужно — Aligo работает прямо в браузере, на телефоне и на компьютере.',
+      en: 'Nothing to install — Aligo runs right in your browser, on your phone or your computer.',
     },
     downloadFeature1: { uz: "Ro'yxatdan o'tish bepul", ru: 'Бесплатная регистрация', en: 'Free to sign up' },
     downloadFeature2: { uz: 'Komissiyasiz', ru: 'Без комиссии', en: 'Commission-free' },
@@ -192,6 +204,12 @@
     themeLightLabel: { uz: "Yorug' rejim", ru: 'Светлая тема', en: 'Light mode' },
     themeDarkLabel: { uz: "Qorong'i rejim", ru: 'Тёмная тема', en: 'Dark mode' },
   };
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[c]);
+  }
 
   function t(key) {
     return (STR[key] && (STR[key][LANG] || STR[key].uz)) || key;
@@ -246,7 +264,7 @@
         <label class="checkbox-row">
           <input type="checkbox" data-feature="${key}" ${checked.has(key) ? 'checked' : ''} />
           <span>${t(labelKey)}</span>
-          <span class="surcharge">+${surcharge.toLocaleString('uz-UZ')} so'm</span>
+          <span class="surcharge">+${surcharge.toLocaleString('uz-UZ')} ${t('currency')}</span>
         </label>
       `
     ).join('');
@@ -258,7 +276,7 @@
   document.getElementById('lang-toggle').addEventListener('click', () => {
     const next = LANG_CYCLE[(LANG_CYCLE.indexOf(LANG) + 1) % LANG_CYCLE.length];
     LANG = next;
-    localStorage.setItem(LANG_STORAGE_KEY, next);
+    storage.set(LANG_STORAGE_KEY, next);
     applyTranslations();
   });
 
@@ -279,7 +297,7 @@
   // The stored value if the user has explicitly chosen one, otherwise
   // null — in which case the OS preference decides, live, without ever
   // being written to storage until they actually pick a side.
-  let explicitTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  let explicitTheme = storage.get(THEME_STORAGE_KEY);
   const currentTheme = () => explicitTheme || (systemPrefersDark() ? 'dark' : 'light');
 
   function applyTheme() {
@@ -300,7 +318,7 @@
   document.querySelectorAll('.theme-toggle').forEach((btn) => {
     btn.addEventListener('click', () => {
       explicitTheme = currentTheme() === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(THEME_STORAGE_KEY, explicitTheme);
+      storage.set(THEME_STORAGE_KEY, explicitTheme);
       applyTheme();
       document.getElementById('site-nav').classList.remove('open');
     });
@@ -308,11 +326,16 @@
 
   // ---------- Mobile nav ----------
 
-  document.getElementById('nav-burger').addEventListener('click', () => {
-    document.getElementById('site-nav').classList.toggle('open');
+  const navBurger = document.getElementById('nav-burger');
+  navBurger.addEventListener('click', () => {
+    const open = document.getElementById('site-nav').classList.toggle('open');
+    navBurger.setAttribute('aria-expanded', String(open));
   });
   document.getElementById('site-nav').addEventListener('click', (e) => {
-    if (e.target.tagName === 'A') document.getElementById('site-nav').classList.remove('open');
+    if (e.target.tagName === 'A') {
+      document.getElementById('site-nav').classList.remove('open');
+      navBurger.setAttribute('aria-expanded', 'false');
+    }
   });
 
   // ---------- Address search (Mapbox Geocoding) ----------
@@ -326,6 +349,7 @@
     let debounceTimer;
     input.addEventListener('input', () => {
       clearTimeout(debounceTimer);
+      points[pointKey] = null;
       const query = input.value.trim();
       if (query.length < 3) {
         suggestions.hidden = true;
@@ -339,7 +363,7 @@
           const body = await res.json();
           const features = body.features || [];
           suggestions.innerHTML = features
-            .map((f, i) => `<div class="suggestion-item" data-index="${i}">${f.place_name}</div>`)
+            .map((f, i) => `<div class="suggestion-item" data-index="${i}">${escapeHtml(f.place_name)}</div>`)
             .join('');
           suggestions.hidden = features.length === 0;
           suggestions.dataset.features = JSON.stringify(
@@ -368,6 +392,18 @@
   setupAddressSearch('dropoff-search', 'dropoff-suggestions', 'dropoff');
 
   // ---------- Calculator ----------
+
+  // A Tashkent→Termez trip is ~700 min — "11 soat 40 daqiqa" reads far
+  // better than "700 min".
+  function formatDuration(totalMinutes) {
+    const minutes = Math.max(1, Math.round(totalMinutes));
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    if (hours === 0) return `${minutes} ${t('unitMin')}`;
+    return rest === 0
+      ? `${hours} ${t('unitHour')}`
+      : `${hours} ${t('unitHour')} ${rest} ${t('unitMin')}`;
+  }
 
   document.getElementById('calc-btn').addEventListener('click', async () => {
     const errorEl = document.getElementById('calc-error');
@@ -404,10 +440,11 @@
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || t('calcGenericError'));
 
-      document.getElementById('calc-distance').textContent = `${body.distanceKm.toFixed(1)} km`;
-      document.getElementById('calc-duration').textContent = `${Math.round(body.durationMin)} min`;
+      document.getElementById('calc-distance').textContent =
+        `${body.distanceKm.toFixed(1)} ${t('unitKm')}`;
+      document.getElementById('calc-duration').textContent = formatDuration(body.durationMin);
       document.getElementById('calc-price').textContent =
-        `${Math.round(body.suggestedPrice).toLocaleString('uz-UZ')} so'm`;
+        `${Math.round(body.suggestedPrice).toLocaleString('uz-UZ')} ${t('currency')}`;
       resultEl.hidden = false;
     } catch (err) {
       errorEl.textContent = err.message || t('calcGenericError');
