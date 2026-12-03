@@ -1265,4 +1265,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noPendingOffers => 'No pending offers right now.';
+
+  @override
+  String onboardingStepOf(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get profileFormSubtitle =>
+      'We use these details to match you with the right partners. You can change them anytime from your profile.';
+
+  @override
+  String get personalInfoSection => 'Personal details';
+
+  @override
+  String get personalInfoSectionHint => 'How others see you and get in touch';
+
+  @override
+  String get vehicleInfoHint =>
+      'Used to match you with loads that fit your vehicle';
+
+  @override
+  String get amenitiesHint => 'Select everything your vehicle has';
+
+  @override
+  String get previewCaption => 'This is how partners will see you';
+
+  @override
+  String get newMemberBadge => 'New member';
+
+  @override
+  String ageYears(String age) {
+    return '$age y.o.';
+  }
 }

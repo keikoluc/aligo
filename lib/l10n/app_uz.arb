@@ -472,5 +472,15 @@
   "offerAcceptedMessage": "Taklif qabul qilindi!",
   "offerDeclinedMessage": "Taklif rad etildi.",
   "pendingOffersLabel": "Kutilayotgan takliflar",
-  "noPendingOffers": "Hozircha kutilayotgan takliflar yo'q."
+  "noPendingOffers": "Hozircha kutilayotgan takliflar yo'q.",
+
+  "onboardingStepOf": "{current}/{total}-qadam",
+  "profileFormSubtitle": "Bu ma'lumotlar sizni mos hamkorlar bilan bog'lash uchun kerak. Ularni istalgan vaqtda profilingizdan o'zgartirishingiz mumkin.",
+  "personalInfoSection": "Shaxsiy ma'lumotlar",
+  "personalInfoSectionHint": "Boshqalar sizni qanday ko'radi va qanday bog'lanadi",
+  "vehicleInfoHint": "Transportingizga mos yuklarni topish uchun kerak",
+  "amenitiesHint": "Transportingizda bor bo'lganlarini belgilang",
+  "previewCaption": "Hamkorlaringiz sizni shunday ko'radi",
+  "newMemberBadge": "Yangi a'zo",
+  "ageYears": "{age} yosh"
 }

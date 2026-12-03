@@ -537,5 +537,17 @@
   "offerAcceptedMessage": "Offer accepted!",
   "offerDeclinedMessage": "Offer declined.",
   "pendingOffersLabel": "Pending offers",
-  "noPendingOffers": "No pending offers right now."
+  "noPendingOffers": "No pending offers right now.",
+
+  "onboardingStepOf": "Step {current} of {total}",
+  "@onboardingStepOf": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "profileFormSubtitle": "We use these details to match you with the right partners. You can change them anytime from your profile.",
+  "personalInfoSection": "Personal details",
+  "personalInfoSectionHint": "How others see you and get in touch",
+  "vehicleInfoHint": "Used to match you with loads that fit your vehicle",
+  "amenitiesHint": "Select everything your vehicle has",
+  "previewCaption": "This is how partners will see you",
+  "newMemberBadge": "New member",
+  "ageYears": "{age} y.o.",
+  "@ageYears": {"placeholders": {"age": {"type": "String"}}}
 }

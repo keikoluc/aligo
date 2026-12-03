@@ -2413,6 +2413,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No pending offers right now.'**
   String get noPendingOffers;
+
+  /// No description provided for @onboardingStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String onboardingStepOf(int current, int total);
+
+  /// No description provided for @profileFormSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We use these details to match you with the right partners. You can change them anytime from your profile.'**
+  String get profileFormSubtitle;
+
+  /// No description provided for @personalInfoSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal details'**
+  String get personalInfoSection;
+
+  /// No description provided for @personalInfoSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How others see you and get in touch'**
+  String get personalInfoSectionHint;
+
+  /// No description provided for @vehicleInfoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to match you with loads that fit your vehicle'**
+  String get vehicleInfoHint;
+
+  /// No description provided for @amenitiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select everything your vehicle has'**
+  String get amenitiesHint;
+
+  /// No description provided for @previewCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how partners will see you'**
+  String get previewCaption;
+
+  /// No description provided for @newMemberBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New member'**
+  String get newMemberBadge;
+
+  /// No description provided for @ageYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{age} y.o.'**
+  String ageYears(String age);
 }
 
 class _AppLocalizationsDelegate

@@ -472,5 +472,15 @@
   "offerAcceptedMessage": "Предложение принято!",
   "offerDeclinedMessage": "Предложение отклонено.",
   "pendingOffersLabel": "Ожидающие предложения",
-  "noPendingOffers": "Сейчас нет ожидающих предложений."
+  "noPendingOffers": "Сейчас нет ожидающих предложений.",
+
+  "onboardingStepOf": "Шаг {current} из {total}",
+  "profileFormSubtitle": "Эти данные помогают подобрать вам подходящих партнёров. Их можно изменить в профиле в любое время.",
+  "personalInfoSection": "Личные данные",
+  "personalInfoSectionHint": "Как вас увидят и как с вами связаться",
+  "vehicleInfoHint": "Нужны для подбора грузов под ваш транспорт",
+  "amenitiesHint": "Отметьте всё, что есть у вашего транспорта",
+  "previewCaption": "Так вас увидят партнёры",
+  "newMemberBadge": "Новый участник",
+  "ageYears": "{age} лет"
 }

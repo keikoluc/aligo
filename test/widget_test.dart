@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:aligo/main.dart';
+import 'package:aligo/screens/language/language_picker_screen.dart';
 
 void main() {
   // flutter_secure_storage has no platform implementation in the test
@@ -23,7 +24,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // No language saved yet (fresh secure storage) — the picker gates
-    // everything else, including the login screen.
-    expect(find.text('Choose your language'), findsOneWidget);
+    // everything else, including the login screen. Until a language is
+    // picked the app renders in its default locale (Uzbek), so assert on
+    // the screen itself plus that default title rather than English copy.
+    expect(find.byType(LanguagePickerScreen), findsOneWidget);
+    expect(find.text('Tilni tanlang'), findsOneWidget);
   });
 }

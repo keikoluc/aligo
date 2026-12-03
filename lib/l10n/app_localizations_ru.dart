@@ -1268,4 +1268,36 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noPendingOffers => 'Сейчас нет ожидающих предложений.';
+
+  @override
+  String onboardingStepOf(int current, int total) {
+    return 'Шаг $current из $total';
+  }
+
+  @override
+  String get profileFormSubtitle =>
+      'Эти данные помогают подобрать вам подходящих партнёров. Их можно изменить в профиле в любое время.';
+
+  @override
+  String get personalInfoSection => 'Личные данные';
+
+  @override
+  String get personalInfoSectionHint => 'Как вас увидят и как с вами связаться';
+
+  @override
+  String get vehicleInfoHint => 'Нужны для подбора грузов под ваш транспорт';
+
+  @override
+  String get amenitiesHint => 'Отметьте всё, что есть у вашего транспорта';
+
+  @override
+  String get previewCaption => 'Так вас увидят партнёры';
+
+  @override
+  String get newMemberBadge => 'Новый участник';
+
+  @override
+  String ageYears(String age) {
+    return '$age лет';
+  }
 }

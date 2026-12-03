@@ -119,7 +119,10 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? AppColors.slateLight : AppColors.offWhite,
+        // Light mode used offWhite here — the exact scaffold background
+        // color, so fields vanished into the page. White plus a hairline
+        // border keeps them legible as inputs.
+        fillColor: isDark ? AppColors.slateLight : AppColors.white,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 18,
           vertical: 14,
@@ -133,7 +136,9 @@ class AppTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
+          borderSide: isDark
+              ? BorderSide.none
+              : const BorderSide(color: AppColors.slateMist),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),

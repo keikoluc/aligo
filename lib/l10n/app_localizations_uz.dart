@@ -1273,4 +1273,38 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get noPendingOffers => 'Hozircha kutilayotgan takliflar yo\'q.';
+
+  @override
+  String onboardingStepOf(int current, int total) {
+    return '$current/$total-qadam';
+  }
+
+  @override
+  String get profileFormSubtitle =>
+      'Bu ma\'lumotlar sizni mos hamkorlar bilan bog\'lash uchun kerak. Ularni istalgan vaqtda profilingizdan o\'zgartirishingiz mumkin.';
+
+  @override
+  String get personalInfoSection => 'Shaxsiy ma\'lumotlar';
+
+  @override
+  String get personalInfoSectionHint =>
+      'Boshqalar sizni qanday ko\'radi va qanday bog\'lanadi';
+
+  @override
+  String get vehicleInfoHint =>
+      'Transportingizga mos yuklarni topish uchun kerak';
+
+  @override
+  String get amenitiesHint => 'Transportingizda bor bo\'lganlarini belgilang';
+
+  @override
+  String get previewCaption => 'Hamkorlaringiz sizni shunday ko\'radi';
+
+  @override
+  String get newMemberBadge => 'Yangi a\'zo';
+
+  @override
+  String ageYears(String age) {
+    return '$age yosh';
+  }
 }
