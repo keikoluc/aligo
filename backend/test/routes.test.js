@@ -356,3 +356,24 @@ test('a regular user token cannot access admin routes', async () => {
     .set('Authorization', `Bearer ${token}`);
   assert.equal(res.status, 401);
 });
+
+test('admin login is rate limited per client IP', async () => {
+  const limitedApp = require('../src/app');
+  let lastStatus;
+  for (let i = 0; i < 12; i += 1) {
+    const res = await request(limitedApp)
+      .post('/api/admin/login')
+      .set('X-Forwarded-For', '203.0.113.77')
+      .send({ password: 'wrong-password' });
+    lastStatus = res.status;
+  }
+  assert.equal(lastStatus, 429);
+
+  // A different client IP is unaffected — proves the limiter keys on the
+  // forwarded client address, not the proxy's.
+  const other = await request(limitedApp)
+    .post('/api/admin/login')
+    .set('X-Forwarded-For', '203.0.113.78')
+    .send({ password: 'wrong-password' });
+  assert.equal(other.status, 401);
+});

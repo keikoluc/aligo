@@ -14,6 +14,12 @@ const appVersion = require('./config/appVersion');
 
 const app = express();
 
+// Production traffic always arrives through one reverse proxy (the edge
+// nginx in deploy/nginx/conf.d/aligo.conf). Without this, req.ip is that
+// proxy's container IP for every request, so express-rate-limit put ALL
+// users in one shared bucket — e.g. 10 logins per 15 min for the whole app.
+app.set('trust proxy', 1);
+
 app.use(cors());
 app.use(express.json());
 

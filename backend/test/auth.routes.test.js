@@ -5,8 +5,8 @@ const request = require('supertest');
 
 // Patched *before* app.js (and therefore routes/auth.js) is required, so
 // the `sendOtpEmail` reference routes/auth.js destructures at load time
-// resolves to this stub — avoids real network calls to Resend during
-// tests (same spirit as testEnv.js deleting RESEND_API_KEY), and lets
+// resolves to this stub — avoids real network calls to Brevo during
+// tests (same spirit as testEnv.js deleting BREVO_API_KEY), and lets
 // tests below read back the actual code that would have been emailed.
 const mailer = require('../src/services/mailer');
 const sentEmails = [];

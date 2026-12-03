@@ -170,7 +170,7 @@ router.post('/register', otpSendLimiter, async (req, res) => {
   if (retryAfterSeconds === 0) {
     try {
       const code = await createOtp(email);
-      await sendOtpEmail(email, code);
+      await sendOtpEmail(email, code, { locale: req.locale, purpose: 'verify' });
     } catch (err) {
       console.error('Failed to send registration OTP email:', err.message);
       return res
@@ -245,7 +245,7 @@ router.post('/resend-verification', otpSendLimiter, async (req, res) => {
     }
     try {
       const code = await createOtp(email);
-      await sendOtpEmail(email, code);
+      await sendOtpEmail(email, code, { locale: req.locale, purpose: 'verify' });
     } catch (err) {
       console.error('Failed to resend verification OTP email:', err.message);
     }
@@ -320,7 +320,7 @@ router.post('/forgot-password', forgotPasswordLimiter, async (req, res) => {
     if (retryAfterSeconds === 0) {
       try {
         const code = await createOtp(user.email);
-        await sendOtpEmail(user.email, code);
+        await sendOtpEmail(user.email, code, { locale: req.locale, purpose: 'reset' });
       } catch (err) {
         console.error('Failed to send password-reset OTP email:', err.message);
       }

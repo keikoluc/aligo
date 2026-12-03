@@ -1,5 +1,7 @@
 const express = require('express');
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const rateLimit = require('express-rate-limit');
 
 const { requireAdmin } = require('../middleware/adminAuth');
 const adminService = require('../services/adminService');
@@ -7,7 +9,23 @@ const { t } = require('../i18n');
 
 const router = express.Router();
 
-router.post('/login', (req, res) => {
+// The admin password is the only thing guarding the whole dashboard —
+// cap guesses per IP.
+const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many login attempts. Please try again later.' },
+});
+
+function passwordMatches(candidate, expected) {
+  const a = crypto.createHash('sha256').update(candidate).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+router.post('/login', adminLoginLimiter, (req, res) => {
   if (!process.env.ADMIN_PASSWORD) {
     return res
       .status(503)
@@ -15,7 +33,7 @@ router.post('/login', (req, res) => {
   }
 
   const { password } = req.body || {};
-  if (typeof password !== 'string' || password !== process.env.ADMIN_PASSWORD) {
+  if (typeof password !== 'string' || !passwordMatches(password, process.env.ADMIN_PASSWORD)) {
     return res.status(401).json({ error: t('Incorrect password.', req.locale) });
   }
 

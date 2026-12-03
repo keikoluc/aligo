@@ -11,3 +11,4 @@ delete process.env.DATABASE_URL;
 delete process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
 delete process.env.MAPBOX_ACCESS_TOKEN;
 delete process.env.TELEGRAM_BOT_TOKEN;
+delete process.env.BREVO_API_KEY;
